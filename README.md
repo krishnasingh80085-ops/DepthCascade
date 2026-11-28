@@ -15,19 +15,36 @@ The full write-up is **[REPORT.md](REPORT.md)**.
 ## Headline results
 
 All positive results below are from the proxy stack: 6 layers, d_model 128, a 1024-token synthetic
-vocabulary, CPU inference, 4 seeds. The "After" column is the accepted cumulative stack (routing,
-capacity control, one accepted block removal, self-speculation).
+vocabulary, CPU inference, 4 seeds. Two baselines are involved, so the compute figures are given in
+two tables rather than one before/after column.
 
-| Metric | Dense baseline | Accepted stack | Change |
+**Cumulative stack against the dense, unrouted 6-layer model** (analytic FLOP fraction relative to
+the full dense model, with the active-layer count that produces it):
+
+| Metric | Dense 6-layer model | Accepted cumulative stack | Change |
 |---|---|---|---|
 | Analytic FLOP fraction, full cumulative stack | 1.0 | 0.3729 | −62.7 % |
+| Active layers per token | 6.0 | 1.5287 | — |
+
+**Accepted ShortGPT stage against its own parent** (the routed stack before the block removal; these
+are per-token costs and counts, not fractions of the dense model):
+
+| Metric | Parent stack, 6 blocks | After removing block [5] | Change |
+|---|---|---|---|
 | FLOPs per token | 941,842.02 | 783,416.97 | −16.8 % |
 | Parameters | 1,171,330 | 1,022,082 | −12.7 % |
-| Active layers per token | 1.9485 | 1.5287 | — |
-| Model size, MiB | 4.4683 | 3.8989 | — |
 | Cumulative cross-entropy | 1.036612 | 1.082792 | +0.0462 nats |
 | Cumulative perplexity | 2.8215 | 2.9544 | — |
-| Self-speculative decode (draft exit 2, k = 12) | 94.2 tok/s | 156.6 tok/s | 1.6788× |
+| Model size, MiB | 4.4683 | 3.8989 | — |
+
+**Self-speculative decoding**, on the pruned stack (greedy, draft exit 2, k = 12): 94.2 tok/s plain
+decode to 156.6 tok/s, a speedup of 1.6788×.
+
+The two compute tables answer different questions and are not interchangeable. The −62.7 % is the
+whole stack measured as a fraction of the dense 6-layer model. The −16.8 % is the change in FLOPs
+per token for one accepted pruning stage against the parent it was pruned from; the parent is
+already routed, so it starts well below the dense model, and its own analytic FLOP fraction is
+0.3824. Neither percentage is the other's baseline.
 
 The speculative output is token-identical to plain decoding in every configuration of Table 4,
 including deliberately corrupted drafts.
