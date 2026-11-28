@@ -7,8 +7,10 @@ Krishna Singh — Krish AI Lab (independent, self-funded)
 Layer skipping with learning-to-skip, Mixture-of-Depths capacity control, ShortGPT block removal
 and self-speculative decoding are implemented and measured cumulatively on a 6-layer proxy
 transformer, and an untrained early-exit grid on LFM3-Omni-2B is reported as a negative result.
-Every number in the accompanying technical report is read from a JSON artifact in
-`benchmarks/layerskip/` by `make_figures.py`; nothing is transcribed by hand.
+Every table and figure in the accompanying technical report is generated from a JSON artifact in
+`benchmarks/layerskip/` by `make_figures.py`; nothing is transcribed by hand. The one exception is
+the single Kaggle T4 run in §7 of the report, which stored no output artifact and is labelled as
+such.
 
 The full write-up is **[REPORT.md](REPORT.md)**.
 
@@ -25,7 +27,6 @@ model rather than the 6-block one):
 | Metric | Dense reference | Accepted cumulative stack | Change |
 |---|---|---|---|
 | Analytic FLOP fraction, full cumulative stack | 1.0 (dense, same depth) | 0.3729 | −62.7 % |
-| Active layers per token | 6.0 (dense 6-block model) | 1.5287 | — |
 
 **Accepted ShortGPT stage against its own parent** (the routed stack before the block removal; these
 are per-token costs and counts, not fractions of the dense model):
@@ -37,9 +38,11 @@ are per-token costs and counts, not fractions of the dense model):
 | Cumulative cross-entropy | 1.036612 | 1.082792 | +0.0462 nats |
 | Cumulative perplexity | 2.8215 | 2.9544 | — |
 | Model size, MiB | 4.4683 | 3.8989 | — |
+| Active layers per token | 1.9485 | 1.5287 | — |
 
 **Self-speculative decoding**, on the pruned stack (greedy, draft exit 2, k = 12): 94.2 tok/s plain
-decode to 156.6 tok/s, a speedup of 1.6788×.
+decode to 156.6 tok/s, a speedup of 1.6788×, which is the mean of the four per-seed ratios (the two
+aggregate columns divide to 156.625 / 94.200 = 1.6627).
 
 The two compute tables answer different questions and are not interchangeable. `flop_fraction` is
 computed against a dense model of the same depth (`_flop_fraction` in
@@ -137,7 +140,7 @@ Which report item comes from which artifact:
 | Figure 2, per-layer skip rates | `phase2_cumulative_token_skip.json` | `phase2/run_phase2.py` |
 | Table 5, Figure 3 (§6) | `gate4_exit_results.json` | `gate4_runner.py`, `gguf_truncate.py` |
 | Depth curve, fidelity proof | `gate2_depth_curve.json` | `make_gate2_artifacts.py` |
-| Kaggle T4 baseline (§7) | `LFM3_Omni_FullStack_AIKosh.ipynb` outputs | that notebook, Run All |
+| Kaggle T4 baseline (§7) | no artifact stored — one interactive run | not reproducible here; see §7 |
 
 The 2B grid needs `models/LFM3-Omni-2B-Q4_K_M.gguf`, `models/LFM3-Omni-2B-F16.gguf`, the
 40 k-character slice committed as `benchmarks/layerskip/eval_slice_40k.txt`, and the llama.cpp

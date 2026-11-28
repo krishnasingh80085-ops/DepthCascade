@@ -6,8 +6,10 @@ self-speculative decoding on a proxy transformer, plus a negative result on LFM3
 **Scope:** all positive results below are from a 6-layer, d_model = 128 proxy model on a synthetic
 language, run on CPU. All numbers on LFM3-Omni-2B are from an **untrained** early-exit grid on a
 single 4 GB laptop GPU. There is no trained 2B checkpoint and no measured 30–40 % compute
-reduction on the 2B model. Every number in this report is read from an artifact file in
-`benchmarks/layerskip/`; where nothing was measured the text says **NOT MEASURED**.
+reduction on the 2B model. Every table and figure is generated from an artifact file in
+`benchmarks/layerskip/`; where nothing was measured the text says **NOT MEASURED**. The one exception
+is §7, whose numbers come from a single interactive Kaggle run that stored no output file, and §7
+says so.
 
 ---
 
@@ -79,10 +81,12 @@ batch 8 × 64 tokens, lr 1e-3, weight decay 0.01, 1 400 + 450 steps.
 
 Baselines the later tables are measured against:
 
-- **Proxy:** 1 171 330 parameters, 4.4683 MiB, dense CE **0.359219** (sd 0.001753, 4 seeds),
-  cumulative CE **1.036612**, cumulative perplexity **2.8215** (4-seed mean; the Phase-4 parent block
-  also stores 2.9390 for seed 0 alone — see the note under Table 2), **941 842** FLOPs/token,
-  1.9485 active layers per token.
+- **Proxy, Phase-4 routed parent** (the reference the later tables are measured against):
+  1 171 330 parameters, 4.4683 MiB, dense CE **0.359219** (sd 0.001753, 4 seeds; the dense forward of
+  that checkpoint), cumulative CE **1.036612**, cumulative perplexity **2.8215** (4-seed mean; the
+  Phase-4 parent block also stores 2.9390 for seed 0 alone — see the note under Table 2),
+  **941 842** FLOPs/token and 1.9485 active layers per token, both being that parent's own analytic
+  cost rather than the dense model's.
 - **2B, Q4_K_M:** 1 048.7 MiB, perplexity **21.2511**, tools **5/5 name and 5/5 args**,
   instructions **9/10**, TTFT 29.4 ms, decode 82.79 tok/s, peak VRAM 2 042 MiB, median latency
   863.4 ms (n = 48 = 16 prompts × 3 reps).
@@ -100,8 +104,10 @@ final layer** (E1/E2/E3/E5 cost 284–373 % final-depth CE relative to the plain
 conditions diverged on one seed); adding contiguous-suffix (stochastic-depth) dropout is what made
 exit equivalence hold. Phase 2 then showed that a uniform per-layer capacity target is the wrong
 control signal: at a 0.75 budget, uniform skipping gives CE **1.0621** where the same budget
-allocated by each layer's learned skip propensity gives **0.3561**, and at 0.50 the uniform column
-is **1.8197**; the propensity-allocated budget costs **0.0014 nats** against no routing at all.
+allocated by each layer's learned skip propensity gives **0.3561** (analytic FLOP fractions 0.770 and
+0.773, so the two rows spend nearly the same modelled compute), and at 0.50 the uniform column is
+**1.8197**; the propensity-allocated budget costs **0.0014 nats** against the dense no-routing mean
+of the same runs (0.3561 − 0.3547, both 2-seed Phase-2 numbers).
 Skipping is allocated by propensity here, not uniformly.
 
 **4.2 Mixture-of-Depths.** One shared score (the Phase-2 LTS probability) selects tokens per block
@@ -161,8 +167,10 @@ dense model of its own depth rather than against the dense 6-layer baseline.
 
 The two FLOP-fraction rows are the same mechanism under two training variants, and the spread
 between them (0.6237–0.6696) is the honest width of "LayerSkip + LTS only": −33 % to −38 % of
-analytic FLOPs. On the Phase-3 evaluation stream the dense control is CE 0.352959 (sd 0.003275) and
-LTS alone is 0.357724 (sd 0.003249), i.e. **+0.004765 nats for about a third fewer FLOPs**.
+analytic FLOPs. On the Phase-3 evaluation stream the dense control is CE 0.352959 (sd 0.003275) — a
+dense forward of the Phase-3 checkpoint, not the 0.359219 of Table 3, which is the Phase-4
+checkpoint — and LTS alone, measured as a cumulative (routed) forward of that same Phase-3
+checkpoint, is 0.357724 (sd 0.003249), i.e. **+0.004765 nats for about a third fewer FLOPs**.
 
 | Stage | Depth | Params | dParams | Cumulative CE | Mean PPL | FLOPs/token | dCE vs parent | Quality gate |
 |---|---|---|---|---|---|---|---|---|
@@ -202,6 +210,15 @@ is the noisiest configuration in the whole stack — CE sd **0.232446**, an orde
 every other row — because the decode path replaces top-k with a calibrated threshold whose realised
 selection drifts per seed. It is reported, not recommended.
 
+Two baselines meet in this table and in §5, and they are not interchangeable. The `dense_d6` row is
+the same Phase-4 checkpoint evaluated with a dense, unrouted forward (CE 0.359219); every other row
+is a cumulative — routed and early-exiting — forward of that same checkpoint, so the first row is a
+different forward, not a different model. The dense control quoted in §4.1 and §5, CE **0.352959**
+(sd 0.003275), belongs to the **Phase-3** checkpoint (`phase3_P3_MIXED_seed*.pt`), not to this
+Phase-4 one (`phase4_P4_SHARED_seed*.pt`): 0.352959 and 0.359219 measure different models, and the
+Phase-3 artifact also records a disjoint stream at 0.3579–0.3636 for the same checkpoints. Neither
+dense figure may be substituted for the other, and no difference between them is a training effect.
+
 | Configuration | k | Draft exit | tok/s | Acceptance | Accepted/pass | Speedup | Token-identical |
 |---|---|---|---|---|---|---|---|
 | plain cumulative decode (no speculation) | -- | -- | 94.2 | -- | -- | 1.0000 | -- |
@@ -225,6 +242,14 @@ selection drifts per seed. It is reported, not recommended.
 | d1_k12 | 12 | 1 | 31.625 | 0.1013 | 1.0964 | 0.3343 | yes |
 
 *Table 4 — self-speculative decoding on the pruned stack (4 seeds, greedy, 48 new tokens).*
+
+The `Speedup` column is the mean of the **per-seed ratios** — each seed's tok/s divided by that same
+seed's plain baseline — not the ratio of the two aggregate columns. For the selected configuration
+the aggregate columns divide to 156.625 / 94.200 = **1.6627**, while the four per-seed ratios average
+**1.6788**, the value the artifact stores; the re-run behaves the same way (147.000 / 102.200 =
+1.4384 against a stored 1.4398). Averaging ratios gives every seed equal weight, so the two figures
+differ by about 1 % and neither is an error. The 1.6788× cited throughout this report is the
+mean-of-ratios value.
 
 Selected configuration (speed gate and equivalence gate both pass): draft exit 2, k = 12,
 156.6 tok/s vs 94.2 tok/s plain = **1.6788×**, acceptance 0.8515.
@@ -256,7 +281,11 @@ measurement; neither is a claim about any model other than this proxy.
 
 *Figure 1 — cross-entropy against analytic FLOP fraction for the Phase-4 routing chain (4 seeds,
 ± sd) plus the accepted Phase-5 pruned point. Moving left costs CE; the accepted pruning stage lands
-at 0.3729 of the FLOPs for CE 1.0828.*
+at 0.3729 of the FLOPs for CE 1.0828. The x-axis carries two denominators: the Phase-4 chain is
+measured against dense 6-block models, while the Phase-5 point is measured against a dense 5-block
+model, its own depth (see the note under Table 1). The point is therefore plotted slightly to the
+right of where it would sit on a single 6-block denominator, and the horizontal gap between the last
+Phase-4 point and it is not a like-for-like comparison.*
 
 ![Per-layer skip rates](figures/fig2_skip_rates_by_layer.png)
 
@@ -272,8 +301,11 @@ untrained early exit, one run per depth.*
 **Wall clock, stated honestly.** The skip masks themselves did not save wall-clock time: the measured
 `masked_over_unmasked` ratio is 0.978–1.034 across four seeds, i.e. no saving, because a masked
 layer is still computed on this CPU. The Phase-3 controller costs 7.6–9.7 % of a dense forward, and
-adaptive decoding measured 0.605–0.789× the dense wall clock. The only throughput win in this report
-that survived re-measurement is the self-speculative decode in Table 4.
+adaptive decoding measured 0.605–0.789× the dense **throughput** (`measured_speedup_vs_dense` stores
+dense milliseconds divided by adaptive milliseconds: 0.605–0.789, so adaptive decoding took
+1.27–1.65× as long, i.e. it was slower, and the Phase-3 artifact records the wall-clock verdict as a
+FAIL). The only throughput win in this report that survived re-measurement is the self-speculative
+decode in Table 4.
 
 ---
 
@@ -337,6 +369,13 @@ tg128 148.12 tok/s**, peak VRAM 1 540 MiB, instructions 10/10, tools 5/5 and 5/5
 measured a real `llama-quantize` pass, F16 3 306.0 MiB → Q4_K_M 1 048.7 MiB (ratio 3.15), and F16 at
 pp512 4 574.23 / tg128 71.69 tok/s. The corpus is a different, inline synthetic one, so these
 throughputs are **not** comparable to the 21.2511 perplexity above.
+
+**Provenance, stated plainly.** These are the only numbers in this report that no committed artifact
+backs. The numbers above were read off one interactive run of
+`LFM3_Omni_FullStack_AIKosh.ipynb` on Kaggle, and that notebook is committed with its outputs
+stripped (13 code cells, zero stored outputs), so a reader cannot re-derive them from this repository
+the way they can re-derive Tables 1–5. Treat §7 as a single unrepeated external observation, not as
+an artifact-backed result, and do not use it to qualify any row of Table 1 or Table 5.
 
 ---
 
