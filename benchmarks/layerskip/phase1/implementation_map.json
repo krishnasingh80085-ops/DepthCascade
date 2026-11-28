@@ -1,0 +1,104 @@
+{
+  "artifact": "phase1_implementation_map",
+  "date": "2026-11-23",
+  "purpose": "Answer A-K about the ACTUAL execution path in this workspace before changing anything. Every claim carries its evidence. Where the repository cannot answer a question, the answer is 'absent' rather than a plausible guess.",
+  "labels": {
+    "target": "LFM3-Omni-2B via llama.cpp build 12584 (binaries only)",
+    "proxy": "benchmarks/layerskip/phase1/ (the L=6 model written in this phase)"
+  },
+  "pre_change_state": {
+    "git": "no repository (git rev-parse -> fatal: not a git repository)",
+    "trainable_checkpoint": "ABSENT — 0 config.json, 0 *.safetensors, GGUF only",
+    "training_code_before_this_phase": "ABSENT — `grep -rIl -E 'optimizer|.backward\\(|loss_fn|train_step|AdamW' --include=*.py .` matched only the files created in phase1/",
+    "model_source_code": "ABSENT — no nn.Module, no forward(), no layer class anywhere before phase1/",
+    "torch_before": "absent; torch 2.15.0+cpu installed this phase (pip, ~1 min)",
+    "inference_backend": "C:/Users/krish/Downloads/omgmg/llama.cpp-cuda, build 12584, binaries only, zero source"
+  },
+  "A_architecture": {
+    "question": "What is the model, precisely?",
+    "finding": "lfm3 decoder, 24 blocks, hidden 2048, vocab 128000, 1.733B params (3,466,628,608 B F16). Blocks are NOT homogeneous: attention at even indices 2..22 (11 blocks, 4 KV heads x 128, 16 query heads), shortconv at 0,1,3,5..23 (13 blocks, depthwise kernel 7). Sliding-window attention 256 at blocks 4,8,12,16,20. Two RoPE bases: 1e6 full, 1e4 sliding-window. RMS eps 1e-5.",
+    "evidence": ["benchmarks/layerskip/gate1_architecture_audit.json", "benchmarks/layerskip/phase1_feasibility.json", "models/gguf_parse.py :: read_gguf"],
+    "verified_how": "GGUF tensor graph parsed with models/gguf_parse.py; metadata read from tensor names/shapes, not from documentation"
+  },
+  "B_lm_head_attachment": {
+    "question": "Where is the LM head attached, and how many are there?",
+    "finding": "One head, at the end of the graph only: `output_norm.weight` [2048] then `token_embd.weight` [2048,128000] transposed. `output.weight` is ABSENT, so the head is TIED to the input embedding. There is exactly one application of it per decoded token, inside the closed binary.",
+    "evidence": ["gate1_architecture_audit.json :: shared_head", "tensor list: no output.weight"],
+    "consequence": "Every early exit reuses the same head and adds zero parameters — the paper's requirement (§2.1) is met for free. But tying means the exit-loss gradient flows into the embedding matrix, which the paper's untied Llama baselines do not experience."
+  },
+  "C_normalization": {
+    "question": "Where does normalization happen?",
+    "finding": "Per block: `attn_norm` (pre-mixer, reused by shortconv blocks under the attention-style slot name), `post_attention_norm` (post-mixer), `ffn_norm` (pre-FFN), `post_ffw_norm` (post-FFN). One `output_norm` for the head. There is no norm at the residual boundary between blocks beyond the receiving block's own pre-norm.",
+    "evidence": ["gate1_architecture_audit.json :: per_block_tensors"],
+    "gotcha": "A shortconv block's pre-norm is named `attn_norm`. Any port that assumes `attn_*` implies attention will silently apply the wrong mixer."
+  },
+  "D_hidden_state_availability": {
+    "question": "Where are hidden states actually available?",
+    "finding": "Only at residual boundaries: output of blk.N / input of blk.N+1. In GGUF that boundary has no tensor of its own — it exists only inside the closed graph at runtime. The nearest exported tensors are the norm weights that consume it.",
+    "routes": [
+      "truncated GGUF + embeddings endpoint (exists as a route; the endpoint was never probed in this workspace)",
+      "HF checkpoint with output_hidden_states (blocked: no checkpoint; torch now present)"
+    ],
+    "consequence": "LayerSkip's exit loss needs x_l for every l in one forward pass. On the target model that is unavailable without either the HF module tree or a modified backend."
+  },
+  "E_where_exits_can_occur": {
+    "question": "Which exit depths are physically realisable?",
+    "finding": "Only whole-prefix exits at block boundaries, and only via GGUF truncation. Minimum loadable depth is 5 because llama.cpp refuses a graph without a sliding-window block and the first SWA block is index 4. Depths 6,9,12,15,18,21,24 were measured. Every fractional exit (6,12,18) lands on a shortconv block.",
+    "evidence": ["benchmarks/layerskip/depth_q4/sweep_raw.json", "gate2/gate4 error string: 'LFM3 requires sliding window attention layers'"],
+    "implication_for_paper": "The paper's E in {25%,50%,75%,100%} of L is realisable here only as {6,12,18,24} (25%,50%,75%,100% of 24). It is realisable — but not with retained activations, only as a separate file per depth."
+  },
+  "F_training_loss": {
+    "question": "How is training loss currently calculated?",
+    "finding": "It is not. The repository contains no training loop, no optimizer, no backward pass, no loss function. The only loss-like measurement is llama-perplexity's cross-entropy, an evaluation instrument.",
+    "evidence": ["grep for optimizer/.backward/loss_fn/AdamW matched only phase1/ files created this phase", "benchmarks/layerskip/gate4_exit_results.json :: baseline_status.finding"],
+    "consequence": "E0 cannot be 'the existing implementation's recipe' on the target model, because there is no recipe. E0 is defined here as the measured untrained target baseline plus the proxy's plain-CE control."
+  },
+  "G_dropout": {
+    "question": "How is dropout implemented today?",
+    "finding": "Absent at every level: no dropout module in the graph, no training mode in the backend, no attention/FFN/residual dropout. Layer dropout (paper eq. 1-4) therefore has nothing to attach to on the target model.",
+    "evidence": ["grep -rIn '\\bdropout\\b' matched only phase1/"],
+    "implemented_this_phase": "benchmarks/layerskip/phase1/dropout.py — eq. 2/3/4 per-sample masks, plus the suffix variant; validated against measured per-layer drop rates"
+  },
+  "H_physical_compute_skipping_in_training": {
+    "question": "Can the current implementation physically skip computation during training?",
+    "finding": "No. There is no training. Even conceptually, truncation is a file-level operation producing one fixed depth per file, not a per-sample skip inside a step. The proxy implements the paper's *arithmetic* (mask the block output) but not its throughput trick (removing dropped rows from the matmul), because that requires ragged batching.",
+    "consequence": "Any claim of training-time compute savings from layer dropout in this phase would be false. The proxy's per-sample mask costs the same FLOPs as a full forward."
+  },
+  "I_inference_benefit_today": {
+    "question": "Does the current inference path actually benefit from early exits?",
+    "finding": "Yes, but sublinearly and only through separate truncated files. Measured decode gains on Q4_K_M: 2.12x at d6, 1.72x at d9, 1.51x at d12, 1.41x at d15, 1.27x at d18, 1.09x at d21. A 75% layer cut buys 2.12x, not 4x, because decode is memory/overhead-bound and each depth is a distinct model load.",
+    "evidence": ["benchmarks/layerskip/phase2_target_exit_baseline.json :: metrics_by_depth"],
+    "quality_side": "Untrained: only d24 is within 2x of full PPL, and d6-d21 score 0/5 on tool calls. Speed exists; usable accuracy does not."
+  },
+  "J_routing_compatible_parts": {
+    "question": "What is compatible with later per-token routing?",
+    "finding": [
+      "residual boundary after block d is a clean, complete cut point: after it, the shared head is a valid output",
+      "the head is shared and tied, so a per-token exit costs one [2048,128000] projection and no extra parameters",
+      "the depth grid is already implemented as separate loadable graphs, which is exactly a per-token depth dispatch over a small set",
+      "per-depth logits are already decodable from llama.cpp's --save-all-logits dump, giving a router a training signal",
+      "the proxy exposes exits as a dictionary plus per-sample keep masks, so a routing policy can be added as a module without touching the model"
+    ],
+    "evidence": ["phase2_target_exit_baseline.json :: instrument_notes", "phase1/model.py :: ProxyLM.forward(exits=..., layer_keep=...)"]
+  },
+  "K_routing_hostile_parts": {
+    "question": "What would make later routing difficult?",
+    "finding": [
+      "13 of 24 blocks carry a 7-token shortconv recurrent state, not KV. A token that skips a conv block leaves a stale 7-token window; the paper's KVQ design has no analogue for this and neither does any measured artifact here",
+      "two RoPE bases (1e6 full / 1e4 SWA) and a 256-token sliding window mean an exit depth's position encoding depends on the block kind, not just the index",
+      "the backend exposes no per-layer entry point, so a per-token router cannot resume mid-pass — it can only pick a whole-prefix graph up front",
+      "every fractional exit lands on a shortconv block, so the interesting exit depths are exactly the ones with the weakest cache story",
+      "4 GiB VRAM: holding several depths resident at once is not possible, so per-token depth dispatch would thrash unless depths share one padded graph",
+      "logits dumps clamp values >16 nats below the row max, which biases any router trained on reconstructed distributions"
+    ],
+    "evidence": ["gate1_architecture_audit.json :: kv_cache_compatibility", "phase1_feasibility.md §5.5", "phase2_target_exit_baseline.json :: instrument_notes.known_bias"]
+  },
+  "starting_state_summary": {
+    "measured_target_artifacts": 4,
+    "target_checkpoints": 0,
+    "target_training_runs": 0,
+    "target_exit_depths_measured": 7,
+    "proxy_checkpoints": "produced this phase",
+    "honest_starting_state": "A fully measured UNTRAINED early-exit baseline on the target model, and no training capability of any kind for it. Phase 1 therefore validates the recipe on a proxy and records the target-side blocker; it does not claim a target improvement."
+  }
+}

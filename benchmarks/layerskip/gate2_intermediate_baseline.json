@@ -1,0 +1,87 @@
+{
+  "gate": "LayerSkip Gate 2 - intermediate-exit baseline",
+  "reviewer": "Buffy (Freebuff)",
+  "date": "2026-11-22",
+  "question": "Does the pretrained model already contain useful predictive information before the final layer?",
+  "reference": "LayerSkip §2.1 (early-layer predictions are the previous token projected through the LM head) and §4.2 (early-exit inference)",
+  "verdict": {
+    "result": "FAIL",
+    "meaning": "The baseline was not established. The depth curve - the entire deliverable - could not be produced, so the gate's six questions cannot be answered and the decision it was meant to inform (is LayerSkip training worth pursuing?) remains unmade.",
+    "not_a_null_result": "This is not a finding that intermediate exits are useless. Nothing was measured at any depth below 24; a claim in either direction would be fabricated.",
+    "what_was_measured_instead": "the full-depth anchor on the F16 checkpoint (perplexity) and the decode/prefill latency microbenchmark, both on the target GPU"
+  },
+  "blocker": {
+    "root": "the model is only executable through prebuilt llama.cpp binaries, which expose no per-layer hidden state and no exit-depth control",
+    "checked": [
+      "llama-perplexity --help: no logit, layer, exit or hidden-state output flag (only -lzm lazy-mode and -ngl GPU offload, which are unrelated)",
+      "-ngl is GPU layer offload, NOT an exit depth; treating it as one would silently measure CPU offload instead of early exit"
+    ],
+    "missing": ["torch (ModuleNotFoundError)", "an HF checkpoint (0 config.json, 0 *.safetensors)", "any code that can call the head on an intermediate hidden state"],
+    "why_not_reimplemented": "a numpy forward pass for lfm3 (GQA attention + RoPE + sliding window + 7-token shortconv + SwiGLU + 128k-vocab tied head) would be an unvalidated reimplementation, and its numbers could not be distinguished from bugs. The 128000x2048 head alone costs 262M MACs per token, which also puts the 32k-token target far outside the 30-minute budget."
+  },
+  "exit_grid": [
+    {"fraction": 0.125, "E": 3, "exit_block": "blk.2", "block_kind": "attention", "layers_removed": 21, "compute_removed_layers_frac": 0.875},
+    {"fraction": 0.25, "E": 6, "exit_block": "blk.5", "block_kind": "shortconv", "layers_removed": 18, "compute_removed_layers_frac": 0.75},
+    {"fraction": 0.375, "E": 9, "exit_block": "blk.8", "block_kind": "attention", "layers_removed": 15, "compute_removed_layers_frac": 0.625},
+    {"fraction": 0.5, "E": 12, "exit_block": "blk.11", "block_kind": "shortconv", "layers_removed": 12, "compute_removed_layers_frac": 0.5},
+    {"fraction": 0.625, "E": 15, "exit_block": "blk.14", "block_kind": "attention", "layers_removed": 9, "compute_removed_layers_frac": 0.375},
+    {"fraction": 0.75, "E": 18, "exit_block": "blk.17", "block_kind": "shortconv", "layers_removed": 6, "compute_removed_layers_frac": 0.25},
+    {"fraction": 0.875, "E": 21, "exit_block": "blk.20", "block_kind": "attention", "layers_removed": 3, "compute_removed_layers_frac": 0.125},
+    {"fraction": 1.0, "E": 24, "exit_block": "blk.23", "block_kind": "shortconv", "layers_removed": 0, "compute_removed_layers_frac": 0.0}
+  ],
+  "grid_warning": "the 8-point grid alternates attention and shortconv exits, so any curve drawn from it mixes two block kinds. Layer fraction is also not FLOP fraction: per the parameter census, FFN is 65.5% of weights while attention is 6.7% and shortconv 12.6%, so removing half the layers removes roughly half of the FFN plus half of one non-FFN slot - about 42% of per-token compute, not 50%. Paired depths (e.g. E=5 vs 6) would separate block-kind effects from depth effects.",
+  "depth_curve": {
+    "protocol_specified": {"sequences": 256, "tokens_per_sequence": 128, "evaluated_positions": 32768, "sampling": "stratified", "dense_scan": "not attempted - the 8-point grid requires intermediate logits, which are unavailable, so scanning every layer is moot"},
+    "measured_rows": 0,
+    "null_rows": 8,
+    "metrics_specified": ["cross_entropy", "perplexity", "top1_acc", "top5_acc", "top10_acc", "top1_agreement_with_final", "top5_overlap_with_final", "kl_div_vs_final", "pct_tokens_identical_to_final"]
+  },
+  "measured_full_depth": {
+    "model": "models/LFM3-Omni-2B-F16.gguf",
+    "size_mib": 3306.0,
+    "perplexity": 20.5016,
+    "perplexity_stderr": 1.0761,
+    "cross_entropy_nats": 3.0206,
+    "conditions": {"corpus": "first 40000 bytes of models/corpus_big.txt", "context": 512, "chunks": 16, "tool": "llama-perplexity"},
+    "per_chunk_ppl": [10.4869, 15.7329, 15.2184, 15.2284, 14.2650, 15.1252, 15.9879, 16.9411, 16.3325, 17.1167, 16.8447, 17.4924, 18.9532, 19.7593, 19.6693, 20.5016],
+    "comparability_warning": "NOT comparable to the 10.6166 PPL quoted elsewhere in this repo: that number used the full corpus at -c 2048 on a quantized build. This one is a 40k-char slice at -c 512 on F16. The per-chunk spread (10.49 to 20.50) also shows the slice is not homogeneous, so the single aggregate hides a 2x difficulty range.",
+    "topk_accuracy": "not produced - llama-perplexity exposes no per-token top-k accuracy"
+  },
+  "measured_latency": {
+    "protocol": {"prompts": "llama-bench synthetic, 128-token prompt", "gen_tokens": 32, "warmup": "llama-bench internal", "reps": 5, "statistic": "mean +- std (p95 unavailable)"},
+    "pp128_tok_s": 660.68,
+    "pp128_std": 35.81,
+    "tg32_tok_s": 16.82,
+    "tg32_std": 1.41,
+    "derived": {"ttft_ms": 193.7, "decode_32_tokens_ms": 1902.6, "latency_per_token_ms": 59.5, "total_latency_ms": 2096.3},
+    "vram": "not re-polled during this bench; the file is 3.22 GiB against ~2.6 GiB free, so it runs partially offloaded, which is why decode is 16.82 tok/s",
+    "configs_measured": 1,
+    "configs_requested": 4,
+    "missing_configs": "75%, 50%, 25% exits are unmeasurable without an exit implementation - and measuring them would be meaningless before the depth curve exists, since there is no reason to expect a latency win at a depth whose quality is unknown"
+  },
+  "product_metrics": {
+    "definitions_source": "benchmarks/phase5/run_experiments.py :: ask() and eval_model() - temperature 0, 10 INSTR prompts, 5 TOOLCASES",
+    "f16_measured_this_gate": null,
+    "existing_values_best_quantized_build": {"instruction": "10/10", "tool_name": "5/5", "tool_arg": "5/5", "source": "benchmarks/phase5/report.md", "model": "control_conv4 (3.96 bpw), not F16"},
+    "warning": "these are final-depth product metrics on a quantized build. They say nothing about intermediate exits, and they are measured on the same prompts that drove quantization allocation (Final Review finding B4), so they are an optimistic upper bound."
+  },
+  "token_level_analysis": {
+    "status": "not_run",
+    "why": "requires per-token intermediate predictions, which requires the head applied to hidden states at every depth",
+    "specified_aggregates": ["median_convergence_depth", "p25_convergence_depth", "p75_convergence_depth", "pct_converged_by_25pct", "pct_converged_by_50pct", "pct_converged_by_75pct"],
+    "specified_record_fields": ["exit_layer", "final_layer_prediction", "intermediate_prediction", "match", "logit_margin"],
+    "token_class_analysis": "deferred by instruction - no semantic claim is made without measurement"
+  },
+  "early_stopping": {"applied": false, "reason": "no exit point was measured, so there is no catastrophic region to flag", "note": "the rule stays on the record for the run that follows: if one depth is catastrophic and the next two deeper are too, flag the region and keep the rows"},
+  "questions": {
+    "1_depth_where_useful_predictions_emerge": "UNANSWERED - no intermediate logits available",
+    "2_distance_from_final_quality": "UNANSWERED",
+    "3_promising_depths": "UNANSWERED - and this workspace's block heterogeneity means the answer would differ from the paper's homogeneous Llama anyway",
+    "4_compute_removable": "structurally computable but not a measured result: layer-fraction removal ranges 87.5% (E=3) to 12.5% (E=21); the FLOP-equivalent is lower because FFN is 65.5% of weights",
+    "5_quality_loss": "UNANSWERED",
+    "6_tool_calling": "UNANSWERED at intermediate depth; the only tool numbers here are final-depth, quantized-build values (5/5, 5/5)"
+  },
+  "artifacts": ["benchmarks/layerskip/gate2_intermediate_baseline.json", "benchmarks/layerskip/gate2_intermediate_baseline.csv", "benchmarks/layerskip/gate2_intermediate_baseline.md", "benchmarks/layerskip/eval_slice_40k.txt (derived 40k-char slice, created for the budget)"],
+  "budget": {"target_minutes": "10-20", "hard_max_minutes": 30, "actual": "under 5 minutes of wall clock including model loads", "reductions_applied": ["256x128 stratified set replaced by a 40k-char corpus slice for the full-depth anchor only", "generation length 32 as specified", "no exit points evaluated because none are measurable"]},
+  "summary": {"exit_points_specified": 8, "exit_points_measured": 0, "full_depth_anchors_measured": 2, "latency_configs_measured": 1, "depth_curve_rows": 0, "verdict": "FAIL"}
+}

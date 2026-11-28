@@ -1,0 +1,38 @@
+Summarize the following changelog entry for a non-technical reader in one sentence: "Reworked the retry policy so that transient upstream failures are retried three times with exponential backoff, capped at eight seconds, and surfaced as a single user-facing error only after the final attempt fails."
+
+A user reports that a report exports correctly for one month of data but times out for a full year. Ask exactly two clarifying questions that would let you reproduce the problem, and nothing else.
+
+Rewrite the following error message so that it tells the user what happened, why, and what to do next, in at most thirty words: "Error 500: request failed."
+
+Given the two candidate summaries below, choose the better one and justify your choice in one sentence with reference to the source paragraph. Source: "The migration moved 4.2 million rows in eleven minutes with no downtime, because writes were dual-routed until the backfill completed." Candidate A: "The migration was fast." Candidate B: "The migration copied 4.2 million rows in eleven minutes without downtime by dual-routing writes until the backfill finished."
+
+Produce a JSON object with exactly three keys, name, priority, and estimate_hours, describing a task to replace a failing disk, and nothing else.
+
+Explain to a product manager why adding a cache can make a system slower overall, in at most forty words, without using the word cache twice.
+
+Draft a reply to a customer who asks whether their data is used to train models, stating clearly what is and is not done, in a calm and factual tone, in at most fifty words.
+
+Convert the following into a numbered procedure of exactly four steps, each starting with a verb, for rotating a leaked credential: the credential is used by two services, one can be restarted freely and one cannot, and audit logs must be preserved.
+
+Identify every assumption in the following statement and list them as bullets: "Since our tests pass in staging, the release will be safe in production."
+
+Write a single SQL query that returns the three products with the highest refund rate in the last ninety days, given tables orders, refunds, and products, and explain in one line why you chose that join order.
+
+Compare the trade-offs of two approaches to feature flags, a database table and a configuration file, across three dimensions: change latency, auditability, and blast radius. Present the answer as a table with three rows.
+
+Given this stack trace fragment, state the single most likely cause and one command that would confirm it: "java.lang.OutOfMemoryError: Java heap space at java.util.Arrays.copyOf".
+
+Write a short commit message, subject line plus one body paragraph, for a change that reduces cold start time from nine hundred milliseconds to two hundred by preloading a model at startup.
+
+Explain what happens to requests already in flight when a service is terminated gracefully, and what the termination grace period controls, in at most sixty words.
+
+Propose three concrete metrics that would detect a silent regression in a search ranking system before users complain, and for each metric state the threshold you would alert on.
+
+Rewrite the following as a single sentence that a lawyer would accept as unambiguous: "We might change the price later, probably not but maybe, and if we do you will hear about it somehow."
+
+Describe the difference between an idempotency key and a request identifier to an engineer integrating with a payments API, and give one failure mode that occurs when the two are confused.
+
+List four questions you would ask before agreeing to delete a production database table, ordered from least to most destructive to get wrong.
+
+Turn the following verbose instruction into a short imperative one without losing any constraint: "In the situation where the file that has been provided to you happens to contain more than one thousand lines of content, it is important that you avoid printing the entire contents of that file and instead present only a summary of its structure."
+

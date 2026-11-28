@@ -1,0 +1,68 @@
+Summarize the following customer complaint in two sentences and state the single most likely root cause: "The parcel arrived four days late, the box was crushed on one corner, and the charger inside does not power on at all."
+
+Explain the difference between latency and throughput to a new engineer, using one concrete example from a web service and avoiding jargon where possible.
+
+Rewrite this sentence so that it is shorter and more direct, without changing its meaning: "In the event that the deployment process should fail for any reason, it is recommended that the on-call engineer revert to the previous stable release as quickly as possible."
+
+List exactly three risks of running a database without regular backups, ordered from most to least severe, and give a one-line mitigation for each.
+
+Classify the following support ticket into one of these categories: billing, shipping, technical, account. Reply with the category name only. Ticket: "I was charged twice for the same order this month and I need a refund for the duplicate."
+
+Extract all dates mentioned in the text below and return them in ISO 8601 format, one per line, without any additional commentary: "The contract was signed on 3 March 2023, renewed on 15 August 2024, and will expire on 1 January 2027."
+
+Write a short professional email declining a meeting invitation for next Tuesday because of a conflicting release deadline, and propose two alternative times later that week.
+
+Translate the following product description into French, keeping the tone formal: "Our analytics platform helps teams understand how customers move through their product, from first visit to repeat purchase."
+
+Given the paragraph below, answer the question and then justify the answer with exactly one quoted span from the paragraph. Paragraph: "Early exit reduces computation by stopping the forward pass at an intermediate layer. The quality of the intermediate prediction usually degrades as the exit moves earlier." Question: What happens to quality when the exit is moved earlier?
+
+Turn the following bullet points into a coherent single paragraph of at most sixty words: caching reduces database load; caching introduces staleness; staleness can be bounded with a time-to-live; a short time-to-live is usually safe.
+
+Compare two approaches to storing user sessions, server-side sessions and signed cookies, in a table with columns for scalability, revocation, and storage cost.
+
+Explain what a perplexity score of 21 means for a language model, and state clearly what it does not tell us about the model's behaviour on a downstream task.
+
+Draft three unit test descriptions for a function that parses durations written as "1h30m", "45s", and "2d". Each description must name the input, the expected output, and one edge case.
+
+Identify the logical fallacy, if any, in this argument and explain your reasoning briefly: "Our previous two releases were successful, so the next release will also be successful."
+
+Produce a numbered checklist of five steps to safely rotate an API key that is currently used by three production services, noting where a rollback is still possible.
+
+Summarize the following changelog entry for a non-technical reader in one sentence: "Reworked the retry policy so that transient upstream failures are retried three times with exponential backoff, capped at eight seconds, and surfaced as a single user-facing error only after the final attempt fails."
+
+A user reports that a report exports correctly for one month of data but times out for a full year. Ask exactly two clarifying questions that would let you reproduce the problem, and nothing else.
+
+Rewrite the following error message so that it tells the user what happened, why, and what to do next, in at most thirty words: "Error 500: request failed."
+
+Given the two candidate summaries below, choose the better one and justify your choice in one sentence with reference to the source paragraph. Source: "The migration moved 4.2 million rows in eleven minutes with no downtime, because writes were dual-routed until the backfill completed." Candidate A: "The migration was fast." Candidate B: "The migration copied 4.2 million rows in eleven minutes without downtime by dual-routing writes until the backfill finished."
+
+Produce a JSON object with exactly three keys, name, priority, and estimate_hours, describing a task to replace a failing disk, and nothing else.
+
+Explain to a product manager why adding a cache can make a system slower overall, in at most forty words, without using the word cache twice.
+
+Draft a reply to a customer who asks whether their data is used to train models, stating clearly what is and is not done, in a calm and factual tone, in at most fifty words.
+
+Convert the following into a numbered procedure of exactly four steps, each starting with a verb, for rotating a leaked credential: the credential is used by two services, one can be restarted freely and one cannot, and audit logs must be preserved.
+
+Identify every assumption in the following statement and list them as bullets: "Since our tests pass in staging, the release will be safe in production."
+
+Write a single SQL query that returns the three products with the highest refund rate in the last ninety days, given tables orders, refunds, and products, and explain in one line why you chose that join order.
+
+Compare the trade-offs of two approaches to feature flags, a database table and a configuration file, across three dimensions: change latency, auditability, and blast radius. Present the answer as a table with three rows.
+
+Given this stack trace fragment, state the single most likely cause and one command that would confirm it: "java.lang.OutOfMemoryError: Java heap space at java.util.Arrays.copyOf".
+
+Write a short commit message, subject line plus one body paragraph, for a change that reduces cold start time from nine hundred milliseconds to two hundred by preloading a model at startup.
+
+Explain what happens to requests already in flight when a service is terminated gracefully, and what the termination grace period controls, in at most sixty words.
+
+Propose three concrete metrics that would detect a silent regression in a search ranking system before users complain, and for each metric state the threshold you would alert on.
+
+Rewrite the following as a single sentence that a lawyer would accept as unambiguous: "We might change the price later, probably not but maybe, and if we do you will hear about it somehow."
+
+Describe the difference between an idempotency key and a request identifier to an engineer integrating with a payments API, and give one failure mode that occurs when the two are confused.
+
+List four questions you would ask before agreeing to delete a production database table, ordered from least to most destructive to get wrong.
+
+Turn the following verbose instruction into a short imperative one without losing any constraint: "In the situation where the file that has been provided to you happens to contain more than one thousand lines of content, it is important that you avoid printing the entire contents of that file and instead present only a summary of its structure."
+

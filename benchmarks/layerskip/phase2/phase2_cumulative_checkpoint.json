@@ -1,0 +1,37 @@
+{
+  "artifact": "phase2_cumulative_checkpoint",
+  "label": "algorithm validated \u2014 proxy",
+  "contains": [
+    "LayerSkip (trained exits + LayerSkip dropout from PHASE1_LAYERSKIP_FOUNDATION)",
+    "Learning-to-Skip (per-layer binary routers W_G, straight-through Gumbel training)"
+  ],
+  "nothing_discarded": true,
+  "condition": "P2_C",
+  "checkpoints": [
+    {
+      "path": "phase2/checkpoints/phase2_cumulative_seed0.pt",
+      "sha256": "adbb6b252bfa952afbe73822c7a28c8105d9762cd8d95681461beb52db1b66ad",
+      "mib": 4.4932,
+      "seed": 0,
+      "params_total": 1171072,
+      "params_router": 1536,
+      "reload_reproduces_reported_ce": true,
+      "reported_d6_ce": 0.362035,
+      "reloaded_d6_ce": 0.362035,
+      "max_abs_diff": 0.0
+    },
+    {
+      "path": "phase2/checkpoints/phase2_cumulative_seed1.pt",
+      "sha256": "06ab638af891c0b2ae85e4d6548d5e39eabb3662add4a60d5a2191e90a6b0536",
+      "mib": 4.4932,
+      "seed": 1,
+      "params_total": 1171072,
+      "params_router": 1536,
+      "reload_reproduces_reported_ce": true,
+      "reported_d6_ce": 0.354594,
+      "reloaded_d6_ce": 0.354594,
+      "max_abs_diff": 0.0
+    }
+  ],
+  "reload_rule": "a checkpoint must reproduce the CE it reports; checked on the same validation split"
+}

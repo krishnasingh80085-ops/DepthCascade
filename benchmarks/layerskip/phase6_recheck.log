@@ -1,0 +1,20 @@
+[write] phase6_self_spec_recheck.json
+baseline 102 tok/s | best 147.0 | exact=True stress=True speed=True mem=True
+  d1_k1      acc 1.000 per-pass 1.00 tok/s 98 x0.96 exact True
+  d1_k12     acc 0.107 per-pass 1.15 tok/s 36 x0.35 exact True
+  d1_k2      acc 0.561 per-pass 1.12 tok/s 86 x0.84 exact True
+  d1_k4      acc 0.293 per-pass 1.15 tok/s 63 x0.62 exact True
+  d1_k6      acc 0.199 per-pass 1.15 tok/s 52 x0.51 exact True
+  d1_k8      acc 0.153 per-pass 1.15 tok/s 47 x0.46 exact True
+  d2_k1      acc 1.000 per-pass 1.00 tok/s 96 x0.93 exact True
+  d2_k12     acc 0.744 per-pass 8.66 tok/s 145 x1.42 exact True
+  d2_k2      acc 0.962 per-pass 1.92 tok/s 125 x1.22 exact True
+  d2_k4      acc 0.906 per-pass 3.59 tok/s 133 x1.31 exact True
+  d2_k6      acc 0.866 per-pass 5.13 tok/s 143 x1.40 exact True
+  d2_k8      acc 0.807 per-pass 6.36 tok/s 147 x1.44 exact True
+  d4_k1      acc 1.000 per-pass 1.00 tok/s 91 x0.89 exact True
+  d4_k12     acc 0.876 per-pass 10.09 tok/s 107 x1.04 exact True
+  d4_k2      acc 0.990 per-pass 1.98 tok/s 100 x0.98 exact True
+  d4_k4      acc 0.971 per-pass 3.83 tok/s 102 x1.00 exact True
+  d4_k6      acc 0.951 per-pass 5.59 tok/s 108 x1.06 exact True
+  d4_k8      acc 0.932 per-pass 7.25 tok/s 110 x1.07 exact True

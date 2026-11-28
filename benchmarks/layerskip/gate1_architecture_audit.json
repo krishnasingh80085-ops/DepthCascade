@@ -1,0 +1,112 @@
+{
+  "gate": "LayerSkip Gate 1 - architecture audit",
+  "reviewer": "Buffy (Freebuff)",
+  "date": "2026-11-22",
+  "workspace": "C:\\Users\\krish\\Downloads\\LETS QUANTIZE TS",
+  "reference": "LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding, arXiv:2404.16710 (paper attached to this conversation; text read during the audit)",
+  "verdict": {
+    "result": "FAIL",
+    "scope": "as a gate decision. The gate's own precondition - an inspectable F16/HF model implementation - is absent, so none of the numerical tests in gates 2-4 could execute, and one structural incompatibility (shortconv recurrent state) is not covered by the paper's KVQ cache design.",
+    "not_a_defect_finding": "This FAIL does not allege incorrect model arithmetic. No arithmetic was executed.",
+    "to_reach_pass_with_warnings": [
+      "an HF-format checkpoint for lfm3 plus torch in the environment",
+      "test_shared_head_is_final_norm_plus_linear and the shape matrix passing",
+      "test_full_depth_equivalence passing at E=L for 16 prompts x {32,64} tokens within the stated tolerance",
+      "test_kv_cache_structure_and_truncation and test_cached_decode_matches_full_forward passing",
+      "a written decision on how the 13 shortconv layers' recurrent state is handled in any cache-reuse design"
+    ]
+  },
+  "paper_requirements_distilled": {
+    "lm_head": "g = the model's FINAL LAYER NORMALIZATION + linear layer (section 2.1); ONE head shared by all exits, no auxiliary heads or modules",
+    "layer_dropout": "eq.1: x_{l+1,t} = x_{l,t} + M(p_{l,t}) * f_l(x_{l,t}); per-sample Bernoulli mask, dropped samples removed from the batch and re-concatenated",
+    "dropout_schedule": "eq.2 p_{l,t} = S(t) D(l) p_max; eq.3 D(l) = 2^(l/(L-1)) - 1 (0 at layer 0 to 1 at layer L-1); eq.4 S_exp(t) = 2^(t/T) - 1 for pretraining from scratch, S(t)=1 for finetuning/continual",
+    "early_exit_loss": "eq.5 J = sum_{l=0}^{L-1} e~(t,l) * J_CE(g(x_{l+1}), Y); eq.6 e~(t,l) = C(t,l)e(l)/sum_i C(t,i)e(i); eq.7 e(l) = e_scale * sum_{i=0}^{l} i for l<L-1, and L-1 + e_scale*sum_{i=0}^{L-2} i at l=L-1",
+    "curricula": "C_rot,R (exit enabled every R layers, rotating) or C_grad (gradual L-1 down to 0)",
+    "hyperparameters": "p_max 0.1-0.2, e_scale 0.1-1.0, R in {8,16,23,31,39} across the paper's runs",
+    "early_exit_inference": "run first E layers, then the model's output becomes g(x_E)",
+    "self_speculation": "draft d tokens at E layers; verify with ONLY the remaining L-E layers; KVQ cache = single KV cache for layers < E plus an exit-query cache holding the query vector of layer E-1",
+    "critical_note": "the paper assumes L homogeneous decoder layers. Early-exit loss eq.5 applies g to x_{l+1} for EVERY layer l in 0..L-1"
+  },
+  "architecture_map": {
+    "source_code_status": "NO MODEL SOURCE EXISTS. There is no model class, no block class, no forward() and no Python file defining any layer of this architecture. Executable inference is a closed prebuilt binary (llama-server/llama-bench, build 12584); the only inspectable ground truth is the GGUF tensor graph and metadata.",
+    "ground_truth_files": ["models/LFM3-Omni-2B-F16.gguf (3306.0 MiB)", "models/LFM3-Omni-2B-Q4_K_M.gguf (1048.7 MiB)", "models/gguf_parse.py :: read_gguf(path) -> {meta, tensors, data_start, ver}"],
+    "model_identity": {"architecture": "lfm3", "block_count_L": 24, "hidden_size": 2048, "vocab_size": 128000, "context_length": 128000, "head_count": 16, "key_length": 128, "value_length": 128, "rope_dim": 128, "rope_freq_base": 1000000.0, "rope_freq_base_swa": 10000.0, "sliding_window": 256, "rms_eps": 9.999999747378752e-06, "shortconv_l_cache": 7},
+    "topology_per_block": {
+      "attention_blocks": [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22],
+      "shortconv_blocks": [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23],
+      "overlap": [],
+      "note": "the 24 blocks are NOT homogeneous. 11 carry self-attention (and therefore KV); 13 carry a 7-token short convolution (and therefore a recurrent conv cache) instead. No block has both."
+    },
+    "attention_block_tensor_map_example_blk2": ["attn_norm.weight", "attn_q.weight", "attn_q_norm.weight", "attn_k.weight", "attn_k_norm.weight", "attn_v.weight", "attn_output.weight", "attn_gate.weight", "post_attention_norm.weight", "ffn_norm.weight", "ffn_gate.weight", "ffn_up.weight", "ffn_down.weight", "post_ffw_norm.weight"],
+    "shortconv_block_tensor_map_example_blk1": ["attn_norm.weight", "shortconv.in_proj.weight", "shortconv.conv.weight", "shortconv.out_proj.weight", "post_attention_norm.weight", "ffn_norm.weight", "ffn_gate.weight", "ffn_up.weight", "ffn_down.weight", "post_ffw_norm.weight"],
+    "where_the_hidden_state_exists": "at the residual stream between blocks, i.e. the input of blk.(N+1) / output of blk.N. In GGUF that boundary has no tensor of its own - it exists only at runtime inside the closed graph. The nearest exported artifacts are the pre-block norms (blk.N.attn_norm.weight for the attention slot, blk.N.ffn_norm.weight for the MLP) and the final output_norm.weight.",
+    "final_norm_and_head": {"output_norm.weight": [2048], "token_embd.weight": [2048, 128000], "output.weight": "ABSENT", "conclusion": "the LM head is TIED to the input embedding; there is exactly one unembedding matrix and one final RMSNorm"}
+  },
+  "shared_head_compatibility": {
+    "verdict": "STRUCTURALLY COMPATIBLE - verified from tensor shapes; NOT executed",
+    "evidence": "no separate output.weight exists, so g = output_norm (RMSNorm, 2048) followed by token_embd^T (128000 x 2048). This is precisely the paper's `g`, and it is already shared by construction, which is what section 2.1 requires. No new parameters are needed for any exit.",
+    "shape_expectations": [
+      {"batch": 1, "seq": 1, "expected_logits": [1, 1, 128000], "status": "not_run"},
+      {"batch": 2, "seq": 1, "expected_logits": [2, 1, 128000], "status": "not_run"},
+      {"batch": 1, "seq": 16, "expected_logits": [1, 16, 128000], "status": "not_run"},
+      {"batch": 1, "seq": 128, "expected_logits": [1, 128, 128000], "status": "not_run"},
+      {"batch": 1, "seq": 256, "expected_logits": [1, 256, 128000], "status": "not_run"},
+      {"batch": 2, "seq": 256, "expected_logits": [2, 256, 128000], "status": "not_run"}
+    ],
+    "novel_risk_from_tying": "The paper's Llama baselines use UNTIED embeddings, and section 2.1 relies on the fact that early-layer predictions are 'the previous token projected on the model's embedding layer's weights, which are different from the weights of the LM head'. In a TIED model those weights are the same matrix, so (a) layer-0 exits are numerically close to an embedding-space identity, and (b) the early-exit loss of eq.5 back-propagates directly into the token embedding matrix, coupling every exit to the input representation. This configuration is untested in the paper and is a genuine research question, not a formality."
+  },
+  "full_depth_equivalence": {
+    "verdict": "NOT RUN - blocked",
+    "required_arm": "LayerSkip enabled with E = L = 24 must equal the original model",
+    "blocker": "no torch (ModuleNotFoundError) and no HF checkpoint (0 config.json / *.safetensors in the workspace); the GGUF can only be run by the closed binary, which exposes no logits interface",
+    "tolerances_defined": {"float32": {"max_abs": 1e-5, "mean_abs": 1e-7}, "float16": {"max_abs": 5e-3, "mean_abs": 1e-4}, "bfloat16": {"max_abs": 2e-2, "mean_abs": 5e-4}},
+    "measured": null,
+    "test_harness": "tests/test_layerskip_architecture.py - 16 prompts, prompt lengths {32, 64}, 1-token decode, 16-token greedy generation; uses forward hooks on model.model.layers[E-1] plus model.model.norm + get_output_embeddings(), i.e. no new modules"
+  },
+  "kv_cache_compatibility": {
+    "verdict": "PARTIALLY COMPATIBLE - one structural gap",
+    "exit_counts": {"L": 24, "E_values": [6, 12, 18, 24], "note": "floor(L*0.25)=6, floor(L*0.50)=12, floor(L*0.75)=18, L=24"},
+    "which_layers_carry_kv": "only the 11 attention blocks. Exiting at E=6 retains KV from attention blocks {2,4}; E=12 from {2,4,6,8,10}; E=18 from {2,4,6,8,10,12,14,16}; E=24 from all 11.",
+    "blocker": "all three fractional exit points (E=6,12,18) land on SHORT-CONV blocks (blk.5, blk.11, blk.17), which have no KV at all. The paper's KVQ cache assumes the draft's first E layers produce KV that verification reuses; here 13 of 24 layers instead maintain a 7-token convolution cache (lfm3.shortconv.l_cache = 7). The paper defines no analogue of the exit-query cache for a convolutional recurrent state, so 'resume from layer E with retained state' is not covered by the reference design.",
+    "additional_warnings": ["two RoPE bases (1e6 for full attention, 1e4 for sliding-window layers) plus sliding_window=256: a resumed layer stack must apply the correct base per layer type", "layer indices are not interchangeable: block 0 and 1 are both shortconv, so E=1 and E=2 differ in kind, not just in depth"],
+    "measured": null
+  },
+  "performance_existing_forward_path": {
+    "statement": "measured on the target GPU this audit; llama.cpp path, since no HF path exists",
+    "config": "llama-bench -ngl 99 -fa on, 64-token prompt, 32-token generation, 3 reps (F16: 1 rep)",
+    "gpu": "NVIDIA GeForce RTX 3050 A Laptop, 4094 MiB total, 1390 MiB in use, 2704 MiB free",
+    "f16": {"model_size_mib": 3306.0, "pp64_tok_s": 206.53, "tg32_tok_s": 17.92, "ttft_ms_est": 310.0, "gen_32_ms_est": 1786.0},
+    "q4_k_m": {"model_size_mib": 1048.7, "pp64_tok_s": 2835.57, "pp64_std": 361.76, "tg32_tok_s": 84.03, "tg32_std": 1.41, "ttft_ms_est": 22.6, "gen_32_ms_est": 380.8},
+    "vram": "not re-polled this run; the F16 file is 3.22 GiB against 2.64 GiB free, so it cannot be fully resident",
+    "finding": "the F16 representation the gate mandates is 14x slower than Q4_K_M in decode (17.92 vs 84.03 tok/s) and 13.7x slower in prefill, consistent with partial CPU offload. Any HF-layer experiment for LayerSkip on this machine would run at this speed or slower, which sets the practical cost of gates 2-4.",
+    "hidden_state_capture_overhead": "not measured (requires the HF path); the test file includes test_hidden_state_capture_overhead with a 50% ceiling"
+  },
+  "hidden_failure_search": [
+    {"class": "token-order corruption / padding", "finding": "no layer-dropout code exists to corrupt order; eq.1's per-sample mask-and-reconcatenate step is the classic place for a reordering bug once implemented", "status": "not_applicable_yet"},
+    {"class": "future-token leakage", "finding": "early exit at layer E is causal by construction (no sequence reduction), so the paper's inference mode is causally safe; unlike MoD there is no top-k over the sequence to leak", "status": "structurally_sound"},
+    {"class": "incorrect residual behavior", "finding": "bypass does not apply to LayerSkip inference (no token skipping); eq.1 layer dropout is a training-time residual attenuation, and its correctness cannot be checked without training code", "status": "not_applicable_yet"},
+    {"class": "gradient detachment", "finding": "eq.5 requires g(x_{l+1}) for every l; a detach on x_{l+1} would silently train only the head. No code exists to check", "status": "not_applicable_yet"},
+    {"class": "fake FLOP accounting", "finding": "the paper's speedups (1.34x-2.16x) are end-task latency measurements, not FLOP ratios; a port must report wall-clock per the same method. No accounting exists here to be wrong", "status": "not_applicable_yet"},
+    {"class": "train/inference divergence", "finding": "the paper's recipe changes the model during training, so inference at E<L without that training is a different (untrained) early-exit model. This workspace has neither, so the classic 'exit works in eval because the model was fine-tuned for it' trap cannot yet be tested", "status": "open"},
+    {"class": "benchmark contamination", "finding": "the quantization study's 10+5 prompts are used both for allocation and reporting (documented in the Final Review, finding B4); if LayerSkip reuses them for early-exit accuracy they would be equally contaminated", "status": "warning_carried_forward"}
+  ],
+  "blockers": [
+    "no model source code: no class, no forward(), no layer module - the architecture is only knowable from the GGUF tensor graph",
+    "no HF-format checkpoint: 0 config.json, 0 *.safetensors, 0 pytorch_model.bin in the workspace; the gate requires the F16/HF representation",
+    "torch is not installed (ModuleNotFoundError: No module named 'torch'), so no logits, hidden states, gradients or cache objects can be produced",
+    "pytest is not installed (python -m pytest -> No module named pytest); the contract tests skip rather than run",
+    "inference is a closed prebuilt binary with no hidden-state or logits interface",
+    "13 of 24 layers carry a 7-token short-conv recurrent state for which the paper's KVQ cache defines no reuse mechanism",
+    "the F16 checkpoint (3.22 GiB) does not fit the 2.64 GiB free VRAM, so the mandated precision runs partially on CPU at 17.92 tok/s decode"
+  ],
+  "warnings": [
+    "tied LM head: every exit's gradient flows into the embedding matrix; the paper's untied Llama baselines do not cover this case",
+    "heterogeneous blocks: the paper's eq.5 sums exits over all layers assuming homogeneity; here 'layer E' changes kind between attention and shortconv",
+    "all three fractional exits (6, 12, 18) land on shortconv blocks, so early-exit accuracy and cache reuse at those depths are not comparable to the paper's homogeneous results",
+    "two RoPE bases and a 256 sliding window must be respected by any resumed layer stack",
+    "early exit without the paper's training recipe is not LayerSkip - it is an untrained early-exit model whose accuracy is expected to be poor (paper section 2.1 and 4.2)",
+    "this gate must not be signed off by skipped tests"
+  ],
+  "artifacts": {"report": "benchmarks/layerskip/gate1_architecture_audit.md", "tests": "tests/test_layerskip_architecture.py", "tests_executable_here": false},
+  "summary": {"topology_verifiable": true, "shared_head_verifiable": true, "numerical_tests_run": 0, "numerical_tests_defined": 8, "exit_values_resolved": [6, 12, 18, 24], "measured_forward_paths": 2, "blockers": 7, "warnings": 6, "verdict": "FAIL"}
+}

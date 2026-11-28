@@ -1,0 +1,20 @@
+{
+  "artifact": "phase1_cumulative_checkpoints",
+  "label": "algorithm validated \u2014 proxy",
+  "checkpoints": [
+    {
+      "seed": 0,
+      "path": "checkpoints/phase1_cumulative_seed0.pt",
+      "sha256": "8bc9cf78306b190dfc61439a32e1968c10c57c60a3c7b67e13e90b618eff9fd6",
+      "mib": 4.485
+    },
+    {
+      "seed": 1,
+      "path": "checkpoints/phase1_cumulative_seed1.pt",
+      "sha256": "f0adac0871ac428fc5cba8c367f204b62bd05fa0994a23293279c6ae19f5643d",
+      "mib": 4.485
+    }
+  ],
+  "config_of_record": "phase1_layerskip_foundation.json :: config",
+  "not_a_target_checkpoint": "These are L=6 proxy weights (1,169,536 params, 4.46 MiB). No LFM3-Omni-2B trainable checkpoint exists in this workspace, so this file does not unblock target training."
+}

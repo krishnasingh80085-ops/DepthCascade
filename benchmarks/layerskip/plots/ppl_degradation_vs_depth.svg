@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" font-family="Segoe UI, Arial, sans-serif">
+<rect width="900" height="520" fill="#ffffff"/>
+<text x="450.0" y="28" font-size="19" text-anchor="middle" fill="#111">Perplexity degradation vs full depth (log scale, lower is better)</text>
+<line x1="90" y1="455.0" x2="860" y2="455.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="80" y="459.0" font-size="12" text-anchor="end" fill="#666">0.01</text>
+<line x1="90" y1="374.0" x2="860" y2="374.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="80" y="378.0" font-size="12" text-anchor="end" fill="#666">0.5165</text>
+<line x1="90" y1="293.0" x2="860" y2="293.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="80" y="297.0" font-size="12" text-anchor="end" fill="#666">26.68</text>
+<line x1="90" y1="212.0" x2="860" y2="212.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="80" y="216.0" font-size="12" text-anchor="end" fill="#666">1378</text>
+<line x1="90" y1="131.0" x2="860" y2="131.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="80" y="135.0" font-size="12" text-anchor="end" fill="#666">7.116e+04</text>
+<line x1="90" y1="50.0" x2="860" y2="50.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="80" y="54.0" font-size="12" text-anchor="end" fill="#666">3.675e+06</text>
+<line x1="90.0" y1="50" x2="90.0" y2="455" stroke="#f4f4f4" stroke-width="1"/>
+<text x="90.0" y="475" font-size="12" text-anchor="middle" fill="#666">5</text>
+<line x1="211.6" y1="50" x2="211.6" y2="455" stroke="#f4f4f4" stroke-width="1"/>
+<text x="211.6" y="475" font-size="12" text-anchor="middle" fill="#666">8</text>
+<line x1="373.7" y1="50" x2="373.7" y2="455" stroke="#f4f4f4" stroke-width="1"/>
+<text x="373.7" y="475" font-size="12" text-anchor="middle" fill="#666">12</text>
+<line x1="535.8" y1="50" x2="535.8" y2="455" stroke="#f4f4f4" stroke-width="1"/>
+<text x="535.8" y="475" font-size="12" text-anchor="middle" fill="#666">16</text>
+<line x1="697.9" y1="50" x2="697.9" y2="455" stroke="#f4f4f4" stroke-width="1"/>
+<text x="697.9" y="475" font-size="12" text-anchor="middle" fill="#666">20</text>
+<line x1="778.9" y1="50" x2="778.9" y2="455" stroke="#f4f4f4" stroke-width="1"/>
+<text x="778.9" y="475" font-size="12" text-anchor="middle" fill="#666">22</text>
+<line x1="819.5" y1="50" x2="819.5" y2="455" stroke="#f4f4f4" stroke-width="1"/>
+<text x="819.5" y="475" font-size="12" text-anchor="middle" fill="#666">23</text>
+<line x1="860.0" y1="50" x2="860.0" y2="455" stroke="#f4f4f4" stroke-width="1"/>
+<text x="860.0" y="475" font-size="12" text-anchor="middle" fill="#666">24</text>
+<line x1="90" y1="455" x2="860" y2="455" stroke="#333" stroke-width="1.4"/>
+<line x1="90" y1="50" x2="90" y2="455" stroke="#333" stroke-width="1.4"/>
+<text x="475.0" y="498" font-size="14" text-anchor="middle" fill="#333">exit depth (blocks executed)</text>
+<text x="22" y="252.5" font-size="14" text-anchor="middle" fill="#333" transform="rotate(-90 22 252.5)">% worse than full depth (log)</text>
+<path d="M90.0,50.0 L211.6,74.0 L373.7,99.8 L535.8,142.6 L697.9,164.2 L860.0,455.0" fill="none" stroke="#1f77b4" stroke-width="2.6"/>
+<circle cx="90.0" cy="50.0" r="4" fill="#1f77b4"/>
+<circle cx="211.6" cy="74.0" r="4" fill="#1f77b4"/>
+<circle cx="373.7" cy="99.8" r="4" fill="#1f77b4"/>
+<circle cx="535.8" cy="142.6" r="4" fill="#1f77b4"/>
+<circle cx="697.9" cy="164.2" r="4" fill="#1f77b4"/>
+<circle cx="860.0" cy="455.0" r="4" fill="#1f77b4"/>
+<path d="M90.0,51.0 L211.6,76.0 L373.7,101.7 L535.8,141.5 L697.9,166.3 L778.9,190.1 L819.5,215.8 L860.0,455.0" fill="none" stroke="#ff7f0e" stroke-width="2.6"/>
+<circle cx="90.0" cy="51.0" r="4" fill="#ff7f0e"/>
+<circle cx="211.6" cy="76.0" r="4" fill="#ff7f0e"/>
+<circle cx="373.7" cy="101.7" r="4" fill="#ff7f0e"/>
+<circle cx="535.8" cy="141.5" r="4" fill="#ff7f0e"/>
+<circle cx="697.9" cy="166.3" r="4" fill="#ff7f0e"/>
+<circle cx="778.9" cy="190.1" r="4" fill="#ff7f0e"/>
+<circle cx="819.5" cy="215.8" r="4" fill="#ff7f0e"/>
+<circle cx="860.0" cy="455.0" r="4" fill="#ff7f0e"/>
+<rect x="650" y="57" width="14" height="10" fill="#1f77b4"/>
+<text x="670" y="66" font-size="12" fill="#333">F16</text>
+<rect x="650" y="77" width="14" height="10" fill="#ff7f0e"/>
+<text x="670" y="86" font-size="12" fill="#333">Q4_K_M</text>
+<text x="90" y="512" font-size="11" fill="#888">Even 23/24 layers is 12x worse. Quality only recovers in the final block.</text>
+</svg>

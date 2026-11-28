@@ -1,0 +1,77 @@
+{
+  "timing": [
+    {
+      "exit_depth": 24,
+      "n_samples": 48,
+      "median_ms": 863.4,
+      "p95_ms": 909.6,
+      "min_ms": 825.8,
+      "max_ms": 915.2,
+      "mean_ms": 865.3
+    },
+    {
+      "exit_depth": 21,
+      "n_samples": 48,
+      "median_ms": 777.2,
+      "p95_ms": 824.3,
+      "min_ms": 733.3,
+      "max_ms": 834.3,
+      "mean_ms": 779.8
+    },
+    {
+      "exit_depth": 18,
+      "n_samples": 48,
+      "median_ms": 703.8,
+      "p95_ms": 753.6,
+      "min_ms": 625.2,
+      "max_ms": 760.6,
+      "mean_ms": 704.5
+    }
+  ],
+  "long_generation": [
+    {
+      "exit_depth": 24,
+      "prompts": 16,
+      "n_predict": 256,
+      "tokens_generated": 4096,
+      "words": 3116,
+      "mean_words_per_prompt": 194.8,
+      "empty_outputs": 0,
+      "unbalanced_brace_outputs": 0,
+      "failure_rate_pct": 0.0,
+      "wall_s": 54.2,
+      "tok_per_s": 75.63
+    },
+    {
+      "exit_depth": 21,
+      "prompts": 16,
+      "n_predict": 256,
+      "tokens_generated": 4096,
+      "words": 2642,
+      "mean_words_per_prompt": 165.1,
+      "empty_outputs": 1,
+      "unbalanced_brace_outputs": 0,
+      "failure_rate_pct": 6.2,
+      "wall_s": 48.8,
+      "tok_per_s": 84.0
+    },
+    {
+      "exit_depth": 18,
+      "prompts": 16,
+      "n_predict": 256,
+      "tokens_generated": 4096,
+      "words": 1665,
+      "mean_words_per_prompt": 104.1,
+      "empty_outputs": 0,
+      "unbalanced_brace_outputs": 0,
+      "failure_rate_pct": 0.0,
+      "wall_s": 44.0,
+      "tok_per_s": 93.01
+    }
+  ],
+  "candidates": [
+    24,
+    21,
+    18
+  ]
+}

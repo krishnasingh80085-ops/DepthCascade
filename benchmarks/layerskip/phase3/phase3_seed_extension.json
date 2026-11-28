@@ -1,0 +1,122 @@
+{
+  "artifact": "phase3_seed_extension",
+  "label": "algorithm validated \u2014 proxy",
+  "purpose": "lineage parents (Phase-1 E4 -> Phase-2 P2_C) for Phase-3 seeds 2 and 3",
+  "why": "Phase-3 seeds are paired 1:1 with a Phase-2 P2_C checkpoint; adding Phase-3 seeds 2,3 with the same design requires their own parents, otherwise 'seed' would mean a different thing for different seeds.",
+  "recipes": {
+    "phase1": {
+      "steps": 1400,
+      "lr": 0.001,
+      "batch": 8,
+      "seq_len": 64,
+      "p_max": 0.2
+    },
+    "phase1_condition": "E4",
+    "phase2": {
+      "steps2": 450,
+      "lr2": 0.001,
+      "batch": 8,
+      "seq_len": 64
+    },
+    "phase2_condition": "P2_C"
+  },
+  "existing_artifacts_untouched": true,
+  "records": [
+    {
+      "seed": 2,
+      "phase1": {
+        "path": "phase1/checkpoints/fix2_E4_seed2.pt",
+        "sha256": "4957f21e7e83897ca6162f2e6f644e40d94475fcca5b1849f6afd005d0638b33",
+        "steps": 1400,
+        "lr": 0.001,
+        "dense_d6_ce": 0.349811,
+        "ce_by_depth": {
+          "2": 0.369044,
+          "4": 0.353223,
+          "6": 0.349811
+        },
+        "train": {
+          "steps": 1400,
+          "tokens": 716800,
+          "wall_s": 196.75,
+          "tok_per_s": 3643.28,
+          "ms_per_step": 140.533,
+          "peak_rss_mib": 404.13,
+          "final_loss": 0.405098,
+          "keep_fraction_mean_final": 0.8542
+        }
+      },
+      "phase2": {
+        "path": "phase2/checkpoints/phase2_P2_C_seed2.pt",
+        "sha256": "8d57ddf7b6b0f9e3484dddaa98031984063bf2cb856c6531c2e7f316a1555ae7",
+        "steps": 450,
+        "lr": 0.001,
+        "dense_d6_ce": 0.356101,
+        "ce_by_depth": {
+          "2": 0.510338,
+          "4": 0.362602,
+          "6": 0.356101
+        },
+        "natural_skip_rate": 0.3283,
+        "train": {
+          "steps": 450,
+          "tokens": 230400,
+          "wall_s": 70.86,
+          "tok_per_s": 3251.66,
+          "final_ce": 1.150231,
+          "final_aux": 0.060192,
+          "final_capacity_mean": 0.5361
+        }
+      },
+      "wall_s": 271.6
+    },
+    {
+      "seed": 3,
+      "phase1": {
+        "path": "phase1/checkpoints/fix2_E4_seed3.pt",
+        "sha256": "4c539980117a63b55597390b673a5b93de2b8909cc5d5a60b7f39734afa83b47",
+        "steps": 1400,
+        "lr": 0.001,
+        "dense_d6_ce": 0.357474,
+        "ce_by_depth": {
+          "2": 0.390834,
+          "4": 0.363603,
+          "6": 0.357474
+        },
+        "train": {
+          "steps": 1400,
+          "tokens": 716800,
+          "wall_s": 206.86,
+          "tok_per_s": 3465.08,
+          "ms_per_step": 147.76,
+          "peak_rss_mib": 598.27,
+          "final_loss": 0.300112,
+          "keep_fraction_mean_final": 0.8958
+        }
+      },
+      "phase2": {
+        "path": "phase2/checkpoints/phase2_P2_C_seed3.pt",
+        "sha256": "764d4be9ef41e0a08e41bc3f37d375e454226ef0a8f3981ec12498eea814af46",
+        "steps": 450,
+        "lr": 0.001,
+        "dense_d6_ce": 0.36304,
+        "ce_by_depth": {
+          "2": 0.606221,
+          "4": 0.372925,
+          "6": 0.36304
+        },
+        "natural_skip_rate": 0.3529,
+        "train": {
+          "steps": 450,
+          "tokens": 230400,
+          "wall_s": 69.2,
+          "tok_per_s": 3329.39,
+          "final_ce": 1.396431,
+          "final_aux": 0.052998,
+          "final_capacity_mean": 0.5452
+        }
+      },
+      "wall_s": 276.9
+    }
+  ]
+}

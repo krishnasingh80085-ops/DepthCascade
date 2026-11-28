@@ -1,0 +1,953 @@
+[
+  {
+    "exit_depth": 6,
+    "depth_pct": 25.0,
+    "layers_executed": 6,
+    "layers_skipped": 18,
+    "pct_layers_skipped": 75.0,
+    "model_mib": 428.2,
+    "perplexity": 297638.8261,
+    "ppl_stderr": 16533.58651,
+    "instr_pass": 0,
+    "instr_n": 10,
+    "tool_name_pass": 0,
+    "tool_arg_pass": 0,
+    "tool_n": 5,
+    "instr_detail": [
+      [
+        "17*23=391",
+        false,
+        ""
+      ],
+      [
+        "capital Japan=Tokyo",
+        false,
+        ""
+      ],
+      [
+        "RGB primary light",
+        false,
+        ""
+      ],
+      [
+        "translate good morning es",
+        false,
+        ""
+      ],
+      [
+        "leap year days=366",
+        false,
+        ""
+      ],
+      [
+        "144/12=12",
+        false,
+        ""
+      ],
+      [
+        "gold symbol=Au",
+        false,
+        ""
+      ],
+      [
+        "opposite hot=cold",
+        false,
+        ""
+      ],
+      [
+        "2^10=1024",
+        false,
+        ""
+      ],
+      [
+        "largest planet=Jupiter",
+        false,
+        ""
+      ]
+    ],
+    "tool_detail": [
+      [
+        "weather Paris",
+        null,
+        {},
+        false
+      ],
+      [
+        "search iPhone",
+        null,
+        {},
+        false
+      ],
+      [
+        "timer 5min",
+        null,
+        {},
+        false
+      ],
+      [
+        "email bob",
+        null,
+        {},
+        false
+      ],
+      [
+        "convert 100 USD EUR",
+        null,
+        {},
+        false
+      ]
+    ],
+    "gen_texts": [
+      "\u1ea9m inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget",
+      " TekTsTsTsTsTsTsTsTsCurrentCurrentCurrentroomroomroomroomroomroomroomroomroomroomroomroomroomroomroomroomroomroomroomroom",
+      "\u1ea9m\u0631$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m$m",
+      "\u0642\u064a\u0642\u064aquiconscons''Creat \" \"aposaposaposaposaposaposaposaposaposAmenAmenAmenAmenAmenAmenAmenAmenAmenAmenAmenAmenAmen",
+      "\u30a4\u30c9letztletztCONSCONSIIIoussoussoussoussoussdessdessdessdessdessdessdessdessdessdessdessdessdessdessdessdessdessdessdess",
+      " \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb \ubabb",
+      "SameSameSameSamezig inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget",
+      " MassMassmissmissMissMissMissMissMissMissMissMissMiss whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk",
+      " fro\u30fc\u30b8\u30fc\u30b8\u30fc\u30b8\u30fc\u30b8\u30fc\u30b8-fund\u00a0person\u00a0person exc exc exc exc exc exc exc exc exc exc exc exc exc exc exc exc exc exc exc exc exc exc exc",
+      "__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.__.",
+      "\u1ea9mChss tendons tendons\u5fe0\u5fe0\u5fe0\u5fe0\u5fe0minminSimspamspamspamspamTrumpTrumpTrumpTrumpTrumpTrumpTrumpTrumpTrumpTrumpTrumpTrumpTrumpTrump",
+      "\u0642\u064a operati operati operati operati operati Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg Luxembourg",
+      "Definition\u3068\u8a00\u308f\u308c\u3068\u8a00\u308f\u308c traitillant encarg encarg encarg encarg encarg encarg encarg encarg encarg whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk",
+      "\u0e49\u0e21\u0e32\u0e01\u0e2d\u0e14\u0e2d\u0e14 przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj przyj",
+      " Stream Stream Stream Stream Stream innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ innovativ",
+      " terkemais Loch Loch Loch Loch Loch Loch Loch Loch Loch whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk whisk"
+    ],
+    "peak_vram_mib": 1379,
+    "baseline_vram_mib": 793,
+    "pp_tok_s": 12415.47,
+    "pp_std": 989.73,
+    "tg_tok_s": 183.49,
+    "tg_std": 6.9,
+    "ttft_ms": 10.31,
+    "ms_per_token": 5.45,
+    "total_latency_ms": 359.1,
+    "mean_output_words": 18.88,
+    "agreement_exact": 0,
+    "agreement_n": 16,
+    "agreement_pct": 0.0,
+    "ppl_change_pct": 1400480.8,
+    "prefill_speedup": 2.849,
+    "decode_speedup": 2.216,
+    "theoretical_flop_reduction_pct": 75.0
+  },
+  {
+    "exit_depth": 9,
+    "depth_pct": 37.5,
+    "layers_executed": 9,
+    "layers_skipped": 15,
+    "pct_layers_skipped": 62.5,
+    "model_mib": 528.7,
+    "perplexity": 140772.6077,
+    "ppl_stderr": 7202.75435,
+    "instr_pass": 0,
+    "instr_n": 10,
+    "tool_name_pass": 0,
+    "tool_arg_pass": 0,
+    "tool_n": 5,
+    "instr_detail": [
+      [
+        "17*23=391",
+        false,
+        ""
+      ],
+      [
+        "capital Japan=Tokyo",
+        false,
+        ""
+      ],
+      [
+        "RGB primary light",
+        false,
+        ""
+      ],
+      [
+        "translate good morning es",
+        false,
+        ""
+      ],
+      [
+        "leap year days=366",
+        false,
+        ""
+      ],
+      [
+        "144/12=12",
+        false,
+        ""
+      ],
+      [
+        "gold symbol=Au",
+        false,
+        ""
+      ],
+      [
+        "opposite hot=cold",
+        false,
+        ""
+      ],
+      [
+        "2^10=1024",
+        false,
+        ""
+      ],
+      [
+        "largest planet=Jupiter",
+        false,
+        ""
+      ]
+    ],
+    "tool_detail": [
+      [
+        "weather Paris",
+        null,
+        {},
+        false
+      ],
+      [
+        "search iPhone",
+        null,
+        {},
+        false
+      ],
+      [
+        "timer 5min",
+        null,
+        {},
+        false
+      ],
+      [
+        "email bob",
+        null,
+        {},
+        false
+      ],
+      [
+        "convert 100 USD EUR",
+        null,
+        {},
+        false
+      ]
+    ],
+    "gen_texts": [
+      " Ages AgesAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutelyAbsolutely",
+      " Alexa Alexaaian-awa-awaLatinLatinLatinLatin misap wilt wilt wilt wilt wilt wilt wilt wilt wilt wilt wilt wilt wilt wilt wilt wilt wilt wilt wilt wilt wilt wilt",
+      "-jsonosssuccsucc\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09",
+      "-json-json disse\u0e40\u0e09\u0e40\u0e09 cray diff diff disse immers immers disse immers immers immers retireRefer\u00eanciarekrek sorry sorry sorry retire immers immers immersEver possu possu inget inget inget",
+      "zschezschezschezschezschezschezschezschezschezschezschezschezschezschezschezschezschezschezschezscheget nytt nytthedidgeidgeol amerik amerik cens infl infl",
+      "ichtsichtsginsginsginsgins palms Herald HeraldwealthwealthwealthwealthwealthNavNavDividedDivided kedjekt vite vite vite vite vite vite vite vite vite vite vite vite",
+      "__.__.\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09\u0e40\u0e09",
+      " suicidal suicidal \u0426\u0435FlagFlag.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor.cursor",
+      " lainnya fla fla diff diff diffTestsurbs recept recept exc exc exc\u0e40\u0e09  Mus svens\u8bd1\u8bd1\u8bd1Lookalmalm fotogra fotogra fotogra retire mutter mutter mutter mutter",
+      "iennes amerik amerik cens cens\u0e40\u0e09 desce desceennessenness nytt nyttalth \u0433\u043e\u043b\u3002\u3002\n\u3002\u3002\n\u3002\u3002\n \u062c\u062f\u0627 \u062c\u062f\u0627 lund Gamb Gamb Gamb recept whisprespectrespectrespect recept nothing nothingenness",
+      "-json-socialJECTJECTJECT\ub798NamespaceNamespace svens ges infl infl infl influtzutzutzutzutzutzutzutzutzutzutzutzutzutzutzutzutnting",
+      "Testsichtsichtsichtsichtsichts\u0e40\u0e09vinn dict dict coli Celealm recept recept recept\u0e40\u0e09ichtsichtsichtsichtsichtsichtsichtsichts\u0e40\u0e09 pareatchedatchedennessennessenness",
+      "Tests\u0443 sv sv Adv AdvAdvdWdWdWelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelace",
+      "iennes \u0436\u0435 immigr immigrelse cave cave inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget inget",
+      " \u043a\u0440\u044b\u3002\u3002\n\u3002\u3002\n\u3002\u3002\n\u3002\u3002\nogloglogloglogloglogloglogloglogloglogloglogloglogloglogloglogloglogloglogloglogl",
+      "uestImaginImagin cens diffdiff\u0430\u0441\u0441AbsolAbsolAbsol\u043e\u0436maielaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelaceelace"
+    ],
+    "peak_vram_mib": 1487,
+    "baseline_vram_mib": 793,
+    "pp_tok_s": 9111.23,
+    "pp_std": 835.78,
+    "tg_tok_s": 162.22,
+    "tg_std": 11.69,
+    "ttft_ms": 14.05,
+    "ms_per_token": 6.16,
+    "total_latency_ms": 408.3,
+    "mean_output_words": 11.62,
+    "agreement_exact": 0,
+    "agreement_n": 16,
+    "agreement_pct": 0.0,
+    "ppl_change_pct": 662325.0,
+    "prefill_speedup": 2.091,
+    "decode_speedup": 1.959,
+    "theoretical_flop_reduction_pct": 62.5
+  },
+  {
+    "exit_depth": 12,
+    "depth_pct": 50.0,
+    "layers_executed": 12,
+    "layers_skipped": 12,
+    "pct_layers_skipped": 50.0,
+    "model_mib": 632.4,
+    "perplexity": 62907.4198,
+    "ppl_stderr": 3654.01061,
+    "instr_pass": 0,
+    "instr_n": 10,
+    "tool_name_pass": 0,
+    "tool_arg_pass": 0,
+    "tool_n": 5,
+    "instr_detail": [
+      [
+        "17*23=391",
+        false,
+        ""
+      ],
+      [
+        "capital Japan=Tokyo",
+        false,
+        ""
+      ],
+      [
+        "RGB primary light",
+        false,
+        ""
+      ],
+      [
+        "translate good morning es",
+        false,
+        ""
+      ],
+      [
+        "leap year days=366",
+        false,
+        ""
+      ],
+      [
+        "144/12=12",
+        false,
+        ""
+      ],
+      [
+        "gold symbol=Au",
+        false,
+        ""
+      ],
+      [
+        "opposite hot=cold",
+        false,
+        ""
+      ],
+      [
+        "2^10=1024",
+        false,
+        ""
+      ],
+      [
+        "largest planet=Jupiter",
+        false,
+        ""
+      ]
+    ],
+    "tool_detail": [
+      [
+        "weather Paris",
+        null,
+        {},
+        false
+      ],
+      [
+        "search iPhone",
+        null,
+        {},
+        false
+      ],
+      [
+        "timer 5min",
+        null,
+        {},
+        false
+      ],
+      [
+        "email bob",
+        null,
+        {},
+        false
+      ],
+      [
+        "convert 100 USD EUR",
+        null,
+        {},
+        false
+      ]
+    ],
+    "gen_texts": [
+      " finally whichever whichever th\u1ee7y particularly particular even even skirt skirt skirt skirt skirtasan,CA,CA,CA PraMax creativ creativ\ufffd\ufffd W\u00e4rm\u3002\u3002\n\u3002\u3002\n\u3002\u3002\nizenjotuuruur talk",
+      "m\u0105Pificit Sarg Sarg aprov n\u00f6 designaactiveactive condo condonovailanilan th\u1eadm th\u1eadmindex misesilanilan\u0644\u0641ets canadienXTitel knife knife\u0433\u0433z\u0440",
+      " Ages-packages toss lettuce lettuce Advance naman naman condo entsprech proport proport W\u00e4rm W\u00e4rm W\u00e4rm W\u00e4rm W\u00e4rm W\u00e4rm W\u00e4rmnov\u0434\u0430\u0432\u6709\u9650\u0642\u062a\u0642\u062abra bred bred cens cens cens densij",
+      " finallyLastlyLastlyzeg\u0434\u0434\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4\u30c3\u30d4",
+      "m\u0105\u043b\u0430\u043d acompa acompa\u0421\u0421illard\u0642\u062a\u0642\u062a cens cens ESPECarlow whisp whisp whispNope knife knifepense ESPECotes zuletzt zuletzt zuletzt zuletzt zuletzt zuletzt zuletzt zuletzt zuletzt zuletzt zuletzt",
+      "\u0940.\uff61 confirmatConvers\u30e9\u30b9\u30c8 acompa acompaSliderITSoistoistoistoistXem csal knifecall\u0434\u0430\u0432 Gatt Gattoist spit spit misap misap misap misap Duk -\u5df1\u0644\u0643Carr",
+      " finally finally pasti!!!\u3002\u3002\n\u3002\u3002\nwy\u017csz amerik amerik cens censIgnirtrem\u53d6\u7d44\u53d6\u7d44asanasan121121121121121121121121121121121inn\u062d\u062a hos",
+      " finally finallynoc veil Double further fog fogmassgravul neg defende\u0642\u062a\u0642\u062a bite knifechiachia\ufffd\ufffd contineinterpret interpretation creativ concern\u00e9s concern\u00e9sagent\u305d\u3057\u3066 thereafter particularly particularly",
+      " finallyLastlyLastly nyamanveve ert ert lainnya concern\u00e9s \u043f\u0440\u0438\u0447 \u043f\u0440\u0438\u0447\uc644owowambambterms\ufffd conna\u00eet\u0642\u062a entende entende entende RipConsid\u00e9rantConsid\u00e9rant-product creativ bred\u0642\u062a\u0642\u062a",
+      " MmeArr Sarg Sarg Sarg dement acompa\ud83e\udd14pook pozd pozd\u7b46 plura plura plura\u0441\u0442\u0432\u0438\u0438\u0642\u062a\u0642\u062a\u0642\u062a\u4e32\u0642\u062a\ufffd\u0441\u0442\u0430\u0432particularparticular th\u1ee7y ESPEC\u0642\u062a\u0642\u062aameote",
+      "urm\u03c1\u03b3ossesossossossossossossenn Sarg \u043f\u0440\u0438\u0447 \u043f\u0440\u0438\u0447 ESPEC ESPEC ESPECovieset Registrar\u305d\u3057\u3066.Button\u0440\u044fbreres k\u00f6z-wt-wtpertmapepe",
+      "Angles\ub9ac\uc988\ub9ac\uc988 censogogajajajpeacepeacepeacepeaceut\u30fc\u30c1 shoot\u673a\u3002\u3002\n\u3002\u3002\n\u3002\u3002\n k\u00e9s\u0151particularlyparticularly nyaman amongst amongst amongst amongst amongst sonstige amongst amongst",
+      ")))))))) intricatefiguresritritritland(Con twe\u6539fen resp Landk Landk burnt burnt burnt burnt burnt burnt burnt burnt burnt burnt burnt burnt RipposSubs \u043a\u043e\u043d\u0441 concern\u00e9s",
+      " takie suspects-Generalous acknowled acknowled pastizel\u305d\u3057\u3066\u305d\u3057\u3066TOS likewise likewise th\u1ee7y confirmat\"And .. ..Imagin amerik\"And\u30c3\u30c6leglegleglegleglegugUNT\u7ed3\ufffd",
+      "stwa\u043d\u0438\u044e Jewarum owing owingohlen magingbauer\u0627\u0628\u0637\ufffd\ufffd\ufffd\ufffd agre ESPEC\u305d\u3057\u3066\u305d\u3057\u3066 burnt burnt burnt burnt burnt burnt burnt burnt enfin Murphy\u305d\u3057\u3066anstastast",
+      " finallychall-agentagentagent pengar concern\u00e9sparticularparticular ESPEC ESPEC ESPEC ESPECopersrespectrespectpensefvarvarwefcontff smf Etats Etats ESPECetet"
+    ],
+    "peak_vram_mib": 1599,
+    "baseline_vram_mib": 812,
+    "pp_tok_s": 7376.59,
+    "pp_std": 558.17,
+    "tg_tok_s": 134.5,
+    "tg_std": 6.86,
+    "ttft_ms": 17.35,
+    "ms_per_token": 7.43,
+    "total_latency_ms": 492.9,
+    "mean_output_words": 15.06,
+    "agreement_exact": 0,
+    "agreement_n": 16,
+    "agreement_pct": 0.0,
+    "ppl_change_pct": 295919.6,
+    "prefill_speedup": 1.693,
+    "decode_speedup": 1.625,
+    "theoretical_flop_reduction_pct": 50.0
+  },
+  {
+    "exit_depth": 15,
+    "depth_pct": 62.5,
+    "layers_executed": 15,
+    "layers_skipped": 9,
+    "pct_layers_skipped": 37.5,
+    "model_mib": 732.9,
+    "perplexity": 8504.0019,
+    "ppl_stderr": 652.5926,
+    "instr_pass": 0,
+    "instr_n": 10,
+    "tool_name_pass": 0,
+    "tool_arg_pass": 0,
+    "tool_n": 5,
+    "instr_detail": [
+      [
+        "17*23=391",
+        false,
+        "17 \u00d7 23 = 17 \u00d7\u63a5 mercury mercury mercury mercury mercury merc"
+      ],
+      [
+        "capital Japan=Tokyo",
+        false,
+        "\u9996\u9996\u00a0\u0411\u9996\u9996.jp.jp.jp.jp.jp.jp.jp.jp.jp.jp.jp.jp.jp.jp.jp.jp.jp.jp"
+      ],
+      [
+        "RGB primary light",
+        false,
+        "\u200b\u200b"
+      ],
+      [
+        "translate good morning es",
+        false,
+        "\" morning greetings'"
+      ],
+      [
+        "leap year days=366",
+        false,
+        "</think>"
+      ],
+      [
+        "144/12=12",
+        false,
+        "</think>"
+      ],
+      [
+        "gold symbol=Au",
+        false,
+        "symbol symbol symbolSymbol Symbol SymbolSymbolSymbolSymbolSy"
+      ],
+      [
+        "opposite hot=cold",
+        false,
+        "opposites\u4e4b\u4e4b\u4e4b\u4e4bIndicIndicIndicIndicIndicIndicIndicIndicIndicIn"
+      ],
+      [
+        "2^10=1024",
+        false,
+        "10exponentExponentExponentexponentexponentexponentexponentex"
+      ],
+      [
+        "largest planet=Jupiter",
+        false,
+        "</think>"
+      ]
+    ],
+    "tool_detail": [
+      [
+        "weather Paris",
+        null,
+        {},
+        false
+      ],
+      [
+        "search iPhone",
+        null,
+        {},
+        false
+      ],
+      [
+        "timer 5min",
+        null,
+        {},
+        false
+      ],
+      [
+        "email bob",
+        null,
+        {},
+        false
+      ],
+      [
+        "convert 100 USD EUR",
+        null,
+        {},
+        false
+      ]
+    ],
+    "gen_texts": [
+      ". . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .",
+      "</think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think>",
+      "\u3002\u3002 -. -. -. -. -. -. -. -. -..:.:.:.:.:.:legeryaryar paral paral parallel parallel parallel parallel parallel parallel parallel parallel parallel parallel",
+      " What is                                                   ",
+      ". .Done done done done done done done done done done done done done done done done done done done done done done done done done done done done done done",
+      "..).\u4fbf\u5229\u4fbf\u5229\u4fbf\u5229\u4fbf\u5229\u4fbf\u5229\u4fbf\u5229 medi medi medi medi medi medi medi medi medi medi medi medi medi medi medi medi medi medi medi medi medi medi medi medi",
+      "\u3002\u3002SliderSliderSlider miser miser miser miser miser miser miser miser miser miser miser miser miser miser miser miser miser miser miser miser miser miser miser miser miser miser miser",
+      "</think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think>",
+      "?\\Imagin imagined imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine imagine",
+      "\u3002\u3002 . . . . . . . . . . . . . . . . . . . . pozd pozd pozd pozd pozd pozd pozd pozd pozd pozd",
+      " print print print print print print print print print print print print print print print print print print print print print print print print print print print print print print print print",
+      " Yes Yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes yes",
+      "..                                                            ",
+      ". . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .",
+      "</think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think>",
+      " Answers answer answer answer answer answer answer answer answer answer answer answer answer answer answer answer answer answeransweransweransweransweransweransweransweransweransweransweransweransweransweranswer"
+    ],
+    "peak_vram_mib": 1707,
+    "baseline_vram_mib": 793,
+    "pp_tok_s": 6129.59,
+    "pp_std": 381.95,
+    "tg_tok_s": 115.13,
+    "tg_std": 8.0,
+    "ttft_ms": 20.88,
+    "ms_per_token": 8.69,
+    "total_latency_ms": 577.0,
+    "mean_output_words": 20.0,
+    "agreement_exact": 0,
+    "agreement_n": 16,
+    "agreement_pct": 0.0,
+    "ppl_change_pct": 39916.8,
+    "prefill_speedup": 1.406,
+    "decode_speedup": 1.391,
+    "theoretical_flop_reduction_pct": 37.5
+  },
+  {
+    "exit_depth": 18,
+    "depth_pct": 75.0,
+    "layers_executed": 18,
+    "layers_skipped": 6,
+    "pct_layers_skipped": 25.0,
+    "model_mib": 836.5,
+    "perplexity": 5350.8554,
+    "ppl_stderr": 502.55094,
+    "instr_pass": 3,
+    "instr_n": 10,
+    "tool_name_pass": 0,
+    "tool_arg_pass": 0,
+    "tool_n": 5,
+    "instr_detail": [
+      [
+        "17*23=391",
+        false,
+        "genenty23"
+      ],
+      [
+        "capital Japan=Tokyo",
+        true,
+        "Tokyo"
+      ],
+      [
+        "RGB primary light",
+        false,
+        "RGBRGB"
+      ],
+      [
+        "translate good morning es",
+        false,
+        "morning morning"
+      ],
+      [
+        "leap year days=366",
+        false,
+        "leap leap"
+      ],
+      [
+        "144/12=12",
+        false,
+        "144 divided divided divided divided divided divided divided "
+      ],
+      [
+        "gold symbol=Au",
+        true,
+        "Au"
+      ],
+      [
+        "opposite hot=cold",
+        true,
+        "cold"
+      ],
+      [
+        "2^10=1024",
+        false,
+        "Powers PowersPowerPowerPowerPowerPowerPowerPowerPowerPowerPo"
+      ],
+      [
+        "largest planet=Jupiter",
+        false,
+        "upiter"
+      ]
+    ],
+    "tool_detail": [
+      [
+        "weather Paris",
+        null,
+        {},
+        false
+      ],
+      [
+        "search iPhone",
+        null,
+        {},
+        false
+      ],
+      [
+        "timer 5min",
+        null,
+        {},
+        false
+      ],
+      [
+        "email bob",
+        null,
+        {},
+        false
+      ],
+      [
+        "convert 100 USD EUR",
+        null,
+        {},
+        false
+      ]
+    ],
+    "gen_texts": [
+      "\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002",
+      "</think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think>",
+      "\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002",
+      " What is 17 multiplied? what is   what is  What is what is what is what is what is what is what is what is what is what",
+      "\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002",
+      "._._._._._._._._._._._._._._._._._._._._._._._._._._._._._._._.",
+      "</think></think></think></think></think></think></think></think></think><tool_call> \n</tool_call></tool_call></tool_call></tool_call></tool_call></tool_call></tool_call></tool_call></tool_call></tool_call></tool_call></tool_call></tool_call></tool_call></tool_call></tool_call></tool_call></tool_call></tool_call></tool_call></tool_call>",
+      "</think></think></think></think></think></think></think></think></think></think></think><tool_call><tool_call><tool_call> \n                                                   ",
+      " What does it mean? what what what what what what what what what what what what what what what what what what what what what what what what what what what",
+      " reasons reasons reasons why why why why why why why why why why why why why why why why why why why why why why why why why why why why why",
+      " print print print print print print print print print print print print print print print print print print print print print print print print print print print print print print print print",
+      " What is the capital ofJapan? What is the capital of Japan? What is the capital of Japan? What is the capital of Japan? What is the capital",
+      ". . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .",
+      "\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002\u3002",
+      "</think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think></think>",
+      " What is 2 raised raised raised raised raised raised raised raised raised raised raised raised raised raised raised raised raised raised raised raised raised raised raised raised raised raised raised raised"
+    ],
+    "peak_vram_mib": 1813,
+    "baseline_vram_mib": 793,
+    "pp_tok_s": 5263.85,
+    "pp_std": 324.2,
+    "tg_tok_s": 101.81,
+    "tg_std": 5.41,
+    "ttft_ms": 24.32,
+    "ms_per_token": 9.82,
+    "total_latency_ms": 652.8,
+    "mean_output_words": 13.88,
+    "agreement_exact": 0,
+    "agreement_n": 16,
+    "agreement_pct": 0.0,
+    "ppl_change_pct": 25079.2,
+    "prefill_speedup": 1.208,
+    "decode_speedup": 1.23,
+    "theoretical_flop_reduction_pct": 25.0
+  },
+  {
+    "exit_depth": 21,
+    "depth_pct": 87.5,
+    "layers_executed": 21,
+    "layers_skipped": 3,
+    "pct_layers_skipped": 12.5,
+    "model_mib": 937.0,
+    "perplexity": 1141.1905,
+    "ppl_stderr": 116.28295,
+    "instr_pass": 4,
+    "instr_n": 10,
+    "tool_name_pass": 0,
+    "tool_arg_pass": 0,
+    "tool_n": 5,
+    "instr_detail": [
+      [
+        "17*23=391",
+        false,
+        "iere"
+      ],
+      [
+        "capital Japan=Tokyo",
+        true,
+        "Tokyo"
+      ],
+      [
+        "RGB primary light",
+        true,
+        "red green blue"
+      ],
+      [
+        "translate good morning es",
+        false,
+        "\u00ab good morning\u00bb translates to \u00ab good morning\u00bb in Spanish as:"
+      ],
+      [
+        "leap year days=366",
+        false,
+        "calendar year having leap year having  calendar year having "
+      ],
+      [
+        "144/12=12",
+        false,
+        "8"
+      ],
+      [
+        "gold symbol=Au",
+        false,
+        "gold"
+      ],
+      [
+        "opposite hot=cold",
+        true,
+        "cold"
+      ],
+      [
+        "2^10=1024",
+        false,
+        "10200000000000000000000000000000000000000000000000000"
+      ],
+      [
+        "largest planet=Jupiter",
+        true,
+        "Jupiter"
+      ]
+    ],
+    "tool_detail": [
+      [
+        "weather Paris",
+        null,
+        {},
+        false
+      ],
+      [
+        "search iPhone",
+        null,
+        {},
+        false
+      ],
+      [
+        "timer 5min",
+        null,
+        {},
+        false
+      ],
+      [
+        "email bob",
+        null,
+        {},
+        false
+      ],
+      [
+        "convert 100 USD EUR",
+        null,
+        {},
+        false
+      ]
+    ],
+    "gen_texts": [
+      " write a haiku about winter. write a haiku about winter. write a haiku about winter. write a haiku about winter. write a haiku",
+      "</think>**************************************************************",
+      " list three colors. list three colors. list three colors. list three colors. list three colors. list three colors. list three colors. list three colors.",
+      " What is 17 times 24? What is 17 times 25? What is 17 times 26? What is 17 times 27?",
+      " define entropy briefly. define entropy briefly. define entropy briefly. define entropy briefly. define entropy briefly. define entropy briefly. define entropy briefly. define entropy briefly.",
+      " French language spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken spoken",
+      "  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n  \n",
+      " The entirethethe theta theta theta theta theta theta theta theta theta theta theta theta theta theta theta theta theta theta theta theta theta theta theta theta theta theta theta theta",
+      " What does CPU stand for? What does CPU stand for? What does CPU stand for? What does CPU stand for? What does CPU stand for? What does",
+      " give one reason to use quantization. reasons to use quantization. reasons to use quantization. reasons to use quantization. reasons to use quantization.",
+      " write a one line Python hello world write a one line Python hello world write a one line Python hello world write a one line Python hello world write a one line",
+      " What is the capital of Japan? What is the capital of Japan? What is the capital of Japan? What is the capital of Japan? What is the capital",
+      " define a tensor. define a tensor. define a tensor. define a tensor. define a tensor. define a tensor. define a tensor. define a tensor.",
+      " a sorting algorithm. a sorting algorithm. a sorting algorithm. a sorting algorithm. a sorting algorithm. a sorting algorithm. a sorting algorithm. a sorting algorithm.",
+      "</think>#############################################################################################",
+      " What is 2 to power 10? What is 2 to power 10? What is 2 to power 10? What is 2 to"
+    ],
+    "peak_vram_mib": 1915,
+    "baseline_vram_mib": 781,
+    "pp_tok_s": 4555.6,
+    "pp_std": 225.87,
+    "tg_tok_s": 91.11,
+    "tg_std": 4.8,
+    "ttft_ms": 28.1,
+    "ms_per_token": 10.98,
+    "total_latency_ms": 730.8,
+    "mean_output_words": 20.88,
+    "agreement_exact": 1,
+    "agreement_n": 16,
+    "agreement_pct": 6.2,
+    "ppl_change_pct": 5270.0,
+    "prefill_speedup": 1.045,
+    "decode_speedup": 1.1,
+    "theoretical_flop_reduction_pct": 12.5
+  },
+  {
+    "exit_depth": 24,
+    "depth_pct": 100.0,
+    "layers_executed": 24,
+    "layers_skipped": 0,
+    "pct_layers_skipped": 0.0,
+    "model_mib": 1048.7,
+    "perplexity": 21.2511,
+    "ppl_stderr": 1.11644,
+    "instr_pass": 9,
+    "instr_n": 10,
+    "tool_name_pass": 5,
+    "tool_arg_pass": 5,
+    "tool_n": 5,
+    "instr_detail": [
+      [
+        "17*23=391",
+        true,
+        "391"
+      ],
+      [
+        "capital Japan=Tokyo",
+        true,
+        "Tokyo"
+      ],
+      [
+        "RGB primary light",
+        true,
+        "Red, Green, Blue"
+      ],
+      [
+        "translate good morning es",
+        true,
+        "Buenos d\u00edas."
+      ],
+      [
+        "leap year days=366",
+        true,
+        "366"
+      ],
+      [
+        "144/12=12",
+        true,
+        "12"
+      ],
+      [
+        "gold symbol=Au",
+        true,
+        "Au"
+      ],
+      [
+        "opposite hot=cold",
+        true,
+        "Cold"
+      ],
+      [
+        "2^10=1024",
+        false,
+        "10240000"
+      ],
+      [
+        "largest planet=Jupiter",
+        true,
+        "Jupiter"
+      ]
+    ],
+    "tool_detail": [
+      [
+        "weather Paris",
+        "get_weather",
+        {
+          "city": "Paris"
+        },
+        true
+      ],
+      [
+        "search iPhone",
+        "search_web",
+        {
+          "query": "latest iPhone release"
+        },
+        true
+      ],
+      [
+        "timer 5min",
+        "set_timer",
+        {
+          "seconds": 300
+        },
+        true
+      ],
+      [
+        "email bob",
+        "send_email",
+        {
+          "to": "bob@example.com",
+          "subject": "Meeting Tomorrow"
+        },
+        true
+      ],
+      [
+        "convert 100 USD EUR",
+        "convert_currency",
+        {
+          "amount": 100,
+          "from": "USD",
+          "to": "EUR"
+        },
+        true
+      ]
+    ],
+    "gen_texts": [
+      " Write a haiku about winter. Write a haiku about winter. Write a haiku about winter. Write a haiku about winter. Write a haiku",
+      " KV cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache cache",
+      " three colors. three colors. three colors. three colors. three colors. three colors. three colors. three colors. three colors. three colors. three colors",
+      " * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *",
+      " Entropy briefly. Entropy. Entropy. Entropy. Entropy. Entropy. Entropy. Entropy. Entropy. Entropy. Ent",
+      " Good morning into French. Good morning into French. Good morning into French. Good morning into French. Good morning into French. Good morning into French. Good morning",
+      " Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name Name",
+      " The plot of Hamlet in one line. The plot of Hamlet in one line. The plot of Hamlet in one line. The plot of Hamlet in one line.",
+      " What does CPU stand for? What does CPU stand for? What does CPU stand for? What does CPU stand for? What does CPU stand for? What does",
+      " Give one reason to use quantization. Give one reason to use quantization. Give one reason to use quantization. Give one reason to use quantization.",
+      " Write a one-line Python hello world. Write a one-line Python hello world. Write a one-line Python hello world. Write a one-line Python hello world.",
+      " Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan Japan",
+      " Define a tensor. Define a tensor. Define a tensor. Define a tensor. Define a tensor. Define a tensor. Define a tensor. Define a tensor.",
+      " Sorting Algorithm. Sorting Algorithm. Sorting Algorithm. Sorting Algorithm. Sorting Algorithm. Sorting Algorithm. Sorting Algorithm. Sorting Algorithm.",
+      " Overfitting in one sentence. Overfitting in one sentence. Overfitting in one sentence. Overfitting in one sentence. Overfitting in",
+      " 2 to the power 10? 2 to the power 10? 2 to the power 10? 2 to the power 10?"
+    ],
+    "peak_vram_mib": 2042,
+    "baseline_vram_mib": 793,
+    "pp_tok_s": 4358.26,
+    "pp_std": 433.4,
+    "tg_tok_s": 82.79,
+    "tg_std": 4.1,
+    "ttft_ms": 29.37,
+    "ms_per_token": 12.08,
+    "total_latency_ms": 802.5,
+    "mean_output_words": 24.44,
+    "agreement_exact": 16,
+    "agreement_n": 16,
+    "agreement_pct": 100.0,
+    "ppl_change_pct": 0.0,
+    "prefill_speedup": 1.0,
+    "decode_speedup": 1.0,
+    "theoretical_flop_reduction_pct": 0.0
+  }
+]

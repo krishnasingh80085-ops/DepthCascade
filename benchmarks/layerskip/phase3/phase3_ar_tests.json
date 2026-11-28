@@ -1,0 +1,30 @@
+{
+  "artifact": "phase3_ar_tests",
+  "label": "algorithm validated \u2014 proxy",
+  "T1_dense_cache_vs_full": {
+    "max_abs_logit_diff": 1.52587890625e-05
+  },
+  "T2_adaptive_cache_vs_batched": {
+    "max_abs_readout_diff": 1.33514404296875e-05,
+    "mean_exit_depth": 3.674999952316284,
+    "active_layers_per_token": 2.7125000953674316,
+    "token_skip_rate": 0.2619047619047619,
+    "exit_hist": {
+      "2": 40,
+      "4": 106,
+      "6": 14
+    }
+  },
+  "T3_copied_state": {
+    "max_state_drift_after_exit": 0.0,
+    "tokens_exiting_early": 146
+  },
+  "T4_causal_decisions": {
+    "prefix_agreement": 1.0
+  },
+  "T6_context_dependence": {
+    "logit_change_from_prefix_edit": 2.1879281997680664
+  },
+  "failures": [],
+  "verdict": "PASS"
+}

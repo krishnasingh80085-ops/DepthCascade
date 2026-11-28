@@ -1,0 +1,9 @@
+depth_fraction,exit_layer_E,exit_block,block_kind,layers_removed,compute_removed_frac,cross_entropy,perplexity,top1_acc,top5_acc,top10_acc,top1_agreement,top5_overlap,kl_div,pct_identical_to_final,status,note
+0.125,3,blk.2,attention,21,0.875,,,,,,,,,,not_measured,no interface emits intermediate-layer logits; requires HF+torch
+0.25,6,blk.5,shortconv,18,0.750,,,,,,,,,,not_measured,no interface emits intermediate-layer logits; requires HF+torch
+0.375,9,blk.8,attention,15,0.625,,,,,,,,,,not_measured,no interface emits intermediate-layer logits; requires HF+torch
+0.5,12,blk.11,shortconv,12,0.500,,,,,,,,,,not_measured,no interface emits intermediate-layer logits; requires HF+torch
+0.625,15,blk.14,attention,9,0.375,,,,,,,,,,not_measured,no interface emits intermediate-layer logits; requires HF+torch
+0.75,18,blk.17,shortconv,6,0.250,,,,,,,,,,not_measured,no interface emits intermediate-layer logits; requires HF+torch
+0.875,21,blk.20,attention,3,0.125,,,,,,,,,,not_measured,no interface emits intermediate-layer logits; requires HF+torch
+1.0,24,blk.23,shortconv,0,0.000,,20.5016,,,,,,,measured_partial,"F16 PPL 20.5016 +/- 1.0761 on a 40k-char slice of models/corpus_big.txt at -c 512 (16 chunks); NOT comparable to the 10.6166 figure which used the full corpus at -c 2048 on a Q4 build. CE = ln(20.5016) = 3.0206. Top-k accuracy was not produced by this tool."

@@ -1,0 +1,37 @@
+{
+  "6": {
+    "perplexity": 301156.6855,
+    "stderr": 10021.32932,
+    "note": "32k-token NL corpus, Q4_K_M"
+  },
+  "9": {
+    "perplexity": 147340.7992,
+    "stderr": 4461.43906,
+    "note": "32k-token NL corpus, Q4_K_M"
+  },
+  "12": {
+    "perplexity": 63301.0717,
+    "stderr": 2147.54084,
+    "note": "32k-token NL corpus, Q4_K_M"
+  },
+  "15": {
+    "perplexity": 8829.422,
+    "stderr": 392.65118,
+    "note": "32k-token NL corpus, Q4_K_M"
+  },
+  "18": {
+    "perplexity": 5390.4259,
+    "stderr": 295.93455,
+    "note": "32k-token NL corpus, Q4_K_M"
+  },
+  "21": {
+    "perplexity": 938.3945,
+    "stderr": 54.69306,
+    "note": "32k-token NL corpus, Q4_K_M"
+  },
+  "24": {
+    "perplexity": 20.6455,
+    "stderr": 0.62197,
+    "note": "32k-token NL corpus, Q4_K_M"
+  }
+}

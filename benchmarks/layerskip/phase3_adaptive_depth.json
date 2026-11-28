@@ -1,0 +1,3223 @@
+{
+  "artifact": "phase3_adaptive_depth",
+  "label": "algorithm validated \u2014 proxy",
+  "date": "2026-11-23",
+  "parent": "PHASE2_CUMULATIVE_TOKEN_SKIP",
+  "scope": {
+    "validated": "adaptive depth + CALM-style confidence control + DAPT-style mixed training on the L=6 proxy",
+    "not_validated": "any target-model claim; LFM3 still has no trainable checkpoint"
+  },
+  "config": {
+    "vocab": 1024,
+    "active": 32,
+    "noise": 0.05,
+    "offsets": [
+      1,
+      5
+    ],
+    "table_kind": "arbitrary",
+    "on_the_fly": true,
+    "d_model": 128,
+    "n_layers": 6,
+    "n_heads": 4,
+    "n_kv_heads": 2,
+    "ffn": 384,
+    "tie_head": true,
+    "seq_len": 64,
+    "batch": 8,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "p_max": 0.2,
+    "exits": [
+      2,
+      4,
+      6
+    ],
+    "train_seqs": 512,
+    "val_seqs": 96,
+    "data_seed": 7,
+    "steps": 1400,
+    "steps2": 450,
+    "lr2": 0.001,
+    "tau": 1.0
+  },
+  "exit_depths": [
+    2,
+    4,
+    6
+  ],
+  "calibration": {
+    "stream_seed": 555001,
+    "sequences": 8,
+    "note": "tau is bisected on this stream and evaluated on the validation stream"
+  },
+  "environment": {
+    "python": "3.15.2",
+    "torch": "2.15.0+cpu",
+    "threads": 4,
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "runs": [
+    {
+      "condition": "P3_MIXED",
+      "seed": 0,
+      "checkpoint": "phase3/checkpoints/phase3_P3_MIXED_seed0.pt",
+      "parent": "phase2/checkpoints/phase2_P2_C_seed0.pt",
+      "steps": 500,
+      "configs": [
+        {
+          "config": "A_d6",
+          "description": "fixed depth 6, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.353578,
+          "ppl": 1.4242,
+          "top1_pct": 95.3125,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "6": 100.0
+          },
+          "active_layers_per_token": 6.0,
+          "flop_fraction": 1.0,
+          "ms_per_forward": 35.581,
+          "tok_per_s": 14389.8,
+          "ce_hard": 6.524055,
+          "ce_easy": 0.043472,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_d4",
+          "description": "fixed depth 4, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.355602,
+          "ppl": 1.427,
+          "top1_pct": 95.3125,
+          "mean_exit_depth": 4.0,
+          "exit_hist_pct": {
+            "4": 100.0
+          },
+          "active_layers_per_token": 4.0,
+          "flop_fraction": 0.6933,
+          "ms_per_forward": 34.062,
+          "tok_per_s": 15031.6,
+          "ce_hard": 6.539383,
+          "ce_easy": 0.044828,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_d2",
+          "description": "fixed depth 2, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.372417,
+          "ppl": 1.4512,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 2.0,
+          "exit_hist_pct": {
+            "2": 100.0
+          },
+          "active_layers_per_token": 2.0,
+          "flop_fraction": 0.3866,
+          "ms_per_forward": 34.506,
+          "tok_per_s": 14837.8,
+          "ce_hard": 6.237518,
+          "ce_easy": 0.077659,
+          "agreement_with_dense_d6_pct": 99.9674,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_lts",
+          "description": "Phase-2 operating point (skip, exit at 6)",
+          "controller": "none",
+          "token_skip": true,
+          "ce": 0.358294,
+          "ppl": 1.4309,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "2": 0.0,
+            "4": 0.0,
+            "6": 100.0
+          },
+          "active_layers_per_token": 3.5194,
+          "flop_fraction": 0.6254,
+          "ms_per_forward": 38.309,
+          "tok_per_s": 13365.1,
+          "ce_hard": 6.479545,
+          "ce_easy": 0.050662,
+          "agreement_with_dense_d6_pct": 99.9674,
+          "token_skip_rate": 0.4134
+        },
+        {
+          "config": "B_maxprob@2.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.73389,
+          "calibrated_depth_on_holdout": 2.5,
+          "target_depth": 2.5,
+          "token_skip": true,
+          "ce": 0.403851,
+          "ppl": 1.4976,
+          "top1_pct": 95.3125,
+          "mean_exit_depth": 2.4762,
+          "exit_hist_pct": {
+            "2": 76.24,
+            "4": 23.71,
+            "6": 0.05
+          },
+          "active_layers_per_token": 1.8324,
+          "flop_fraction": 0.3649,
+          "ms_per_forward": 52.284,
+          "tok_per_s": 9792.7,
+          "ce_hard": 5.983769,
+          "ce_easy": 0.123425,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.26
+        },
+        {
+          "config": "B_maxprob@3.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.9165,
+          "calibrated_depth_on_holdout": 3.508,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.363025,
+          "ppl": 1.4377,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 3.4398,
+          "exit_hist_pct": {
+            "2": 34.2,
+            "4": 59.62,
+            "6": 6.18
+          },
+          "active_layers_per_token": 2.4181,
+          "flop_fraction": 0.4557,
+          "ms_per_forward": 53.922,
+          "tok_per_s": 9495.1,
+          "ce_hard": 6.375946,
+          "ce_easy": 0.060837,
+          "agreement_with_dense_d6_pct": 99.9674,
+          "token_skip_rate": 0.297
+        },
+        {
+          "config": "B_maxprob@4.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.94507,
+          "calibrated_depth_on_holdout": 4.496,
+          "target_depth": 4.5,
+          "token_skip": true,
+          "ce": 0.359737,
+          "ppl": 1.433,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 4.5501,
+          "exit_hist_pct": {
+            "2": 8.9,
+            "4": 54.69,
+            "6": 36.41
+          },
+          "active_layers_per_token": 2.8333,
+          "flop_fraction": 0.5195,
+          "ms_per_forward": 52.589,
+          "tok_per_s": 9735.8,
+          "ce_hard": 6.469036,
+          "ce_easy": 0.052705,
+          "agreement_with_dense_d6_pct": 99.9674,
+          "token_skip_rate": 0.3773
+        },
+        {
+          "config": "C_entropy@3.5",
+          "description": "threshold on entropy",
+          "controller": "threshold",
+          "signal": "entropy",
+          "tau": 0.9209,
+          "calibrated_depth_on_holdout": 3.504,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.36325,
+          "ppl": 1.438,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 3.4521,
+          "exit_hist_pct": {
+            "2": 34.2,
+            "4": 59.0,
+            "6": 6.8
+          },
+          "active_layers_per_token": 2.4196,
+          "flop_fraction": 0.456,
+          "ms_per_forward": 49.197,
+          "tok_per_s": 10407.2,
+          "ce_hard": 6.380174,
+          "ce_easy": 0.060861,
+          "agreement_with_dense_d6_pct": 99.9674,
+          "token_skip_rate": 0.2991
+        },
+        {
+          "config": "C_margin@3.5",
+          "description": "threshold on margin",
+          "controller": "threshold",
+          "signal": "margin",
+          "tau": 0.90576,
+          "calibrated_depth_on_holdout": 3.5,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.362808,
+          "ppl": 1.4374,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 3.4557,
+          "exit_hist_pct": {
+            "2": 33.45,
+            "4": 60.32,
+            "6": 6.23
+          },
+          "active_layers_per_token": 2.4268,
+          "flop_fraction": 0.4571,
+          "ms_per_forward": 50.407,
+          "tok_per_s": 10157.3,
+          "ce_hard": 6.377251,
+          "ce_easy": 0.060543,
+          "agreement_with_dense_d6_pct": 99.9674,
+          "token_skip_rate": 0.2978
+        },
+        {
+          "config": "C_stability@3.5",
+          "description": "threshold on stability",
+          "controller": "threshold",
+          "signal": "stability",
+          "tau": 0.5,
+          "calibrated_depth_on_holdout": 4.0,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.36118,
+          "ppl": 1.435,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 4.0003,
+          "exit_hist_pct": {
+            "2": 0.0,
+            "4": 99.98,
+            "6": 0.02
+          },
+          "active_layers_per_token": 2.6725,
+          "flop_fraction": 0.4943,
+          "ms_per_forward": 49.413,
+          "tok_per_s": 10361.7,
+          "ce_hard": 6.418018,
+          "ce_easy": 0.056785,
+          "agreement_with_dense_d6_pct": 99.9674,
+          "token_skip_rate": 0.3319
+        },
+        {
+          "config": "C_router_score@3.5",
+          "description": "threshold on router_score",
+          "controller": "threshold",
+          "signal": "router_score",
+          "tau": 0.62256,
+          "calibrated_depth_on_holdout": 3.496,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.372798,
+          "ppl": 1.4518,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 3.5723,
+          "exit_hist_pct": {
+            "2": 46.89,
+            "4": 27.6,
+            "6": 25.5
+          },
+          "active_layers_per_token": 2.3958,
+          "flop_fraction": 0.4527,
+          "ms_per_forward": 51.856,
+          "tok_per_s": 9873.5,
+          "ce_hard": 6.302974,
+          "ce_easy": 0.074768,
+          "agreement_with_dense_d6_pct": 99.9674,
+          "token_skip_rate": 0.3293
+        },
+        {
+          "config": "E_perdepth@3.5",
+          "description": "per-depth calibrated thresholds on max prob",
+          "controller": "threshold_per_depth",
+          "signal": "max_prob",
+          "taus": {
+            "2": 0.91162,
+            "4": 0.92676
+          },
+          "selected_shallow_share": 0.35,
+          "target_f4": 0.55,
+          "calibrated_f2_on_holdout": 0.35,
+          "calibrated_f4_on_holdout": 0.55,
+          "calibrated_depth_on_holdout": 3.5,
+          "holdout_ce": 0.313685,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.363467,
+          "ppl": 1.4383,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 3.4476,
+          "exit_hist_pct": {
+            "2": 36.9,
+            "4": 53.82,
+            "6": 9.28
+          },
+          "active_layers_per_token": 2.4139,
+          "flop_fraction": 0.4552,
+          "ms_per_forward": 51.614,
+          "tok_per_s": 9919.8,
+          "ce_hard": 6.37773,
+          "ce_easy": 0.061212,
+          "agreement_with_dense_d6_pct": 99.9674,
+          "token_skip_rate": 0.2998
+        },
+        {
+          "config": "C_learned@0.5",
+          "description": "DAPT-style learned exit head",
+          "controller": "learned",
+          "signal": "hidden_state_head",
+          "tau": 0.5,
+          "token_skip": true,
+          "ce": 0.363593,
+          "ppl": 1.4385,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 3.6904,
+          "exit_hist_pct": {
+            "2": 19.42,
+            "4": 76.64,
+            "6": 3.94
+          },
+          "active_layers_per_token": 2.6034,
+          "flop_fraction": 0.484,
+          "ms_per_forward": 50.387,
+          "tok_per_s": 10161.3,
+          "ce_hard": 6.388064,
+          "ce_easy": 0.060824,
+          "agreement_with_dense_d6_pct": 99.9674,
+          "token_skip_rate": 0.2946
+        },
+        {
+          "config": "D_seq@3.5",
+          "description": "sequence-level constraint (all alive tokens confident)",
+          "controller": "threshold_sequence",
+          "signal": "max_prob",
+          "tau": 0.53125,
+          "calibrated_depth_on_holdout": 3.5,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.409262,
+          "ppl": 1.5057,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 3.0625,
+          "exit_hist_pct": {
+            "2": 48.96,
+            "4": 48.96,
+            "6": 2.08
+          },
+          "active_layers_per_token": 2.0856,
+          "flop_fraction": 0.4038,
+          "ms_per_forward": 51.999,
+          "tok_per_s": 9846.3,
+          "ce_hard": 6.033185,
+          "ce_easy": 0.126623,
+          "agreement_with_dense_d6_pct": 99.9674,
+          "token_skip_rate": 0.319
+        }
+      ],
+      "reference_dense_d6_ce": 0.353578,
+      "reference_dense_d6_ce_val_b": 0.363577,
+      "matched_ce_val_b": 0.372032,
+      "matched_ce_val_a": 0.363025,
+      "compute_distribution_matched": {
+        "mean_depth_by_entropy_quartile": [
+          3.395,
+          3.333,
+          3.366,
+          3.665
+        ],
+        "mean_depth_by_position_quartile": [
+          3.512,
+          3.363,
+          3.438,
+          3.447
+        ],
+        "mean_depth_by_generator_hard_flag": [
+          3.436,
+          3.517
+        ]
+      },
+      "controller_cost": {
+        "dense_d6_ms": 37.827,
+        "dense_d2_ms": 36.479,
+        "adaptive_ms": 51.384,
+        "confidence_compute_ms": 2.9053,
+        "threshold_decide_ms": 0.0307,
+        "layer_stack_ms": 29.983,
+        "layer_stack_masked_ms": 29.35,
+        "masked_over_unmasked": 0.979,
+        "mask_saves_wallclock": false,
+        "controller_total_ms": 2.936,
+        "controller_pct_of_dense": 7.762,
+        "measured_saving_vs_dense_ms": -13.557,
+        "measured_speedup_vs_dense": 0.736
+      },
+      "greedy_sample": [
+        4,
+        16,
+        31,
+        14,
+        9,
+        20,
+        5,
+        19
+      ],
+      "matched_config": {
+        "tau": 0.9165,
+        "target_depth": 3.5,
+        "realised_depth": 3.4398
+      }
+    },
+    {
+      "condition": "P3_MIXED",
+      "seed": 1,
+      "checkpoint": "phase3/checkpoints/phase3_P3_MIXED_seed1.pt",
+      "parent": "phase2/checkpoints/phase2_P2_C_seed1.pt",
+      "steps": 500,
+      "configs": [
+        {
+          "config": "A_d6",
+          "description": "fixed depth 6, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.350369,
+          "ppl": 1.4196,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "6": 100.0
+          },
+          "active_layers_per_token": 6.0,
+          "flop_fraction": 1.0,
+          "ms_per_forward": 34.918,
+          "tok_per_s": 14662.7,
+          "ce_hard": 6.235744,
+          "ce_easy": 0.054591,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_d4",
+          "description": "fixed depth 4, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.352039,
+          "ppl": 1.422,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 4.0,
+          "exit_hist_pct": {
+            "4": 100.0
+          },
+          "active_layers_per_token": 4.0,
+          "flop_fraction": 0.6933,
+          "ms_per_forward": 36.548,
+          "tok_per_s": 14008.8,
+          "ce_hard": 6.250534,
+          "ce_easy": 0.055602,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_d2",
+          "description": "fixed depth 2, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.364872,
+          "ppl": 1.4403,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 2.0,
+          "exit_hist_pct": {
+            "2": 100.0
+          },
+          "active_layers_per_token": 2.0,
+          "flop_fraction": 0.3866,
+          "ms_per_forward": 35.463,
+          "tok_per_s": 14437.7,
+          "ce_hard": 6.309337,
+          "ce_easy": 0.066125,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_lts",
+          "description": "Phase-2 operating point (skip, exit at 6)",
+          "controller": "none",
+          "token_skip": true,
+          "ce": 0.354915,
+          "ppl": 1.4261,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "2": 0.0,
+            "4": 0.0,
+            "6": 100.0
+          },
+          "active_layers_per_token": 3.6523,
+          "flop_fraction": 0.6448,
+          "ms_per_forward": 40.622,
+          "tok_per_s": 12603.9,
+          "ce_hard": 6.318811,
+          "ce_easy": 0.055191,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3913
+        },
+        {
+          "config": "B_maxprob@2.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.79248,
+          "calibrated_depth_on_holdout": 2.5,
+          "target_depth": 2.5,
+          "token_skip": true,
+          "ce": 0.38967,
+          "ppl": 1.4765,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 2.5459,
+          "exit_hist_pct": {
+            "2": 72.72,
+            "4": 27.26,
+            "6": 0.02
+          },
+          "active_layers_per_token": 1.896,
+          "flop_fraction": 0.3747,
+          "ms_per_forward": 49.52,
+          "tok_per_s": 10339.2,
+          "ce_hard": 6.125574,
+          "ce_easy": 0.101404,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.2553
+        },
+        {
+          "config": "B_maxprob@3.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.92871,
+          "calibrated_depth_on_holdout": 3.492,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.357926,
+          "ppl": 1.4304,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.5016,
+          "exit_hist_pct": {
+            "2": 33.95,
+            "4": 57.01,
+            "6": 9.03
+          },
+          "active_layers_per_token": 2.4806,
+          "flop_fraction": 0.4651,
+          "ms_per_forward": 49.789,
+          "tok_per_s": 10283.4,
+          "ce_hard": 6.352393,
+          "ce_easy": 0.056666,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.2916
+        },
+        {
+          "config": "B_maxprob@4.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.94312,
+          "calibrated_depth_on_holdout": 4.5,
+          "target_depth": 4.5,
+          "token_skip": true,
+          "ce": 0.356413,
+          "ppl": 1.4282,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 4.5,
+          "exit_hist_pct": {
+            "2": 13.36,
+            "4": 48.27,
+            "6": 38.36
+          },
+          "active_layers_per_token": 2.7783,
+          "flop_fraction": 0.5104,
+          "ms_per_forward": 49.824,
+          "tok_per_s": 10276.1,
+          "ce_hard": 6.361379,
+          "ce_easy": 0.054624,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3826
+        },
+        {
+          "config": "C_entropy@3.5",
+          "description": "threshold on entropy",
+          "controller": "threshold",
+          "signal": "entropy",
+          "tau": 0.92944,
+          "calibrated_depth_on_holdout": 3.504,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.358055,
+          "ppl": 1.4305,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.5179,
+          "exit_hist_pct": {
+            "2": 33.92,
+            "4": 56.27,
+            "6": 9.81
+          },
+          "active_layers_per_token": 2.4849,
+          "flop_fraction": 0.4658,
+          "ms_per_forward": 50.012,
+          "tok_per_s": 10237.6,
+          "ce_hard": 6.355268,
+          "ce_easy": 0.056657,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.2937
+        },
+        {
+          "config": "C_margin@3.5",
+          "description": "threshold on margin",
+          "controller": "threshold",
+          "signal": "margin",
+          "tau": 0.92163,
+          "calibrated_depth_on_holdout": 3.5,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.357865,
+          "ppl": 1.4303,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.5107,
+          "exit_hist_pct": {
+            "2": 33.61,
+            "4": 57.24,
+            "6": 9.15
+          },
+          "active_layers_per_token": 2.4845,
+          "flop_fraction": 0.4657,
+          "ms_per_forward": 50.737,
+          "tok_per_s": 10091.2,
+          "ce_hard": 6.352467,
+          "ce_easy": 0.056598,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.2923
+        },
+        {
+          "config": "C_stability@3.5",
+          "description": "threshold on stability",
+          "controller": "threshold",
+          "signal": "stability",
+          "tau": 0.5,
+          "calibrated_depth_on_holdout": 4.0,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.357475,
+          "ppl": 1.4297,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 4.0,
+          "exit_hist_pct": {
+            "2": 0.0,
+            "4": 100.0,
+            "6": 0.0
+          },
+          "active_layers_per_token": 2.5793,
+          "flop_fraction": 0.4801,
+          "ms_per_forward": 51.267,
+          "tok_per_s": 9987.0,
+          "ce_hard": 6.343789,
+          "ce_easy": 0.056624,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3552
+        },
+        {
+          "config": "C_router_score@3.5",
+          "description": "threshold on router_score",
+          "controller": "threshold",
+          "signal": "router_score",
+          "tau": 0.62646,
+          "calibrated_depth_on_holdout": 3.492,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.374508,
+          "ppl": 1.4543,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.4242,
+          "exit_hist_pct": {
+            "2": 50.91,
+            "4": 26.97,
+            "6": 22.12
+          },
+          "active_layers_per_token": 2.4302,
+          "flop_fraction": 0.4572,
+          "ms_per_forward": 50.567,
+          "tok_per_s": 10125.1,
+          "ce_hard": 6.312756,
+          "ce_easy": 0.076073,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.2903
+        },
+        {
+          "config": "E_perdepth@3.5",
+          "description": "per-depth calibrated thresholds on max prob",
+          "controller": "threshold_per_depth",
+          "signal": "max_prob",
+          "taus": {
+            "2": 0.91406,
+            "4": 0.93896
+          },
+          "selected_shallow_share": 0.4,
+          "target_f4": 0.45,
+          "calibrated_f2_on_holdout": 0.4019,
+          "calibrated_f4_on_holdout": 0.4519,
+          "calibrated_depth_on_holdout": 3.4885,
+          "holdout_ce": 0.300631,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.358362,
+          "ppl": 1.431,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.4186,
+          "exit_hist_pct": {
+            "2": 41.73,
+            "4": 45.61,
+            "6": 12.66
+          },
+          "active_layers_per_token": 2.5093,
+          "flop_fraction": 0.4693,
+          "ms_per_forward": 51.509,
+          "tok_per_s": 9940.0,
+          "ce_hard": 6.347793,
+          "ce_easy": 0.057354,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.266
+        },
+        {
+          "config": "C_learned@0.5",
+          "description": "DAPT-style learned exit head",
+          "controller": "learned",
+          "signal": "hidden_state_head",
+          "tau": 0.5,
+          "token_skip": true,
+          "ce": 0.358744,
+          "ppl": 1.4315,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.304,
+          "exit_hist_pct": {
+            "2": 34.98,
+            "4": 64.84,
+            "6": 0.18
+          },
+          "active_layers_per_token": 2.4665,
+          "flop_fraction": 0.4629,
+          "ms_per_forward": 51.317,
+          "tok_per_s": 9977.2,
+          "ce_hard": 6.341837,
+          "ce_easy": 0.058055,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.2535
+        },
+        {
+          "config": "D_seq@3.5",
+          "description": "sequence-level constraint (all alive tokens confident)",
+          "controller": "threshold_sequence",
+          "signal": "max_prob",
+          "tau": 0.70898,
+          "calibrated_depth_on_holdout": 3.5,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.378439,
+          "ppl": 1.46,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.4583,
+          "exit_hist_pct": {
+            "2": 28.12,
+            "4": 70.83,
+            "6": 1.04
+          },
+          "active_layers_per_token": 2.2728,
+          "flop_fraction": 0.4328,
+          "ms_per_forward": 54.611,
+          "tok_per_s": 9375.5,
+          "ce_hard": 6.233215,
+          "ce_easy": 0.084199,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3428
+        }
+      ],
+      "reference_dense_d6_ce": 0.350369,
+      "reference_dense_d6_ce_val_b": 0.358369,
+      "matched_ce_val_b": 0.363775,
+      "matched_ce_val_a": 0.357926,
+      "compute_distribution_matched": {
+        "mean_depth_by_entropy_quartile": [
+          3.362,
+          3.363,
+          3.542,
+          3.74
+        ],
+        "mean_depth_by_position_quartile": [
+          3.587,
+          3.516,
+          3.44,
+          3.464
+        ],
+        "mean_depth_by_generator_hard_flag": [
+          3.502,
+          3.497
+        ]
+      },
+      "controller_cost": {
+        "dense_d6_ms": 38.223,
+        "dense_d2_ms": 35.065,
+        "adaptive_ms": 63.226,
+        "confidence_compute_ms": 3.6723,
+        "threshold_decide_ms": 0.0226,
+        "layer_stack_ms": 38.497,
+        "layer_stack_masked_ms": 39.533,
+        "masked_over_unmasked": 1.027,
+        "mask_saves_wallclock": false,
+        "controller_total_ms": 3.6949,
+        "controller_pct_of_dense": 9.667,
+        "measured_saving_vs_dense_ms": -25.003,
+        "measured_speedup_vs_dense": 0.605
+      },
+      "greedy_sample": [
+        4,
+        16,
+        31,
+        14,
+        9,
+        20,
+        5,
+        19
+      ],
+      "matched_config": {
+        "tau": 0.92871,
+        "target_depth": 3.5,
+        "realised_depth": 3.5016
+      }
+    },
+    {
+      "condition": "P3_MIXED",
+      "seed": 2,
+      "checkpoint": "phase3/checkpoints/phase3_P3_MIXED_seed2.pt",
+      "parent": "phase2/checkpoints/phase2_P2_C_seed2.pt",
+      "steps": 500,
+      "configs": [
+        {
+          "config": "A_d6",
+          "description": "fixed depth 6, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.350542,
+          "ppl": 1.4198,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "6": 100.0
+          },
+          "active_layers_per_token": 6.0,
+          "flop_fraction": 1.0,
+          "ms_per_forward": 42.27,
+          "tok_per_s": 12112.8,
+          "ce_hard": 6.304414,
+          "ce_easy": 0.051322,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_d4",
+          "description": "fixed depth 4, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.352049,
+          "ppl": 1.422,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 4.0,
+          "exit_hist_pct": {
+            "4": 100.0
+          },
+          "active_layers_per_token": 4.0,
+          "flop_fraction": 0.6933,
+          "ms_per_forward": 43.554,
+          "tok_per_s": 11755.4,
+          "ce_hard": 6.327097,
+          "ce_easy": 0.051764,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_d2",
+          "description": "fixed depth 2, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.363659,
+          "ppl": 1.4386,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 2.0,
+          "exit_hist_pct": {
+            "2": 100.0
+          },
+          "active_layers_per_token": 2.0,
+          "flop_fraction": 0.3866,
+          "ms_per_forward": 44.945,
+          "tok_per_s": 11391.8,
+          "ce_hard": 6.389612,
+          "ce_easy": 0.060816,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_lts",
+          "description": "Phase-2 operating point (skip, exit at 6)",
+          "controller": "none",
+          "token_skip": true,
+          "ce": 0.355608,
+          "ppl": 1.427,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "2": 0.0,
+            "4": 0.0,
+            "6": 100.0
+          },
+          "active_layers_per_token": 3.609,
+          "flop_fraction": 0.6389,
+          "ms_per_forward": 42.448,
+          "tok_per_s": 12061.7,
+          "ce_hard": 6.452191,
+          "ce_easy": 0.049216,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3985
+        },
+        {
+          "config": "B_maxprob@2.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.79004,
+          "calibrated_depth_on_holdout": 2.5,
+          "target_depth": 2.5,
+          "token_skip": true,
+          "ce": 0.392284,
+          "ppl": 1.4804,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 2.5452,
+          "exit_hist_pct": {
+            "2": 72.75,
+            "4": 27.23,
+            "6": 0.02
+          },
+          "active_layers_per_token": 1.7873,
+          "flop_fraction": 0.3587,
+          "ms_per_forward": 52.031,
+          "tok_per_s": 9840.2,
+          "ce_hard": 6.08849,
+          "ce_easy": 0.106013,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.2978
+        },
+        {
+          "config": "B_maxprob@3.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.93115,
+          "calibrated_depth_on_holdout": 3.5,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.359003,
+          "ppl": 1.4319,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.5807,
+          "exit_hist_pct": {
+            "2": 28.87,
+            "4": 63.22,
+            "6": 7.91
+          },
+          "active_layers_per_token": 2.4393,
+          "flop_fraction": 0.4599,
+          "ms_per_forward": 53.022,
+          "tok_per_s": 9656.4,
+          "ce_hard": 6.457514,
+          "ce_easy": 0.052514,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3188
+        },
+        {
+          "config": "B_maxprob@4.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.948,
+          "calibrated_depth_on_holdout": 4.512,
+          "target_depth": 4.5,
+          "token_skip": true,
+          "ce": 0.357527,
+          "ppl": 1.4298,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 4.5964,
+          "exit_hist_pct": {
+            "2": 11.02,
+            "4": 48.14,
+            "6": 40.84
+          },
+          "active_layers_per_token": 2.8136,
+          "flop_fraction": 0.5174,
+          "ms_per_forward": 54.763,
+          "tok_per_s": 9349.4,
+          "ce_hard": 6.487952,
+          "ce_easy": 0.049434,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3879
+        },
+        {
+          "config": "C_entropy@3.5",
+          "description": "threshold on entropy",
+          "controller": "threshold",
+          "signal": "entropy",
+          "tau": 0.93115,
+          "calibrated_depth_on_holdout": 3.5,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.359084,
+          "ppl": 1.432,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.5804,
+          "exit_hist_pct": {
+            "2": 29.07,
+            "4": 62.84,
+            "6": 8.09
+          },
+          "active_layers_per_token": 2.4352,
+          "flop_fraction": 0.4593,
+          "ms_per_forward": 53.381,
+          "tok_per_s": 9591.4,
+          "ce_hard": 6.457861,
+          "ce_easy": 0.052581,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3198
+        },
+        {
+          "config": "C_margin@3.5",
+          "description": "threshold on margin",
+          "controller": "threshold",
+          "signal": "margin",
+          "tau": 0.92383,
+          "calibrated_depth_on_holdout": 3.496,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.358985,
+          "ppl": 1.4319,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.5824,
+          "exit_hist_pct": {
+            "2": 28.69,
+            "4": 63.49,
+            "6": 7.81
+          },
+          "active_layers_per_token": 2.4395,
+          "flop_fraction": 0.46,
+          "ms_per_forward": 52.95,
+          "tok_per_s": 9669.4,
+          "ce_hard": 6.456898,
+          "ce_easy": 0.052525,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.319
+        },
+        {
+          "config": "C_stability@3.5",
+          "description": "threshold on stability",
+          "controller": "threshold",
+          "signal": "stability",
+          "tau": 0.5,
+          "calibrated_depth_on_holdout": 4.0,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.358727,
+          "ppl": 1.4315,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 4.0,
+          "exit_hist_pct": {
+            "2": 0.0,
+            "4": 100.0,
+            "6": 0.0
+          },
+          "active_layers_per_token": 2.5246,
+          "flop_fraction": 0.4725,
+          "ms_per_forward": 56.54,
+          "tok_per_s": 9055.5,
+          "ce_hard": 6.450485,
+          "ce_easy": 0.052577,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3689
+        },
+        {
+          "config": "C_router_score@3.5",
+          "description": "threshold on router_score",
+          "controller": "threshold",
+          "signal": "router_score",
+          "tau": 0.59839,
+          "calibrated_depth_on_holdout": 3.504,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.382352,
+          "ppl": 1.4657,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.5378,
+          "exit_hist_pct": {
+            "2": 51.04,
+            "4": 21.03,
+            "6": 27.93
+          },
+          "active_layers_per_token": 2.3791,
+          "flop_fraction": 0.4509,
+          "ms_per_forward": 54.779,
+          "tok_per_s": 9346.6,
+          "ce_hard": 6.251422,
+          "ce_easy": 0.087394,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3275
+        },
+        {
+          "config": "E_perdepth@3.5",
+          "description": "per-depth calibrated thresholds on max prob",
+          "controller": "threshold_per_depth",
+          "signal": "max_prob",
+          "taus": {
+            "2": 0.94019,
+            "4": 0.89062
+          },
+          "selected_shallow_share": 0.25,
+          "target_f4": 0.75,
+          "calibrated_f2_on_holdout": 0.2481,
+          "calibrated_f4_on_holdout": 0.75,
+          "calibrated_depth_on_holdout": 3.5077,
+          "holdout_ce": 0.301208,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.359254,
+          "ppl": 1.4323,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.5794,
+          "exit_hist_pct": {
+            "2": 21.16,
+            "4": 78.71,
+            "6": 0.13
+          },
+          "active_layers_per_token": 2.4287,
+          "flop_fraction": 0.4581,
+          "ms_per_forward": 52.422,
+          "tok_per_s": 9766.9,
+          "ce_hard": 6.452333,
+          "ce_easy": 0.053038,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3215
+        },
+        {
+          "config": "C_learned@0.5",
+          "description": "DAPT-style learned exit head",
+          "controller": "learned",
+          "signal": "hidden_state_head",
+          "tau": 0.5,
+          "token_skip": true,
+          "ce": 0.359459,
+          "ppl": 1.4326,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.4434,
+          "exit_hist_pct": {
+            "2": 28.04,
+            "4": 71.74,
+            "6": 0.21
+          },
+          "active_layers_per_token": 2.4347,
+          "flop_fraction": 0.4589,
+          "ms_per_forward": 62.905,
+          "tok_per_s": 8139.2,
+          "ce_hard": 6.438117,
+          "ce_easy": 0.053967,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.2929
+        },
+        {
+          "config": "D_seq@3.5",
+          "description": "sequence-level constraint (all alive tokens confident)",
+          "controller": "threshold_sequence",
+          "signal": "max_prob",
+          "tau": 0.6875,
+          "calibrated_depth_on_holdout": 3.5,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.386421,
+          "ppl": 1.4717,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.3333,
+          "exit_hist_pct": {
+            "2": 34.38,
+            "4": 64.58,
+            "6": 1.04
+          },
+          "active_layers_per_token": 2.1261,
+          "flop_fraction": 0.4109,
+          "ms_per_forward": 57.858,
+          "tok_per_s": 8849.3,
+          "ce_hard": 6.229143,
+          "ce_easy": 0.092787,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3622
+        }
+      ],
+      "reference_dense_d6_ce": 0.350542,
+      "reference_dense_d6_ce_val_b": 0.357902,
+      "matched_ce_val_b": 0.364243,
+      "matched_ce_val_a": 0.359003,
+      "compute_distribution_matched": {
+        "mean_depth_by_entropy_quartile": [
+          3.56,
+          3.428,
+          3.527,
+          3.807
+        ],
+        "mean_depth_by_position_quartile": [
+          3.674,
+          3.533,
+          3.565,
+          3.551
+        ],
+        "mean_depth_by_generator_hard_flag": [
+          3.58,
+          3.592
+        ]
+      },
+      "controller_cost": {
+        "dense_d6_ms": 39.442,
+        "dense_d2_ms": 37.196,
+        "adaptive_ms": 52.945,
+        "confidence_compute_ms": 3.1358,
+        "threshold_decide_ms": 0.024,
+        "layer_stack_ms": 31.841,
+        "layer_stack_masked_ms": 31.156,
+        "masked_over_unmasked": 0.978,
+        "mask_saves_wallclock": false,
+        "controller_total_ms": 3.1598,
+        "controller_pct_of_dense": 8.011,
+        "measured_saving_vs_dense_ms": -13.503,
+        "measured_speedup_vs_dense": 0.745
+      },
+      "greedy_sample": [
+        4,
+        16,
+        31,
+        14,
+        9,
+        20,
+        5,
+        19
+      ],
+      "matched_config": {
+        "tau": 0.93115,
+        "target_depth": 3.5,
+        "realised_depth": 3.5807
+      }
+    },
+    {
+      "condition": "P3_MIXED",
+      "seed": 3,
+      "checkpoint": "phase3/checkpoints/phase3_P3_MIXED_seed3.pt",
+      "parent": "phase2/checkpoints/phase2_P2_C_seed3.pt",
+      "steps": 500,
+      "configs": [
+        {
+          "config": "A_d6",
+          "description": "fixed depth 6, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.357345,
+          "ppl": 1.4295,
+          "top1_pct": 95.3125,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "6": 100.0
+          },
+          "active_layers_per_token": 6.0,
+          "flop_fraction": 1.0,
+          "ms_per_forward": 37.469,
+          "tok_per_s": 13664.7,
+          "ce_hard": 6.560859,
+          "ce_easy": 0.045579,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_d4",
+          "description": "fixed depth 4, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.361544,
+          "ppl": 1.4355,
+          "top1_pct": 95.3125,
+          "mean_exit_depth": 4.0,
+          "exit_hist_pct": {
+            "4": 100.0
+          },
+          "active_layers_per_token": 4.0,
+          "flop_fraction": 0.6933,
+          "ms_per_forward": 36.677,
+          "tok_per_s": 13959.5,
+          "ce_hard": 6.665525,
+          "ce_easy": 0.044728,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_d2",
+          "description": "fixed depth 2, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.383391,
+          "ppl": 1.4673,
+          "top1_pct": 95.3125,
+          "mean_exit_depth": 2.0,
+          "exit_hist_pct": {
+            "2": 100.0
+          },
+          "active_layers_per_token": 2.0,
+          "flop_fraction": 0.3866,
+          "ms_per_forward": 38.757,
+          "tok_per_s": 13210.5,
+          "ce_hard": 6.364848,
+          "ce_easy": 0.082784,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_lts",
+          "description": "Phase-2 operating point (skip, exit at 6)",
+          "controller": "none",
+          "token_skip": true,
+          "ce": 0.362079,
+          "ppl": 1.4363,
+          "top1_pct": 95.2962,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "2": 0.0,
+            "4": 0.0,
+            "6": 100.0
+          },
+          "active_layers_per_token": 3.5067,
+          "flop_fraction": 0.6237,
+          "ms_per_forward": 42.339,
+          "tok_per_s": 12092.8,
+          "ce_hard": 6.49032,
+          "ce_easy": 0.054096,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.4156
+        },
+        {
+          "config": "B_maxprob@2.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.73901,
+          "calibrated_depth_on_holdout": 2.5,
+          "target_depth": 2.5,
+          "token_skip": true,
+          "ce": 0.415214,
+          "ppl": 1.5147,
+          "top1_pct": 95.2962,
+          "mean_exit_depth": 2.5384,
+          "exit_hist_pct": {
+            "2": 73.14,
+            "4": 26.79,
+            "6": 0.07
+          },
+          "active_layers_per_token": 1.8675,
+          "flop_fraction": 0.3704,
+          "ms_per_forward": 52.019,
+          "tok_per_s": 9842.6,
+          "ce_hard": 6.128907,
+          "ce_easy": 0.128064,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.2643
+        },
+        {
+          "config": "B_maxprob@3.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.91064,
+          "calibrated_depth_on_holdout": 3.504,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.369154,
+          "ppl": 1.4465,
+          "top1_pct": 95.2962,
+          "mean_exit_depth": 3.5036,
+          "exit_hist_pct": {
+            "2": 31.95,
+            "4": 60.92,
+            "6": 7.13
+          },
+          "active_layers_per_token": 2.4899,
+          "flop_fraction": 0.4667,
+          "ms_per_forward": 52.193,
+          "tok_per_s": 9809.7,
+          "ce_hard": 6.444364,
+          "ce_easy": 0.063836,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.2893
+        },
+        {
+          "config": "B_maxprob@4.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.94189,
+          "calibrated_depth_on_holdout": 4.504,
+          "target_depth": 4.5,
+          "token_skip": true,
+          "ce": 0.364376,
+          "ppl": 1.4396,
+          "top1_pct": 95.2962,
+          "mean_exit_depth": 4.5446,
+          "exit_hist_pct": {
+            "2": 7.94,
+            "4": 56.88,
+            "6": 35.17
+          },
+          "active_layers_per_token": 2.8952,
+          "flop_fraction": 0.5289,
+          "ms_per_forward": 50.157,
+          "tok_per_s": 10207.9,
+          "ce_hard": 6.513506,
+          "ce_easy": 0.055343,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.3629
+        },
+        {
+          "config": "C_entropy@3.5",
+          "description": "threshold on entropy",
+          "controller": "threshold",
+          "signal": "entropy",
+          "tau": 0.91553,
+          "calibrated_depth_on_holdout": 3.496,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.369335,
+          "ppl": 1.4468,
+          "top1_pct": 95.2962,
+          "mean_exit_depth": 3.4837,
+          "exit_hist_pct": {
+            "2": 32.99,
+            "4": 59.83,
+            "6": 7.18
+          },
+          "active_layers_per_token": 2.4788,
+          "flop_fraction": 0.465,
+          "ms_per_forward": 49.976,
+          "tok_per_s": 10245.0,
+          "ce_hard": 6.438684,
+          "ce_easy": 0.064311,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.2885
+        },
+        {
+          "config": "C_margin@3.5",
+          "description": "threshold on margin",
+          "controller": "threshold",
+          "signal": "margin",
+          "tau": 0.89746,
+          "calibrated_depth_on_holdout": 3.5,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.368902,
+          "ppl": 1.4461,
+          "top1_pct": 95.2962,
+          "mean_exit_depth": 3.4984,
+          "exit_hist_pct": {
+            "2": 31.64,
+            "4": 61.8,
+            "6": 6.56
+          },
+          "active_layers_per_token": 2.4886,
+          "flop_fraction": 0.4665,
+          "ms_per_forward": 50.373,
+          "tok_per_s": 10164.2,
+          "ce_hard": 6.440722,
+          "ce_easy": 0.063754,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.2886
+        },
+        {
+          "config": "C_stability@3.5",
+          "description": "threshold on stability",
+          "controller": "threshold",
+          "signal": "stability",
+          "tau": 0.5,
+          "calibrated_depth_on_holdout": 4.0,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.367484,
+          "ppl": 1.4441,
+          "top1_pct": 95.2962,
+          "mean_exit_depth": 4.0003,
+          "exit_hist_pct": {
+            "2": 0.0,
+            "4": 99.98,
+            "6": 0.02
+          },
+          "active_layers_per_token": 2.6286,
+          "flop_fraction": 0.4877,
+          "ms_per_forward": 52.515,
+          "tok_per_s": 9749.6,
+          "ce_hard": 6.465078,
+          "ce_easy": 0.061041,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.3429
+        },
+        {
+          "config": "C_router_score@3.5",
+          "description": "threshold on router_score",
+          "controller": "threshold",
+          "signal": "router_score",
+          "tau": 0.61719,
+          "calibrated_depth_on_holdout": 3.504,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.382253,
+          "ppl": 1.4656,
+          "top1_pct": 95.2962,
+          "mean_exit_depth": 3.5843,
+          "exit_hist_pct": {
+            "2": 45.39,
+            "4": 30.0,
+            "6": 24.61
+          },
+          "active_layers_per_token": 2.479,
+          "flop_fraction": 0.4656,
+          "ms_per_forward": 52.04,
+          "tok_per_s": 9838.6,
+          "ce_hard": 6.346321,
+          "ce_easy": 0.08252,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.3084
+        },
+        {
+          "config": "E_perdepth@3.5",
+          "description": "per-depth calibrated thresholds on max prob",
+          "controller": "threshold_per_depth",
+          "signal": "max_prob",
+          "taus": {
+            "2": 0.90186,
+            "4": 0.92285
+          },
+          "selected_shallow_share": 0.35,
+          "target_f4": 0.55,
+          "calibrated_f2_on_holdout": 0.3481,
+          "calibrated_f4_on_holdout": 0.55,
+          "calibrated_depth_on_holdout": 3.5077,
+          "holdout_ce": 0.306567,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.369143,
+          "ppl": 1.4465,
+          "top1_pct": 95.2962,
+          "mean_exit_depth": 3.4889,
+          "exit_hist_pct": {
+            "2": 35.55,
+            "4": 54.46,
+            "6": 9.99
+          },
+          "active_layers_per_token": 2.4914,
+          "flop_fraction": 0.467,
+          "ms_per_forward": 51.8,
+          "tok_per_s": 9884.1,
+          "ce_hard": 6.431321,
+          "ce_easy": 0.064479,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.2859
+        },
+        {
+          "config": "C_learned@0.5",
+          "description": "DAPT-style learned exit head",
+          "controller": "learned",
+          "signal": "hidden_state_head",
+          "tau": 0.5,
+          "token_skip": true,
+          "ce": 0.369343,
+          "ppl": 1.4468,
+          "top1_pct": 95.2962,
+          "mean_exit_depth": 3.6647,
+          "exit_hist_pct": {
+            "2": 17.77,
+            "4": 81.22,
+            "6": 1.01
+          },
+          "active_layers_per_token": 2.556,
+          "flop_fraction": 0.4767,
+          "ms_per_forward": 53.313,
+          "tok_per_s": 9603.6,
+          "ce_hard": 6.436739,
+          "ce_easy": 0.064417,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.3025
+        },
+        {
+          "config": "D_seq@3.5",
+          "description": "sequence-level constraint (all alive tokens confident)",
+          "controller": "threshold_sequence",
+          "signal": "max_prob",
+          "tau": 0.59375,
+          "calibrated_depth_on_holdout": 3.5,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.392164,
+          "ppl": 1.4802,
+          "top1_pct": 95.2962,
+          "mean_exit_depth": 3.5417,
+          "exit_hist_pct": {
+            "2": 23.96,
+            "4": 75.0,
+            "6": 1.04
+          },
+          "active_layers_per_token": 2.3478,
+          "flop_fraction": 0.4444,
+          "ms_per_forward": 53.209,
+          "tok_per_s": 9622.5,
+          "ce_hard": 6.313731,
+          "ce_easy": 0.094568,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.3371
+        }
+      ],
+      "reference_dense_d6_ce": 0.357345,
+      "reference_dense_d6_ce_val_b": 0.363414,
+      "matched_ce_val_b": 0.374334,
+      "matched_ce_val_a": 0.369154,
+      "compute_distribution_matched": {
+        "mean_depth_by_entropy_quartile": [
+          3.305,
+          3.507,
+          3.522,
+          3.681
+        ],
+        "mean_depth_by_position_quartile": [
+          3.598,
+          3.434,
+          3.505,
+          3.478
+        ],
+        "mean_depth_by_generator_hard_flag": [
+          3.508,
+          3.408
+        ]
+      },
+      "controller_cost": {
+        "dense_d6_ms": 41.15,
+        "dense_d2_ms": 36.591,
+        "adaptive_ms": 52.139,
+        "confidence_compute_ms": 3.1004,
+        "threshold_decide_ms": 0.0167,
+        "layer_stack_ms": 30.018,
+        "layer_stack_masked_ms": 31.025,
+        "masked_over_unmasked": 1.034,
+        "mask_saves_wallclock": false,
+        "controller_total_ms": 3.1171,
+        "controller_pct_of_dense": 7.575,
+        "measured_saving_vs_dense_ms": -10.989,
+        "measured_speedup_vs_dense": 0.789
+      },
+      "greedy_sample": [
+        4,
+        16,
+        31,
+        14,
+        9,
+        20,
+        5,
+        19
+      ],
+      "matched_config": {
+        "tau": 0.91064,
+        "target_depth": 3.5,
+        "realised_depth": 3.5036
+      }
+    },
+    {
+      "condition": "P3_NOMIX",
+      "seed": 0,
+      "checkpoint": "phase3/checkpoints/phase3_P3_NOMIX_seed0.pt",
+      "parent": "phase2/checkpoints/phase2_P2_C_seed0.pt",
+      "steps": 500,
+      "configs": [
+        {
+          "config": "A_d6",
+          "description": "fixed depth 6, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.353083,
+          "ppl": 1.4234,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "6": 100.0
+          },
+          "active_layers_per_token": 6.0,
+          "flop_fraction": 1.0,
+          "ms_per_forward": 38.325,
+          "tok_per_s": 13359.3,
+          "ce_hard": 6.508588,
+          "ce_easy": 0.04373,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_lts",
+          "description": "Phase-2 operating point (skip, exit at 6)",
+          "controller": "none",
+          "token_skip": true,
+          "ce": 0.357749,
+          "ppl": 1.4301,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "2": 0.0,
+            "4": 0.0,
+            "6": 100.0
+          },
+          "active_layers_per_token": 3.8073,
+          "flop_fraction": 0.6696,
+          "ms_per_forward": 42.313,
+          "tok_per_s": 12100.2,
+          "ce_hard": 6.419192,
+          "ce_easy": 0.053122,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.3655
+        },
+        {
+          "config": "B_maxprob@3.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.86426,
+          "calibrated_depth_on_holdout": 3.496,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.368548,
+          "ppl": 1.4456,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 3.4736,
+          "exit_hist_pct": {
+            "2": 28.26,
+            "4": 69.81,
+            "6": 1.94
+          },
+          "active_layers_per_token": 2.5174,
+          "flop_fraction": 0.4715,
+          "ms_per_forward": 54.988,
+          "tok_per_s": 9311.1,
+          "ce_hard": 6.192607,
+          "ce_easy": 0.075852,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.2753
+        },
+        {
+          "config": "C_learned@0.5",
+          "description": "DAPT-style learned exit head",
+          "controller": "learned",
+          "signal": "hidden_state_head",
+          "tau": 0.5,
+          "token_skip": true,
+          "ce": 0.358757,
+          "ppl": 1.4315,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 5.417,
+          "exit_hist_pct": {
+            "2": 0.0,
+            "4": 29.15,
+            "6": 70.85
+          },
+          "active_layers_per_token": 3.6963,
+          "flop_fraction": 0.6526,
+          "ms_per_forward": 55.675,
+          "tok_per_s": 9196.3,
+          "ce_hard": 6.400933,
+          "ce_easy": 0.055099,
+          "agreement_with_dense_d6_pct": 99.9837,
+          "token_skip_rate": 0.3176
+        }
+      ],
+      "reference_dense_d6_ce": 0.353083,
+      "reference_dense_d6_ce_val_b": 0.360782
+    },
+    {
+      "condition": "P3_NOMIX",
+      "seed": 1,
+      "checkpoint": "phase3/checkpoints/phase3_P3_NOMIX_seed1.pt",
+      "parent": "phase2/checkpoints/phase2_P2_C_seed1.pt",
+      "steps": 500,
+      "configs": [
+        {
+          "config": "A_d6",
+          "description": "fixed depth 6, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.349776,
+          "ppl": 1.4187,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "6": 100.0
+          },
+          "active_layers_per_token": 6.0,
+          "flop_fraction": 1.0,
+          "ms_per_forward": 38.74,
+          "tok_per_s": 13216.2,
+          "ce_hard": 6.243332,
+          "ce_easy": 0.053587,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_lts",
+          "description": "Phase-2 operating point (skip, exit at 6)",
+          "controller": "none",
+          "token_skip": true,
+          "ce": 0.353261,
+          "ppl": 1.4237,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "2": 0.0,
+            "4": 0.0,
+            "6": 100.0
+          },
+          "active_layers_per_token": 3.6919,
+          "flop_fraction": 0.6524,
+          "ms_per_forward": 41.179,
+          "tok_per_s": 12433.5,
+          "ce_hard": 6.292881,
+          "ce_easy": 0.054757,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3847
+        },
+        {
+          "config": "B_maxprob@3.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.90015,
+          "calibrated_depth_on_holdout": 3.5,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.360933,
+          "ppl": 1.4347,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.4642,
+          "exit_hist_pct": {
+            "2": 28.73,
+            "4": 69.34,
+            "6": 1.94
+          },
+          "active_layers_per_token": 2.4494,
+          "flop_fraction": 0.4615,
+          "ms_per_forward": 53.9,
+          "tok_per_s": 9499.0,
+          "ce_hard": 6.255538,
+          "ce_easy": 0.064691,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.2929
+        },
+        {
+          "config": "C_learned@0.5",
+          "description": "DAPT-style learned exit head",
+          "controller": "learned",
+          "signal": "hidden_state_head",
+          "tau": 0.5,
+          "token_skip": true,
+          "ce": 0.355569,
+          "ppl": 1.427,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 4.8343,
+          "exit_hist_pct": {
+            "2": 0.23,
+            "4": 57.83,
+            "6": 41.94
+          },
+          "active_layers_per_token": 3.1784,
+          "flop_fraction": 0.5735,
+          "ms_per_forward": 55.863,
+          "tok_per_s": 9165.3,
+          "ce_hard": 6.311127,
+          "ce_easy": 0.056264,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3425
+        }
+      ],
+      "reference_dense_d6_ce": 0.349776,
+      "reference_dense_d6_ce_val_b": 0.358899
+    },
+    {
+      "condition": "P3_NOMIX",
+      "seed": 2,
+      "checkpoint": "phase3/checkpoints/phase3_P3_NOMIX_seed2.pt",
+      "parent": "phase2/checkpoints/phase2_P2_C_seed2.pt",
+      "steps": 500,
+      "configs": [
+        {
+          "config": "A_d6",
+          "description": "fixed depth 6, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.350328,
+          "ppl": 1.4195,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "6": 100.0
+          },
+          "active_layers_per_token": 6.0,
+          "flop_fraction": 1.0,
+          "ms_per_forward": 41.537,
+          "tok_per_s": 12326.4,
+          "ce_hard": 6.282251,
+          "ce_easy": 0.052211,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_lts",
+          "description": "Phase-2 operating point (skip, exit at 6)",
+          "controller": "none",
+          "token_skip": true,
+          "ce": 0.353939,
+          "ppl": 1.4247,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "2": 0.0,
+            "4": 0.0,
+            "6": 100.0
+          },
+          "active_layers_per_token": 3.7977,
+          "flop_fraction": 0.6689,
+          "ms_per_forward": 42.654,
+          "tok_per_s": 12003.6,
+          "ce_hard": 6.40275,
+          "ce_easy": 0.049948,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3671
+        },
+        {
+          "config": "B_maxprob@3.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.91016,
+          "calibrated_depth_on_holdout": 3.504,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.360671,
+          "ppl": 1.4343,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 3.5921,
+          "exit_hist_pct": {
+            "2": 24.87,
+            "4": 70.65,
+            "6": 4.48
+          },
+          "active_layers_per_token": 2.4959,
+          "flop_fraction": 0.469,
+          "ms_per_forward": 53.517,
+          "tok_per_s": 9567.1,
+          "ce_hard": 6.335855,
+          "ce_easy": 0.060379,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3052
+        },
+        {
+          "config": "C_learned@0.5",
+          "description": "DAPT-style learned exit head",
+          "controller": "learned",
+          "signal": "hidden_state_head",
+          "tau": 0.5,
+          "token_skip": true,
+          "ce": 0.356239,
+          "ppl": 1.4279,
+          "top1_pct": 95.3613,
+          "mean_exit_depth": 5.0114,
+          "exit_hist_pct": {
+            "2": 0.57,
+            "4": 48.29,
+            "6": 51.14
+          },
+          "active_layers_per_token": 3.313,
+          "flop_fraction": 0.5942,
+          "ms_per_forward": 55.17,
+          "tok_per_s": 9280.3,
+          "ce_hard": 6.409072,
+          "ce_easy": 0.052045,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.3389
+        }
+      ],
+      "reference_dense_d6_ce": 0.350328,
+      "reference_dense_d6_ce_val_b": 0.358256
+    },
+    {
+      "condition": "P3_NOMIX",
+      "seed": 3,
+      "checkpoint": "phase3/checkpoints/phase3_P3_NOMIX_seed3.pt",
+      "parent": "phase2/checkpoints/phase2_P2_C_seed3.pt",
+      "steps": 500,
+      "configs": [
+        {
+          "config": "A_d6",
+          "description": "fixed depth 6, no skipping",
+          "controller": "none",
+          "token_skip": false,
+          "ce": 0.356318,
+          "ppl": 1.4281,
+          "top1_pct": 95.3125,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "6": 100.0
+          },
+          "active_layers_per_token": 6.0,
+          "flop_fraction": 1.0,
+          "ms_per_forward": 43.527,
+          "tok_per_s": 11762.9,
+          "ce_hard": 6.591848,
+          "ce_easy": 0.042943,
+          "agreement_with_dense_d6_pct": 100.0,
+          "token_skip_rate": 0.0
+        },
+        {
+          "config": "A_lts",
+          "description": "Phase-2 operating point (skip, exit at 6)",
+          "controller": "none",
+          "token_skip": true,
+          "ce": 0.358874,
+          "ppl": 1.4317,
+          "top1_pct": 95.3125,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "2": 0.0,
+            "4": 0.0,
+            "6": 100.0
+          },
+          "active_layers_per_token": 3.749,
+          "flop_fraction": 0.6604,
+          "ms_per_forward": 50.873,
+          "tok_per_s": 10064.2,
+          "ce_hard": 6.44802,
+          "ce_easy": 0.052855,
+          "agreement_with_dense_d6_pct": 99.9674,
+          "token_skip_rate": 0.3752
+        },
+        {
+          "config": "B_maxprob@3.5",
+          "description": "CALM-style threshold on max prob",
+          "controller": "threshold",
+          "signal": "max_prob",
+          "tau": 0.86523,
+          "calibrated_depth_on_holdout": 3.496,
+          "target_depth": 3.5,
+          "token_skip": true,
+          "ce": 0.374073,
+          "ppl": 1.4536,
+          "top1_pct": 95.3125,
+          "mean_exit_depth": 3.4629,
+          "exit_hist_pct": {
+            "2": 29.12,
+            "4": 68.62,
+            "6": 2.26
+          },
+          "active_layers_per_token": 2.5194,
+          "flop_fraction": 0.4713,
+          "ms_per_forward": 61.271,
+          "tok_per_s": 8356.3,
+          "ce_hard": 6.281954,
+          "ce_easy": 0.077164,
+          "agreement_with_dense_d6_pct": 99.9674,
+          "token_skip_rate": 0.2725
+        },
+        {
+          "config": "C_learned@0.5",
+          "description": "DAPT-style learned exit head",
+          "controller": "learned",
+          "signal": "hidden_state_head",
+          "tau": 0.5,
+          "token_skip": true,
+          "ce": 0.363127,
+          "ppl": 1.4378,
+          "top1_pct": 95.3125,
+          "mean_exit_depth": 4.9792,
+          "exit_hist_pct": {
+            "2": 0.0,
+            "4": 51.04,
+            "6": 48.96
+          },
+          "active_layers_per_token": 3.2879,
+          "flop_fraction": 0.5893,
+          "ms_per_forward": 63.174,
+          "tok_per_s": 8104.5,
+          "ce_hard": 6.449681,
+          "ce_easy": 0.057239,
+          "agreement_with_dense_d6_pct": 99.9674,
+          "token_skip_rate": 0.3397
+        }
+      ],
+      "reference_dense_d6_ce": 0.356318,
+      "reference_dense_d6_ce_val_b": 0.363706
+    }
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "seed_count": 4,
+  "seed_statistics": {
+    "A_d6": {
+      "P3_MIXED": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.353578,
+          0.350369,
+          0.350542,
+          0.357345
+        ],
+        "ce_mean": 0.352959,
+        "ce_sd": 0.003275,
+        "ce_sem": 0.001637,
+        "mean_exit_depth_per_seed": [
+          6.0,
+          6.0,
+          6.0,
+          6.0
+        ],
+        "mean_exit_depth_mean": 6.0,
+        "mean_exit_depth_sd": 0.0,
+        "active_layers_per_seed": [
+          6.0,
+          6.0,
+          6.0,
+          6.0
+        ],
+        "flop_fraction_per_seed": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "P3_NOMIX": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.353083,
+          0.349776,
+          0.350328,
+          0.356318
+        ],
+        "ce_mean": 0.352376,
+        "ce_sd": 0.003,
+        "ce_sem": 0.0015,
+        "mean_exit_depth_per_seed": [
+          6.0,
+          6.0,
+          6.0,
+          6.0
+        ],
+        "mean_exit_depth_mean": 6.0,
+        "mean_exit_depth_sd": 0.0,
+        "active_layers_per_seed": [
+          6.0,
+          6.0,
+          6.0,
+          6.0
+        ],
+        "flop_fraction_per_seed": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "paired_delta_mixed_minus_nomix": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "delta_per_seed": [
+          0.000495,
+          0.000593,
+          0.000214,
+          0.001027
+        ],
+        "mean": 0.000582,
+        "sd": 0.000337,
+        "sem": 0.000169,
+        "t_crit_95": 3.182,
+        "ci95_halfwidth": 0.000537,
+        "ci95": [
+          4.6e-05,
+          0.001119
+        ],
+        "excludes_zero_at_95": true,
+        "mixed_seed_sd": 0.003275,
+        "nomix_seed_sd": 0.003,
+        "abs_gap_over_mixed_seed_sd": 0.178
+      },
+      "paired_delta_depth_mixed_minus_nomix": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "delta_per_seed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "sd": 0.0,
+        "sem": 0.0,
+        "t_crit_95": 3.182,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "excludes_zero_at_95": false
+      }
+    },
+    "A_d4": {
+      "P3_MIXED": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.355602,
+          0.352039,
+          0.352049,
+          0.361544
+        ],
+        "ce_mean": 0.355308,
+        "ce_sd": 0.004483,
+        "ce_sem": 0.002241,
+        "mean_exit_depth_per_seed": [
+          4.0,
+          4.0,
+          4.0,
+          4.0
+        ],
+        "mean_exit_depth_mean": 4.0,
+        "mean_exit_depth_sd": 0.0,
+        "active_layers_per_seed": [
+          4.0,
+          4.0,
+          4.0,
+          4.0
+        ],
+        "flop_fraction_per_seed": [
+          0.6933,
+          0.6933,
+          0.6933,
+          0.6933
+        ]
+      }
+    },
+    "A_d2": {
+      "P3_MIXED": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.372417,
+          0.364872,
+          0.363659,
+          0.383391
+        ],
+        "ce_mean": 0.371085,
+        "ce_sd": 0.009073,
+        "ce_sem": 0.004537,
+        "mean_exit_depth_per_seed": [
+          2.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "mean_exit_depth_mean": 2.0,
+        "mean_exit_depth_sd": 0.0,
+        "active_layers_per_seed": [
+          2.0,
+          2.0,
+          2.0,
+          2.0
+        ],
+        "flop_fraction_per_seed": [
+          0.3866,
+          0.3866,
+          0.3866,
+          0.3866
+        ]
+      }
+    },
+    "A_lts": {
+      "P3_MIXED": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.358294,
+          0.354915,
+          0.355608,
+          0.362079
+        ],
+        "ce_mean": 0.357724,
+        "ce_sd": 0.003249,
+        "ce_sem": 0.001624,
+        "mean_exit_depth_per_seed": [
+          6.0,
+          6.0,
+          6.0,
+          6.0
+        ],
+        "mean_exit_depth_mean": 6.0,
+        "mean_exit_depth_sd": 0.0,
+        "active_layers_per_seed": [
+          3.5194,
+          3.6523,
+          3.609,
+          3.5067
+        ],
+        "flop_fraction_per_seed": [
+          0.6254,
+          0.6448,
+          0.6389,
+          0.6237
+        ]
+      },
+      "P3_NOMIX": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.357749,
+          0.353261,
+          0.353939,
+          0.358874
+        ],
+        "ce_mean": 0.355956,
+        "ce_sd": 0.002773,
+        "ce_sem": 0.001386,
+        "mean_exit_depth_per_seed": [
+          6.0,
+          6.0,
+          6.0,
+          6.0
+        ],
+        "mean_exit_depth_mean": 6.0,
+        "mean_exit_depth_sd": 0.0,
+        "active_layers_per_seed": [
+          3.8073,
+          3.6919,
+          3.7977,
+          3.749
+        ],
+        "flop_fraction_per_seed": [
+          0.6696,
+          0.6524,
+          0.6689,
+          0.6604
+        ]
+      },
+      "paired_delta_mixed_minus_nomix": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "delta_per_seed": [
+          0.000545,
+          0.001654,
+          0.001669,
+          0.003205
+        ],
+        "mean": 0.001768,
+        "sd": 0.001093,
+        "sem": 0.000546,
+        "t_crit_95": 3.182,
+        "ci95_halfwidth": 0.001739,
+        "ci95": [
+          2.9e-05,
+          0.003507
+        ],
+        "excludes_zero_at_95": true,
+        "mixed_seed_sd": 0.003249,
+        "nomix_seed_sd": 0.002773,
+        "abs_gap_over_mixed_seed_sd": 0.544
+      },
+      "paired_delta_depth_mixed_minus_nomix": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "delta_per_seed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "sd": 0.0,
+        "sem": 0.0,
+        "t_crit_95": 3.182,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "excludes_zero_at_95": false
+      }
+    },
+    "B_maxprob@2.5": {
+      "P3_MIXED": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.403851,
+          0.38967,
+          0.392284,
+          0.415214
+        ],
+        "ce_mean": 0.400255,
+        "ce_sd": 0.011723,
+        "ce_sem": 0.005861,
+        "mean_exit_depth_per_seed": [
+          2.4762,
+          2.5459,
+          2.5452,
+          2.5384
+        ],
+        "mean_exit_depth_mean": 2.5264,
+        "mean_exit_depth_sd": 0.0337,
+        "active_layers_per_seed": [
+          1.8324,
+          1.896,
+          1.7873,
+          1.8675
+        ],
+        "flop_fraction_per_seed": [
+          0.3649,
+          0.3747,
+          0.3587,
+          0.3704
+        ]
+      }
+    },
+    "B_maxprob@3.5": {
+      "P3_MIXED": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.363025,
+          0.357926,
+          0.359003,
+          0.369154
+        ],
+        "ce_mean": 0.362277,
+        "ce_sd": 0.005083,
+        "ce_sem": 0.002541,
+        "mean_exit_depth_per_seed": [
+          3.4398,
+          3.5016,
+          3.5807,
+          3.5036
+        ],
+        "mean_exit_depth_mean": 3.5064,
+        "mean_exit_depth_sd": 0.0577,
+        "active_layers_per_seed": [
+          2.4181,
+          2.4806,
+          2.4393,
+          2.4899
+        ],
+        "flop_fraction_per_seed": [
+          0.4557,
+          0.4651,
+          0.4599,
+          0.4667
+        ]
+      },
+      "P3_NOMIX": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.368548,
+          0.360933,
+          0.360671,
+          0.374073
+        ],
+        "ce_mean": 0.366056,
+        "ce_sd": 0.006474,
+        "ce_sem": 0.003237,
+        "mean_exit_depth_per_seed": [
+          3.4736,
+          3.4642,
+          3.5921,
+          3.4629
+        ],
+        "mean_exit_depth_mean": 3.4982,
+        "mean_exit_depth_sd": 0.0628,
+        "active_layers_per_seed": [
+          2.5174,
+          2.4494,
+          2.4959,
+          2.5194
+        ],
+        "flop_fraction_per_seed": [
+          0.4715,
+          0.4615,
+          0.469,
+          0.4713
+        ]
+      },
+      "paired_delta_mixed_minus_nomix": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "delta_per_seed": [
+          -0.005523,
+          -0.003007,
+          -0.001668,
+          -0.004919
+        ],
+        "mean": -0.003779,
+        "sd": 0.00177,
+        "sem": 0.000885,
+        "t_crit_95": 3.182,
+        "ci95_halfwidth": 0.002815,
+        "ci95": [
+          -0.006595,
+          -0.000964
+        ],
+        "excludes_zero_at_95": true,
+        "mixed_seed_sd": 0.005083,
+        "nomix_seed_sd": 0.006474,
+        "abs_gap_over_mixed_seed_sd": 0.744
+      },
+      "paired_delta_depth_mixed_minus_nomix": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "delta_per_seed": [
+          -0.0338,
+          0.0374,
+          -0.0114,
+          0.0407
+        ],
+        "mean": 0.0082,
+        "sd": 0.0368,
+        "sem": 0.0184,
+        "t_crit_95": 3.182,
+        "ci95": [
+          -0.0503,
+          0.0667
+        ],
+        "excludes_zero_at_95": false
+      }
+    },
+    "B_maxprob@4.5": {
+      "P3_MIXED": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.359737,
+          0.356413,
+          0.357527,
+          0.364376
+        ],
+        "ce_mean": 0.359513,
+        "ce_sd": 0.003524,
+        "ce_sem": 0.001762,
+        "mean_exit_depth_per_seed": [
+          4.5501,
+          4.5,
+          4.5964,
+          4.5446
+        ],
+        "mean_exit_depth_mean": 4.5478,
+        "mean_exit_depth_sd": 0.0394,
+        "active_layers_per_seed": [
+          2.8333,
+          2.7783,
+          2.8136,
+          2.8952
+        ],
+        "flop_fraction_per_seed": [
+          0.5195,
+          0.5104,
+          0.5174,
+          0.5289
+        ]
+      }
+    },
+    "C_entropy@3.5": {
+      "P3_MIXED": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.36325,
+          0.358055,
+          0.359084,
+          0.369335
+        ],
+        "ce_mean": 0.362431,
+        "ce_sd": 0.005121,
+        "ce_sem": 0.002561,
+        "mean_exit_depth_per_seed": [
+          3.4521,
+          3.5179,
+          3.5804,
+          3.4837
+        ],
+        "mean_exit_depth_mean": 3.5085,
+        "mean_exit_depth_sd": 0.0549,
+        "active_layers_per_seed": [
+          2.4196,
+          2.4849,
+          2.4352,
+          2.4788
+        ],
+        "flop_fraction_per_seed": [
+          0.456,
+          0.4658,
+          0.4593,
+          0.465
+        ]
+      }
+    },
+    "C_margin@3.5": {
+      "P3_MIXED": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.362808,
+          0.357865,
+          0.358985,
+          0.368902
+        ],
+        "ce_mean": 0.36214,
+        "ce_sd": 0.00498,
+        "ce_sem": 0.00249,
+        "mean_exit_depth_per_seed": [
+          3.4557,
+          3.5107,
+          3.5824,
+          3.4984
+        ],
+        "mean_exit_depth_mean": 3.5118,
+        "mean_exit_depth_sd": 0.0526,
+        "active_layers_per_seed": [
+          2.4268,
+          2.4845,
+          2.4395,
+          2.4886
+        ],
+        "flop_fraction_per_seed": [
+          0.4571,
+          0.4657,
+          0.46,
+          0.4665
+        ]
+      }
+    },
+    "C_stability@3.5": {
+      "P3_MIXED": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.36118,
+          0.357475,
+          0.358727,
+          0.367484
+        ],
+        "ce_mean": 0.361216,
+        "ce_sd": 0.004453,
+        "ce_sem": 0.002226,
+        "mean_exit_depth_per_seed": [
+          4.0003,
+          4.0,
+          4.0,
+          4.0003
+        ],
+        "mean_exit_depth_mean": 4.0001,
+        "mean_exit_depth_sd": 0.0002,
+        "active_layers_per_seed": [
+          2.6725,
+          2.5793,
+          2.5246,
+          2.6286
+        ],
+        "flop_fraction_per_seed": [
+          0.4943,
+          0.4801,
+          0.4725,
+          0.4877
+        ]
+      }
+    },
+    "C_router_score@3.5": {
+      "P3_MIXED": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.372798,
+          0.374508,
+          0.382352,
+          0.382253
+        ],
+        "ce_mean": 0.377978,
+        "ce_sd": 0.005043,
+        "ce_sem": 0.002521,
+        "mean_exit_depth_per_seed": [
+          3.5723,
+          3.4242,
+          3.5378,
+          3.5843
+        ],
+        "mean_exit_depth_mean": 3.5296,
+        "mean_exit_depth_sd": 0.073,
+        "active_layers_per_seed": [
+          2.3958,
+          2.4302,
+          2.3791,
+          2.479
+        ],
+        "flop_fraction_per_seed": [
+          0.4527,
+          0.4572,
+          0.4509,
+          0.4656
+        ]
+      }
+    },
+    "E_perdepth@3.5": {
+      "P3_MIXED": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.363467,
+          0.358362,
+          0.359254,
+          0.369143
+        ],
+        "ce_mean": 0.362557,
+        "ce_sd": 0.004923,
+        "ce_sem": 0.002462,
+        "mean_exit_depth_per_seed": [
+          3.4476,
+          3.4186,
+          3.5794,
+          3.4889
+        ],
+        "mean_exit_depth_mean": 3.4836,
+        "mean_exit_depth_sd": 0.0701,
+        "active_layers_per_seed": [
+          2.4139,
+          2.5093,
+          2.4287,
+          2.4914
+        ],
+        "flop_fraction_per_seed": [
+          0.4552,
+          0.4693,
+          0.4581,
+          0.467
+        ]
+      }
+    },
+    "C_learned@0.5": {
+      "P3_MIXED": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.363593,
+          0.358744,
+          0.359459,
+          0.369343
+        ],
+        "ce_mean": 0.362785,
+        "ce_sd": 0.004867,
+        "ce_sem": 0.002433,
+        "mean_exit_depth_per_seed": [
+          3.6904,
+          3.304,
+          3.4434,
+          3.6647
+        ],
+        "mean_exit_depth_mean": 3.5256,
+        "mean_exit_depth_sd": 0.1847,
+        "active_layers_per_seed": [
+          2.6034,
+          2.4665,
+          2.4347,
+          2.556
+        ],
+        "flop_fraction_per_seed": [
+          0.484,
+          0.4629,
+          0.4589,
+          0.4767
+        ]
+      },
+      "P3_NOMIX": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.358757,
+          0.355569,
+          0.356239,
+          0.363127
+        ],
+        "ce_mean": 0.358423,
+        "ce_sd": 0.003423,
+        "ce_sem": 0.001712,
+        "mean_exit_depth_per_seed": [
+          5.417,
+          4.8343,
+          5.0114,
+          4.9792
+        ],
+        "mean_exit_depth_mean": 5.0605,
+        "mean_exit_depth_sd": 0.2499,
+        "active_layers_per_seed": [
+          3.6963,
+          3.1784,
+          3.313,
+          3.2879
+        ],
+        "flop_fraction_per_seed": [
+          0.6526,
+          0.5735,
+          0.5942,
+          0.5893
+        ]
+      },
+      "paired_delta_mixed_minus_nomix": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "delta_per_seed": [
+          0.004836,
+          0.003175,
+          0.00322,
+          0.006216
+        ],
+        "mean": 0.004362,
+        "sd": 0.001458,
+        "sem": 0.000729,
+        "t_crit_95": 3.182,
+        "ci95_halfwidth": 0.002319,
+        "ci95": [
+          0.002042,
+          0.006681
+        ],
+        "excludes_zero_at_95": true,
+        "mixed_seed_sd": 0.004867,
+        "nomix_seed_sd": 0.003423,
+        "abs_gap_over_mixed_seed_sd": 0.896
+      },
+      "paired_delta_depth_mixed_minus_nomix": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "delta_per_seed": [
+          -1.7266,
+          -1.5303,
+          -1.568,
+          -1.3145
+        ],
+        "mean": -1.5349,
+        "sd": 0.1697,
+        "sem": 0.0849,
+        "t_crit_95": 3.182,
+        "ci95": [
+          -1.8049,
+          -1.2648
+        ],
+        "excludes_zero_at_95": true
+      }
+    },
+    "D_seq@3.5": {
+      "P3_MIXED": {
+        "seeds": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "ce_per_seed": [
+          0.409262,
+          0.378439,
+          0.386421,
+          0.392164
+        ],
+        "ce_mean": 0.391572,
+        "ce_sd": 0.013068,
+        "ce_sem": 0.006534,
+        "mean_exit_depth_per_seed": [
+          3.0625,
+          3.4583,
+          3.3333,
+          3.5417
+        ],
+        "mean_exit_depth_mean": 3.3489,
+        "mean_exit_depth_sd": 0.2093,
+        "active_layers_per_seed": [
+          2.0856,
+          2.2728,
+          2.1261,
+          2.3478
+        ],
+        "flop_fraction_per_seed": [
+          0.4038,
+          0.4328,
+          0.4109,
+          0.4444
+        ]
+      }
+    }
+  },
+  "evaluation_noise": {
+    "stream_a": "benchmark validation stream (96 sequences)",
+    "stream_b": "disjoint stream, same checkpoints, same length",
+    "dense_d6_per_seed": [
+      {
+        "seed": 0,
+        "ce_val_a": 0.353578,
+        "ce_val_b": 0.363577,
+        "diff": -0.009999
+      },
+      {
+        "seed": 1,
+        "ce_val_a": 0.350369,
+        "ce_val_b": 0.358369,
+        "diff": -0.008
+      },
+      {
+        "seed": 2,
+        "ce_val_a": 0.350542,
+        "ce_val_b": 0.357902,
+        "diff": -0.00736
+      },
+      {
+        "seed": 3,
+        "ce_val_a": 0.357345,
+        "ce_val_b": 0.363414,
+        "diff": -0.006069
+      }
+    ],
+    "diff_sd": 0.001638,
+    "single_stream_noise_sd": 0.001158,
+    "between_seed_ce_sd": 0.003275,
+    "noise_fraction_of_seed_sd": 0.354,
+    "matched_config_per_seed": [
+      {
+        "seed": 0,
+        "ce_val_a": 0.363025,
+        "ce_val_b": 0.372032,
+        "diff": -0.009007,
+        "paired_gap": -0.005523
+      },
+      {
+        "seed": 1,
+        "ce_val_a": 0.357926,
+        "ce_val_b": 0.363775,
+        "diff": -0.005849,
+        "paired_gap": -0.003007
+      },
+      {
+        "seed": 2,
+        "ce_val_a": 0.359003,
+        "ce_val_b": 0.364243,
+        "diff": -0.00524,
+        "paired_gap": -0.001668
+      },
+      {
+        "seed": 3,
+        "ce_val_a": 0.369154,
+        "ce_val_b": 0.374334,
+        "diff": -0.00518,
+        "paired_gap": -0.004919
+      }
+    ],
+    "matched_noise_sd": 0.001285,
+    "paired_gap_noise_sd": 0.001251
+  },
+  "compute_accounting": {
+    "flop_fraction_basis": "analytic, not measured: phase2/run_phase2._flop_fraction charges a non-executed layer as a cheaper layer (V=0); it does not observe real work",
+    "execute_path": "a layer that is not executed is still computed and its output multiplied by the mask (x = x + y * exe), so the mask itself saves neither time nor FLOPs at runtime",
+    "measured": {
+      "seed0": {
+        "layer_stack_ms": 29.983,
+        "layer_stack_masked_ms": 29.35,
+        "masked_over_unmasked": 0.979,
+        "mask_saves_wallclock": false,
+        "dense_d6_ms": 37.827,
+        "dense_d2_ms": 36.479,
+        "adaptive_ms": 51.384
+      },
+      "seed1": {
+        "layer_stack_ms": 38.497,
+        "layer_stack_masked_ms": 39.533,
+        "masked_over_unmasked": 1.027,
+        "mask_saves_wallclock": false,
+        "dense_d6_ms": 38.223,
+        "dense_d2_ms": 35.065,
+        "adaptive_ms": 63.226
+      },
+      "seed2": {
+        "layer_stack_ms": 31.841,
+        "layer_stack_masked_ms": 31.156,
+        "masked_over_unmasked": 0.978,
+        "mask_saves_wallclock": false,
+        "dense_d6_ms": 39.442,
+        "dense_d2_ms": 37.196,
+        "adaptive_ms": 52.945
+      },
+      "seed3": {
+        "layer_stack_ms": 30.018,
+        "layer_stack_masked_ms": 31.025,
+        "masked_over_unmasked": 1.034,
+        "mask_saves_wallclock": false,
+        "dense_d6_ms": 41.15,
+        "dense_d2_ms": 36.591,
+        "adaptive_ms": 52.139
+      }
+    }
+  },
+  "seed_lineage": {
+    "note": "every seed is trained through its own lineage (Phase-1 E4 -> Phase-2 P2_C -> Phase-3), so a seed difference is a whole-run difference, not only a fine-tune difference",
+    "extra_parents": [
+      {
+        "seed": 2,
+        "phase1": {
+          "path": "phase1/checkpoints/fix2_E4_seed2.pt",
+          "dense_d6_ce": 0.349811
+        },
+        "phase2": {
+          "path": "phase2/checkpoints/phase2_P2_C_seed2.pt",
+          "dense_d6_ce": 0.356101,
+          "natural_skip_rate": 0.3283
+        }
+      },
+      {
+        "seed": 3,
+        "phase1": {
+          "path": "phase1/checkpoints/fix2_E4_seed3.pt",
+          "dense_d6_ce": 0.357474
+        },
+        "phase2": {
+          "path": "phase2/checkpoints/phase2_P2_C_seed3.pt",
+          "dense_d6_ce": 0.36304,
+          "natural_skip_rate": 0.3529
+        }
+      }
+    ],
+    "source": "phase3/phase3_seed_extension.json"
+  }
+}

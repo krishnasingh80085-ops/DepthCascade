@@ -1,0 +1,8 @@
+status,exit_depth,depth_pct,layers_executed,pct_layers_skipped,theoretical_flop_reduction_pct,perplexity,ppl_change_pct,instr_pass,instr_n,tool_name_pass,tool_arg_pass,tool_n,agreement_pct,pp_tok_s,prefill_speedup,tg_tok_s,decode_speedup,ttft_ms,ms_per_token,estimated_total_latency_ms,measured_median_ms,measured_p95_ms,peak_vram_mib,long_gen_tok_s,long_gen_mean_words
+UNTRAINED_BASELINE - no LayerSkip training exists for this checkpoint,6,25.0,6,75.0,75.0,297638.8261,1400480.8,0,10,0,0,5,0.0,12415.5,2.849,183.49,2.216,10.31,5.45,359.1,,,1379,,
+UNTRAINED_BASELINE - no LayerSkip training exists for this checkpoint,9,37.5,9,62.5,62.5,140772.6077,662325.0,0,10,0,0,5,0.0,9111.2,2.091,162.22,1.959,14.05,6.16,408.3,,,1487,,
+UNTRAINED_BASELINE - no LayerSkip training exists for this checkpoint,12,50.0,12,50.0,50.0,62907.4198,295919.6,0,10,0,0,5,0.0,7376.6,1.693,134.50,1.625,17.35,7.43,492.9,,,1599,,
+UNTRAINED_BASELINE - no LayerSkip training exists for this checkpoint,15,62.5,15,37.5,37.5,8504.0019,39916.8,0,10,0,0,5,0.0,6129.6,1.406,115.13,1.391,20.88,8.69,577.0,,,1707,,
+UNTRAINED_BASELINE - no LayerSkip training exists for this checkpoint,18,75.0,18,25.0,25.0,5350.8554,25079.2,3,10,0,0,5,0.0,5263.9,1.208,101.81,1.23,24.32,9.82,652.8,703.8,753.6,1813,93.01,104.1
+UNTRAINED_BASELINE - no LayerSkip training exists for this checkpoint,21,87.5,21,12.5,12.5,1141.1905,5270.0,4,10,0,0,5,6.2,4555.6,1.045,91.11,1.1,28.1,10.98,730.8,777.2,824.3,1915,84.0,165.1
+UNTRAINED_BASELINE - no LayerSkip training exists for this checkpoint,24,100.0,24,0.0,0.0,21.2511,0.0,9,10,5,5,5,100.0,4358.3,1.0,82.79,1.0,29.37,12.08,802.5,863.4,909.6,2042,75.63,194.8

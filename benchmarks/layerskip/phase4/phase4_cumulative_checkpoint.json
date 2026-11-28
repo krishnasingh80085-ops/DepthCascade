@@ -1,0 +1,231 @@
+{
+  "artifact": "phase4_cumulative_checkpoint",
+  "label": "algorithm validated \u2014 proxy",
+  "contains": [
+    "LayerSkip (Phase-1 exits + dropout)",
+    "Learning-to-Skip (Phase-2 routers)",
+    "Adaptive depth (ExitHead) + confidence threshold (Phase 3)",
+    "Mixture-of-Depths inside the same mask (Phase 4)"
+  ],
+  "nothing_discarded": true,
+  "condition": "P4_SHARED",
+  "checkpoints": [
+    {
+      "path": "phase4/checkpoints/phase4_cumulative_seed0.pt",
+      "sha256": "c87aff1f99979c6210aef5d5add9ed5dbf33e6e8b73be90629a64a2bb33b829e",
+      "seed": 0,
+      "inherits": {
+        "phase3_cumulative_checkpoint": "phase3/checkpoints/phase3_cumulative_seed0.pt",
+        "phase3_checkpoint_sha256": "ad9bca9a052a8d6348e55341d83adb2da638bf0af1216f76fe1235d70c7888d1",
+        "phase4_parent_checkpoint": "phase3/checkpoints/phase3_cumulative_seed0.pt",
+        "layerskip": {
+          "p_max": 0.2,
+          "exits": [
+            2,
+            4,
+            6
+          ]
+        },
+        "learning_to_skip": {
+          "routers": "routers.*",
+          "capacity_target": 0.5
+        },
+        "adaptive_depth": {
+          "exit_head_params": 258,
+          "signal": "max_prob",
+          "threshold": 0.7583
+        },
+        "mixture_of_depths": {
+          "router": "shared (Phase-2 LTS score reused; no second projection)",
+          "capacity_semantics": "fraction of the LTS-surviving candidate set, per sequence",
+          "train_capacity": 0.75,
+          "packed_tokens": "FFN packed to [B,k,D]; depthwise conv stays dense",
+          "attn_mode": "dense (FFN packed only; packed attention is an ablation, not the design)",
+          "mod_router_params": 768
+        },
+        "fine_tune": {
+          "lr": 0.00025,
+          "steps": [
+            0,
+            350
+          ]
+        }
+      },
+      "mib": 4.5013,
+      "params_total": 1172098,
+      "params_router": 1536,
+      "params_exit_head": 258,
+      "params_mod_router": 768,
+      "reload_reproduces_dense_ce": true,
+      "dense_d6_ce": 0.357934,
+      "reload_reproduces_cumulative_ce": true,
+      "cumulative_c75_ce": 1.078082,
+      "cumulative_c75_flop_fraction": 0.3771,
+      "cumulative_tau": 0.7583,
+      "max_abs_diff": 0.0
+    },
+    {
+      "path": "phase4/checkpoints/phase4_cumulative_seed1.pt",
+      "sha256": "e058dcc2587d93f25d9f3b49a24354e33a297383a50754941a0397079946b8c9",
+      "seed": 1,
+      "inherits": {
+        "phase3_cumulative_checkpoint": "phase3/checkpoints/phase3_cumulative_seed1.pt",
+        "phase3_checkpoint_sha256": "89686ad5e4d865f90c1c93337562023e79149cfeab90e122889b31beff090b6f",
+        "phase4_parent_checkpoint": "phase3/checkpoints/phase3_cumulative_seed1.pt",
+        "layerskip": {
+          "p_max": 0.2,
+          "exits": [
+            2,
+            4,
+            6
+          ]
+        },
+        "learning_to_skip": {
+          "routers": "routers.*",
+          "capacity_target": 0.5
+        },
+        "adaptive_depth": {
+          "exit_head_params": 258,
+          "signal": "max_prob",
+          "threshold": 0.78271
+        },
+        "mixture_of_depths": {
+          "router": "shared (Phase-2 LTS score reused; no second projection)",
+          "capacity_semantics": "fraction of the LTS-surviving candidate set, per sequence",
+          "train_capacity": 0.75,
+          "packed_tokens": "FFN packed to [B,k,D]; depthwise conv stays dense",
+          "attn_mode": "dense (FFN packed only; packed attention is an ablation, not the design)",
+          "mod_router_params": 768
+        },
+        "fine_tune": {
+          "lr": 0.00025,
+          "steps": [
+            0,
+            350
+          ]
+        }
+      },
+      "mib": 4.5013,
+      "params_total": 1172098,
+      "params_router": 1536,
+      "params_exit_head": 258,
+      "params_mod_router": 768,
+      "reload_reproduces_dense_ce": true,
+      "dense_d6_ce": 0.361274,
+      "reload_reproduces_cumulative_ce": true,
+      "cumulative_c75_ce": 1.038032,
+      "cumulative_c75_flop_fraction": 0.3915,
+      "cumulative_tau": 0.78271,
+      "max_abs_diff": 0.0
+    },
+    {
+      "path": "phase4/checkpoints/phase4_cumulative_seed2.pt",
+      "sha256": "93b4ed7efee50f66600b60173de29fad5ba9134157dd64ac8111811341576105",
+      "seed": 2,
+      "inherits": {
+        "phase3_cumulative_checkpoint": "phase3/checkpoints/phase3_cumulative_seed2.pt",
+        "phase3_checkpoint_sha256": "15fbf11ad5cd9f33fd767c749e1367cf27499a32a3cb47ad89c84fa47311011d",
+        "phase4_parent_checkpoint": "phase3/checkpoints/phase3_cumulative_seed2.pt",
+        "layerskip": {
+          "p_max": 0.2,
+          "exits": [
+            2,
+            4,
+            6
+          ]
+        },
+        "learning_to_skip": {
+          "routers": "routers.*",
+          "capacity_target": 0.5
+        },
+        "adaptive_depth": {
+          "exit_head_params": 258,
+          "signal": "max_prob",
+          "threshold": 0.79736
+        },
+        "mixture_of_depths": {
+          "router": "shared (Phase-2 LTS score reused; no second projection)",
+          "capacity_semantics": "fraction of the LTS-surviving candidate set, per sequence",
+          "train_capacity": 0.75,
+          "packed_tokens": "FFN packed to [B,k,D]; depthwise conv stays dense",
+          "attn_mode": "dense (FFN packed only; packed attention is an ablation, not the design)",
+          "mod_router_params": 768
+        },
+        "fine_tune": {
+          "lr": 0.00025,
+          "steps": [
+            0,
+            350
+          ]
+        }
+      },
+      "mib": 4.5013,
+      "params_total": 1172098,
+      "params_router": 1536,
+      "params_exit_head": 258,
+      "params_mod_router": 768,
+      "reload_reproduces_dense_ce": true,
+      "dense_d6_ce": 0.357599,
+      "reload_reproduces_cumulative_ce": true,
+      "cumulative_c75_ce": 1.050892,
+      "cumulative_c75_flop_fraction": 0.3844,
+      "cumulative_tau": 0.79736,
+      "max_abs_diff": 0.0
+    },
+    {
+      "path": "phase4/checkpoints/phase4_cumulative_seed3.pt",
+      "sha256": "6b7a0e625522e65b075401474edc8eb9dbcd60d1940baebb25c2e24520bb1b7a",
+      "seed": 3,
+      "inherits": {
+        "phase3_cumulative_checkpoint": "phase3/checkpoints/phase3_cumulative_seed3.pt",
+        "phase3_checkpoint_sha256": "999bc01515acec35fb5abee583d6e6b0771be2a1dc272dad3c0f93173a44d318",
+        "phase4_parent_checkpoint": "phase3/checkpoints/phase3_cumulative_seed3.pt",
+        "layerskip": {
+          "p_max": 0.2,
+          "exits": [
+            2,
+            4,
+            6
+          ]
+        },
+        "learning_to_skip": {
+          "routers": "routers.*",
+          "capacity_target": 0.5
+        },
+        "adaptive_depth": {
+          "exit_head_params": 258,
+          "signal": "max_prob",
+          "threshold": 0.74292
+        },
+        "mixture_of_depths": {
+          "router": "shared (Phase-2 LTS score reused; no second projection)",
+          "capacity_semantics": "fraction of the LTS-surviving candidate set, per sequence",
+          "train_capacity": 0.75,
+          "packed_tokens": "FFN packed to [B,k,D]; depthwise conv stays dense",
+          "attn_mode": "dense (FFN packed only; packed attention is an ablation, not the design)",
+          "mod_router_params": 768
+        },
+        "fine_tune": {
+          "lr": 0.00025,
+          "steps": [
+            0,
+            350
+          ]
+        }
+      },
+      "mib": 4.5013,
+      "params_total": 1172098,
+      "params_router": 1536,
+      "params_exit_head": 258,
+      "params_mod_router": 768,
+      "reload_reproduces_dense_ce": true,
+      "dense_d6_ce": 0.360069,
+      "reload_reproduces_cumulative_ce": true,
+      "cumulative_c75_ce": 0.979442,
+      "cumulative_c75_flop_fraction": 0.3766,
+      "cumulative_tau": 0.74292,
+      "max_abs_diff": 0.0
+    }
+  ],
+  "reload_rule": "dense depth-6 CE and the capacity-0.75 cumulative CE must both reproduce to 1e-4"
+}

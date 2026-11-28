@@ -1,0 +1,704 @@
+### CATEGORY: conversation
+
+User: Hey, I'm flying to Lisbon next week. Any tips for a first-time visitor?
+Assistant: Absolutely! Lisbon is wonderful in spring. Wear comfortable shoes because the city is built on steep hills and the cobblestones can be slippery. Try a pastel de nata from a bakery rather than a tourist stand, and take tram 28 early in the morning before it fills up. If you like seafood, book a small tasca rather than a big restaurant near the river.
+User: Is it easy to get around without a car?
+Assistant: Very easy. The metro and trams cover most of the center, and ride-hailing apps are cheap. I'd skip renting a car unless you plan to explore outside the city.
+
+User: My laptop fan is really loud even when I'm just browsing.
+Assistant: That usually means dust has built up in the heatsink, or a background process is pinning a core. Open Task Manager and sort by CPU to check. If nothing obvious is running, compressed air through the vents often fixes it. Also make sure the laptop isn't sitting on a soft surface that blocks airflow.
+
+User: I'm thinking about adopting a rescue dog. What should I prepare before bringing it home?
+Assistant: Start with the basics: a crate or bed, food and water bowls, a leash and collar with an ID tag, and a vet appointment for the first week. Keep the first few days quiet and let the dog decompress in one room before introducing the whole house. Patience matters more than toys at the start.
+
+User: Do you think I should learn Rust or Go first?
+Assistant: It depends on your goal. Go is small, fast to learn, and great for backend services and tooling. Rust has a steeper learning curve because of ownership, but it teaches you a lot about memory and is excellent for performance-critical or systems work. If you want quick productivity, start with Go; if you want depth and safety guarantees, choose Rust.
+
+User: I keep procrastinating on writing my thesis.
+Assistant: Break the work into small, concrete sessions. Instead of 'write chapter two', commit to 'draft 300 words on the methodology'. Use a timer for 25 minutes, remove your phone from the room, and stop even if you're on a roll so starting again feels easy. Progress compounds faster than motivation appears.
+
+### CATEGORY: reasoning
+
+Question: A train leaves at 9:15 and arrives at 12:45. How long is the trip?
+Let me reason step by step. From 9:15 to 12:15 is exactly 3 hours. Then from 12:15 to 12:45 is another 30 minutes. So the total is 3 hours and 30 minutes, or 210 minutes.
+
+Question: If 3 workers build a wall in 8 days, how long would 6 workers take, assuming equal rates?
+Reasoning: The total work is 3 workers times 8 days = 24 worker-days. With 6 workers, the time is 24 divided by 6 = 4 days. So the wall takes 4 days.
+
+Question: A shirt costs 40 dollars. It is discounted 25 percent, then an additional 10 percent is taken off the discounted price. What is the final price?
+Step 1: 25 percent of 40 is 10, so the first discount gives 30 dollars. Step 2: 10 percent of 30 is 3, so subtract 3 to get 27 dollars. The final price is 27 dollars.
+
+Question: In a sequence 2, 6, 12, 20, 30, what comes next?
+Reasoning: The differences are 4, 6, 8, 10, so each step increases by 2. The next difference is 12, and 30 + 12 = 42. The next term is 42.
+
+Question: All roses are flowers. Some flowers fade quickly. Can we conclude that some roses fade quickly?
+Reasoning: No. The premise only says some flowers fade quickly, without specifying whether those are roses. The conclusion does not follow logically. This is an invalid inference.
+
+### CATEGORY: code
+
+def fibonacci(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+print([fibonacci(i) for i in range(10)])
+
+function debounce(fn, delay) {
+  let timer = null;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), delay);
+  };
+}
+
+import sqlite3
+
+conn = sqlite3.connect('app.db')
+cur = conn.cursor()
+cur.execute('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT)')
+cur.execute('INSERT INTO users (name) VALUES (?)', ('Alice',))
+conn.commit()
+for row in cur.execute('SELECT id, name FROM users'):
+    print(row)
+
+def quicksort(arr):
+    if len(arr) <= 1:
+        return arr
+    pivot = arr[len(arr) // 2]
+    left = [x for x in arr if x < pivot]
+    mid = [x for x in arr if x == pivot]
+    right = [x for x in arr if x > pivot]
+    return quicksort(left) + mid + quicksort(right)
+
+class Stack:
+    def __init__(self):
+        self.items = []
+    def push(self, item):
+        self.items.append(item)
+    def pop(self):
+        if not self.items:
+            raise IndexError('pop from empty stack')
+        return self.items.pop()
+    def peek(self):
+        return self.items[-1] if self.items else None
+
+### CATEGORY: toolcalls
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: What's the weather like in Berlin tomorrow?
+Assistant: {"name": "get_weather", "arguments": {"city": "Berlin"}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Find recent articles about renewable energy storage.
+Assistant: {"name": "search_web", "arguments": {"query": "recent articles renewable energy storage"}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Remind me in 10 minutes to take the cake out of the oven.
+Assistant: {"name": "set_timer", "arguments": {"seconds": 600}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Schedule a team sync for Monday at 10am called 'Weekly Sync'.
+Assistant: {"name": "create_calendar_event", "arguments": {"title": "Weekly Sync", "datetime": "Monday 10:00"}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Convert 250 euros into Japanese yen.
+Assistant: {"name": "convert_currency", "arguments": {"amount": 250, "from": "EUR", "to": "JPY"}}
+
+### CATEGORY: json
+
+User: Give me a JSON object describing a book with title, author, year, and tags.
+Assistant: {"title": "Dune", "author": "Frank Herbert", "year": 1965, "tags": ["science fiction", "classic"]}
+
+User: Return a JSON array of three countries with name and capital.
+Assistant: [{"name": "France", "capital": "Paris"}, {"name": "Japan", "capital": "Tokyo"}, {"name": "Brazil", "capital": "Brasilia"}]
+
+User: Represent this user profile as JSON: name Kim, age 34, active true, roles admin and editor.
+Assistant: {"name": "Kim", "age": 34, "active": true, "roles": ["admin", "editor"]}
+
+User: Output a nested JSON config with server host, port, and a list of features.
+Assistant: {"server": {"host": "0.0.0.0", "port": 8080}, "features": ["auth", "logging", "metrics"]}
+
+User: Convert this to compact JSON: color red, size medium, quantity 3.
+Assistant: {"color":"red","size":"medium","quantity":3}
+
+### CATEGORY: short
+
+Q: 12 x 12?
+A: 144
+
+Q: Capital of France?
+A: Paris
+
+Q: Define CPU in one line.
+A: The processor that executes program instructions.
+
+Q: Opposite of 'increase'?
+A: Decrease
+
+Q: 2 + 2 * 3?
+A: 8
+
+Q: Boiling point of water at sea level in Celsius?
+A: 100
+
+Q: Who wrote Hamlet?
+A: William Shakespeare
+
+Q: What does HTTP stand for?
+A: HyperText Transfer Protocol
+
+Q: Square root of 169?
+A: 13
+
+Q: Largest ocean?
+A: Pacific Ocean
+
+Q: Is 91 prime?
+A: No, 91 = 7 x 13.
+
+Q: Speed of light in km/s?
+A: About 299,792 km/s
+
+### CATEGORY: long
+
+Context: A company called Northwind operates a fleet of delivery vans across three cities. Last quarter it logged 12,000 deliveries, of which 480 were late. Late deliveries cost the company 15 dollars each in penalties, and each late delivery also required an average of 20 minutes of customer support at 30 dollars per hour. The operations team proposes adding two extra vans per city at a monthly cost of 4,000 dollars each, expecting to cut late deliveries by 60 percent.
+
+Question: Should Northwind add the vans? Reason through the quarterly economics and give a recommendation.
+Answer: Current penalty cost is 480 times 15 = 7,200 dollars per quarter. Support cost is 480 times (20/60) hours times 30 = 480 times 10 = 4,800 dollars. Total late-delivery cost is 12,000 dollars per quarter. Adding six vans costs 6 times 4,000 = 24,000 dollars per month, or 72,000 per quarter. A 60 percent cut in late deliveries saves 60 percent of 12,000 = 7,200 dollars per quarter. The savings of 7,200 are far below the 72,000 cost, so the vans are not justified on these numbers alone. Recommendation: pilot one van in the worst city first and reassess.
+
+Instructions: Summarize the following passage in exactly three bullet points, then state the main idea in one sentence.
+
+Passage: Coral reefs are among the most biodiverse ecosystems on Earth, supporting roughly a quarter of all marine species during some part of their life cycle. They are built by tiny animals called polyps that secrete calcium carbonate skeletons over centuries. Rising ocean temperatures cause corals to expel the algae living in their tissues, a process called bleaching that can be fatal if prolonged. Ocean acidification weakens the skeletons, and overfishing removes species that keep algae in check. Scientists are experimenting with heat-tolerant coral varieties and with shading techniques, but most agree that reducing greenhouse gas emissions is the only durable solution.
+
+Answer:
+- Coral reefs support about a quarter of marine species and are built slowly by polyps.
+- Warming causes bleaching that can kill corals, while acidification and overfishing worsen the damage.
+- Interventions help locally, but cutting emissions is the only lasting fix.
+Main idea: Coral reefs are vital and severely threatened, and emissions reduction is essential to their survival.
+
+### CATEGORY: conversation
+
+User: Hey, I'm flying to Lisbon next week. Any tips for a first-time visitor?
+Assistant: Absolutely! Lisbon is wonderful in spring. Wear comfortable shoes because the city is built on steep hills and the cobblestones can be slippery. Try a pastel de nata from a bakery rather than a tourist stand, and take tram 28 early in the morning before it fills up. If you like seafood, book a small tasca rather than a big restaurant near the river.
+User: Is it easy to get around without a car?
+Assistant: Very easy. The metro and trams cover most of the center, and ride-hailing apps are cheap. I'd skip renting a car unless you plan to explore outside the city.
+
+User: My laptop fan is really loud even when I'm just browsing.
+Assistant: That usually means dust has built up in the heatsink, or a background process is pinning a core. Open Task Manager and sort by CPU to check. If nothing obvious is running, compressed air through the vents often fixes it. Also make sure the laptop isn't sitting on a soft surface that blocks airflow.
+
+User: I'm thinking about adopting a rescue dog. What should I prepare before bringing it home?
+Assistant: Start with the basics: a crate or bed, food and water bowls, a leash and collar with an ID tag, and a vet appointment for the first week. Keep the first few days quiet and let the dog decompress in one room before introducing the whole house. Patience matters more than toys at the start.
+
+User: Do you think I should learn Rust or Go first?
+Assistant: It depends on your goal. Go is small, fast to learn, and great for backend services and tooling. Rust has a steeper learning curve because of ownership, but it teaches you a lot about memory and is excellent for performance-critical or systems work. If you want quick productivity, start with Go; if you want depth and safety guarantees, choose Rust.
+
+User: I keep procrastinating on writing my thesis.
+Assistant: Break the work into small, concrete sessions. Instead of 'write chapter two', commit to 'draft 300 words on the methodology'. Use a timer for 25 minutes, remove your phone from the room, and stop even if you're on a roll so starting again feels easy. Progress compounds faster than motivation appears.
+
+### CATEGORY: reasoning
+
+Question: A train leaves at 9:15 and arrives at 12:45. How long is the trip?
+Let me reason step by step. From 9:15 to 12:15 is exactly 3 hours. Then from 12:15 to 12:45 is another 30 minutes. So the total is 3 hours and 30 minutes, or 210 minutes.
+
+Question: If 3 workers build a wall in 8 days, how long would 6 workers take, assuming equal rates?
+Reasoning: The total work is 3 workers times 8 days = 24 worker-days. With 6 workers, the time is 24 divided by 6 = 4 days. So the wall takes 4 days.
+
+Question: A shirt costs 40 dollars. It is discounted 25 percent, then an additional 10 percent is taken off the discounted price. What is the final price?
+Step 1: 25 percent of 40 is 10, so the first discount gives 30 dollars. Step 2: 10 percent of 30 is 3, so subtract 3 to get 27 dollars. The final price is 27 dollars.
+
+Question: In a sequence 2, 6, 12, 20, 30, what comes next?
+Reasoning: The differences are 4, 6, 8, 10, so each step increases by 2. The next difference is 12, and 30 + 12 = 42. The next term is 42.
+
+Question: All roses are flowers. Some flowers fade quickly. Can we conclude that some roses fade quickly?
+Reasoning: No. The premise only says some flowers fade quickly, without specifying whether those are roses. The conclusion does not follow logically. This is an invalid inference.
+
+### CATEGORY: code
+
+def fibonacci(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+print([fibonacci(i) for i in range(10)])
+
+function debounce(fn, delay) {
+  let timer = null;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), delay);
+  };
+}
+
+import sqlite3
+
+conn = sqlite3.connect('app.db')
+cur = conn.cursor()
+cur.execute('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT)')
+cur.execute('INSERT INTO users (name) VALUES (?)', ('Alice',))
+conn.commit()
+for row in cur.execute('SELECT id, name FROM users'):
+    print(row)
+
+def quicksort(arr):
+    if len(arr) <= 1:
+        return arr
+    pivot = arr[len(arr) // 2]
+    left = [x for x in arr if x < pivot]
+    mid = [x for x in arr if x == pivot]
+    right = [x for x in arr if x > pivot]
+    return quicksort(left) + mid + quicksort(right)
+
+class Stack:
+    def __init__(self):
+        self.items = []
+    def push(self, item):
+        self.items.append(item)
+    def pop(self):
+        if not self.items:
+            raise IndexError('pop from empty stack')
+        return self.items.pop()
+    def peek(self):
+        return self.items[-1] if self.items else None
+
+### CATEGORY: toolcalls
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: What's the weather like in Berlin tomorrow?
+Assistant: {"name": "get_weather", "arguments": {"city": "Berlin"}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Find recent articles about renewable energy storage.
+Assistant: {"name": "search_web", "arguments": {"query": "recent articles renewable energy storage"}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Remind me in 10 minutes to take the cake out of the oven.
+Assistant: {"name": "set_timer", "arguments": {"seconds": 600}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Schedule a team sync for Monday at 10am called 'Weekly Sync'.
+Assistant: {"name": "create_calendar_event", "arguments": {"title": "Weekly Sync", "datetime": "Monday 10:00"}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Convert 250 euros into Japanese yen.
+Assistant: {"name": "convert_currency", "arguments": {"amount": 250, "from": "EUR", "to": "JPY"}}
+
+### CATEGORY: json
+
+User: Give me a JSON object describing a book with title, author, year, and tags.
+Assistant: {"title": "Dune", "author": "Frank Herbert", "year": 1965, "tags": ["science fiction", "classic"]}
+
+User: Return a JSON array of three countries with name and capital.
+Assistant: [{"name": "France", "capital": "Paris"}, {"name": "Japan", "capital": "Tokyo"}, {"name": "Brazil", "capital": "Brasilia"}]
+
+User: Represent this user profile as JSON: name Kim, age 34, active true, roles admin and editor.
+Assistant: {"name": "Kim", "age": 34, "active": true, "roles": ["admin", "editor"]}
+
+User: Output a nested JSON config with server host, port, and a list of features.
+Assistant: {"server": {"host": "0.0.0.0", "port": 8080}, "features": ["auth", "logging", "metrics"]}
+
+User: Convert this to compact JSON: color red, size medium, quantity 3.
+Assistant: {"color":"red","size":"medium","quantity":3}
+
+### CATEGORY: short
+
+Q: 12 x 12?
+A: 144
+
+Q: Capital of France?
+A: Paris
+
+Q: Define CPU in one line.
+A: The processor that executes program instructions.
+
+Q: Opposite of 'increase'?
+A: Decrease
+
+Q: 2 + 2 * 3?
+A: 8
+
+Q: Boiling point of water at sea level in Celsius?
+A: 100
+
+Q: Who wrote Hamlet?
+A: William Shakespeare
+
+Q: What does HTTP stand for?
+A: HyperText Transfer Protocol
+
+Q: Square root of 169?
+A: 13
+
+Q: Largest ocean?
+A: Pacific Ocean
+
+Q: Is 91 prime?
+A: No, 91 = 7 x 13.
+
+Q: Speed of light in km/s?
+A: About 299,792 km/s
+
+### CATEGORY: long
+
+Context: A company called Northwind operates a fleet of delivery vans across three cities. Last quarter it logged 12,000 deliveries, of which 480 were late. Late deliveries cost the company 15 dollars each in penalties, and each late delivery also required an average of 20 minutes of customer support at 30 dollars per hour. The operations team proposes adding two extra vans per city at a monthly cost of 4,000 dollars each, expecting to cut late deliveries by 60 percent.
+
+Question: Should Northwind add the vans? Reason through the quarterly economics and give a recommendation.
+Answer: Current penalty cost is 480 times 15 = 7,200 dollars per quarter. Support cost is 480 times (20/60) hours times 30 = 480 times 10 = 4,800 dollars. Total late-delivery cost is 12,000 dollars per quarter. Adding six vans costs 6 times 4,000 = 24,000 dollars per month, or 72,000 per quarter. A 60 percent cut in late deliveries saves 60 percent of 12,000 = 7,200 dollars per quarter. The savings of 7,200 are far below the 72,000 cost, so the vans are not justified on these numbers alone. Recommendation: pilot one van in the worst city first and reassess.
+
+Instructions: Summarize the following passage in exactly three bullet points, then state the main idea in one sentence.
+
+Passage: Coral reefs are among the most biodiverse ecosystems on Earth, supporting roughly a quarter of all marine species during some part of their life cycle. They are built by tiny animals called polyps that secrete calcium carbonate skeletons over centuries. Rising ocean temperatures cause corals to expel the algae living in their tissues, a process called bleaching that can be fatal if prolonged. Ocean acidification weakens the skeletons, and overfishing removes species that keep algae in check. Scientists are experimenting with heat-tolerant coral varieties and with shading techniques, but most agree that reducing greenhouse gas emissions is the only durable solution.
+
+Answer:
+- Coral reefs support about a quarter of marine species and are built slowly by polyps.
+- Warming causes bleaching that can kill corals, while acidification and overfishing worsen the damage.
+- Interventions help locally, but cutting emissions is the only lasting fix.
+Main idea: Coral reefs are vital and severely threatened, and emissions reduction is essential to their survival.
+
+### CATEGORY: conversation
+
+User: Hey, I'm flying to Lisbon next week. Any tips for a first-time visitor?
+Assistant: Absolutely! Lisbon is wonderful in spring. Wear comfortable shoes because the city is built on steep hills and the cobblestones can be slippery. Try a pastel de nata from a bakery rather than a tourist stand, and take tram 28 early in the morning before it fills up. If you like seafood, book a small tasca rather than a big restaurant near the river.
+User: Is it easy to get around without a car?
+Assistant: Very easy. The metro and trams cover most of the center, and ride-hailing apps are cheap. I'd skip renting a car unless you plan to explore outside the city.
+
+User: My laptop fan is really loud even when I'm just browsing.
+Assistant: That usually means dust has built up in the heatsink, or a background process is pinning a core. Open Task Manager and sort by CPU to check. If nothing obvious is running, compressed air through the vents often fixes it. Also make sure the laptop isn't sitting on a soft surface that blocks airflow.
+
+User: I'm thinking about adopting a rescue dog. What should I prepare before bringing it home?
+Assistant: Start with the basics: a crate or bed, food and water bowls, a leash and collar with an ID tag, and a vet appointment for the first week. Keep the first few days quiet and let the dog decompress in one room before introducing the whole house. Patience matters more than toys at the start.
+
+User: Do you think I should learn Rust or Go first?
+Assistant: It depends on your goal. Go is small, fast to learn, and great for backend services and tooling. Rust has a steeper learning curve because of ownership, but it teaches you a lot about memory and is excellent for performance-critical or systems work. If you want quick productivity, start with Go; if you want depth and safety guarantees, choose Rust.
+
+User: I keep procrastinating on writing my thesis.
+Assistant: Break the work into small, concrete sessions. Instead of 'write chapter two', commit to 'draft 300 words on the methodology'. Use a timer for 25 minutes, remove your phone from the room, and stop even if you're on a roll so starting again feels easy. Progress compounds faster than motivation appears.
+
+### CATEGORY: reasoning
+
+Question: A train leaves at 9:15 and arrives at 12:45. How long is the trip?
+Let me reason step by step. From 9:15 to 12:15 is exactly 3 hours. Then from 12:15 to 12:45 is another 30 minutes. So the total is 3 hours and 30 minutes, or 210 minutes.
+
+Question: If 3 workers build a wall in 8 days, how long would 6 workers take, assuming equal rates?
+Reasoning: The total work is 3 workers times 8 days = 24 worker-days. With 6 workers, the time is 24 divided by 6 = 4 days. So the wall takes 4 days.
+
+Question: A shirt costs 40 dollars. It is discounted 25 percent, then an additional 10 percent is taken off the discounted price. What is the final price?
+Step 1: 25 percent of 40 is 10, so the first discount gives 30 dollars. Step 2: 10 percent of 30 is 3, so subtract 3 to get 27 dollars. The final price is 27 dollars.
+
+Question: In a sequence 2, 6, 12, 20, 30, what comes next?
+Reasoning: The differences are 4, 6, 8, 10, so each step increases by 2. The next difference is 12, and 30 + 12 = 42. The next term is 42.
+
+Question: All roses are flowers. Some flowers fade quickly. Can we conclude that some roses fade quickly?
+Reasoning: No. The premise only says some flowers fade quickly, without specifying whether those are roses. The conclusion does not follow logically. This is an invalid inference.
+
+### CATEGORY: code
+
+def fibonacci(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+print([fibonacci(i) for i in range(10)])
+
+function debounce(fn, delay) {
+  let timer = null;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), delay);
+  };
+}
+
+import sqlite3
+
+conn = sqlite3.connect('app.db')
+cur = conn.cursor()
+cur.execute('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT)')
+cur.execute('INSERT INTO users (name) VALUES (?)', ('Alice',))
+conn.commit()
+for row in cur.execute('SELECT id, name FROM users'):
+    print(row)
+
+def quicksort(arr):
+    if len(arr) <= 1:
+        return arr
+    pivot = arr[len(arr) // 2]
+    left = [x for x in arr if x < pivot]
+    mid = [x for x in arr if x == pivot]
+    right = [x for x in arr if x > pivot]
+    return quicksort(left) + mid + quicksort(right)
+
+class Stack:
+    def __init__(self):
+        self.items = []
+    def push(self, item):
+        self.items.append(item)
+    def pop(self):
+        if not self.items:
+            raise IndexError('pop from empty stack')
+        return self.items.pop()
+    def peek(self):
+        return self.items[-1] if self.items else None
+
+### CATEGORY: toolcalls
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: What's the weather like in Berlin tomorrow?
+Assistant: {"name": "get_weather", "arguments": {"city": "Berlin"}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Find recent articles about renewable energy storage.
+Assistant: {"name": "search_web", "arguments": {"query": "recent articles renewable energy storage"}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Remind me in 10 minutes to take the cake out of the oven.
+Assistant: {"name": "set_timer", "arguments": {"seconds": 600}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Schedule a team sync for Monday at 10am called 'Weekly Sync'.
+Assistant: {"name": "create_calendar_event", "arguments": {"title": "Weekly Sync", "datetime": "Monday 10:00"}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Convert 250 euros into Japanese yen.
+Assistant: {"name": "convert_currency", "arguments": {"amount": 250, "from": "EUR", "to": "JPY"}}
+
+### CATEGORY: json
+
+User: Give me a JSON object describing a book with title, author, year, and tags.
+Assistant: {"title": "Dune", "author": "Frank Herbert", "year": 1965, "tags": ["science fiction", "classic"]}
+
+User: Return a JSON array of three countries with name and capital.
+Assistant: [{"name": "France", "capital": "Paris"}, {"name": "Japan", "capital": "Tokyo"}, {"name": "Brazil", "capital": "Brasilia"}]
+
+User: Represent this user profile as JSON: name Kim, age 34, active true, roles admin and editor.
+Assistant: {"name": "Kim", "age": 34, "active": true, "roles": ["admin", "editor"]}
+
+User: Output a nested JSON config with server host, port, and a list of features.
+Assistant: {"server": {"host": "0.0.0.0", "port": 8080}, "features": ["auth", "logging", "metrics"]}
+
+User: Convert this to compact JSON: color red, size medium, quantity 3.
+Assistant: {"color":"red","size":"medium","quantity":3}
+
+### CATEGORY: short
+
+Q: 12 x 12?
+A: 144
+
+Q: Capital of France?
+A: Paris
+
+Q: Define CPU in one line.
+A: The processor that executes program instructions.
+
+Q: Opposite of 'increase'?
+A: Decrease
+
+Q: 2 + 2 * 3?
+A: 8
+
+Q: Boiling point of water at sea level in Celsius?
+A: 100
+
+Q: Who wrote Hamlet?
+A: William Shakespeare
+
+Q: What does HTTP stand for?
+A: HyperText Transfer Protocol
+
+Q: Square root of 169?
+A: 13
+
+Q: Largest ocean?
+A: Pacific Ocean
+
+Q: Is 91 prime?
+A: No, 91 = 7 x 13.
+
+Q: Speed of light in km/s?
+A: About 299,792 km/s
+
+### CATEGORY: long
+
+Context: A company called Northwind operates a fleet of delivery vans across three cities. Last quarter it logged 12,000 deliveries, of which 480 were late. Late deliveries cost the company 15 dollars each in penalties, and each late delivery also required an average of 20 minutes of customer support at 30 dollars per hour. The operations team proposes adding two extra vans per city at a monthly cost of 4,000 dollars each, expecting to cut late deliveries by 60 percent.
+
+Question: Should Northwind add the vans? Reason through the quarterly economics and give a recommendation.
+Answer: Current penalty cost is 480 times 15 = 7,200 dollars per quarter. Support cost is 480 times (20/60) hours times 30 = 480 times 10 = 4,800 dollars. Total late-delivery cost is 12,000 dollars per quarter. Adding six vans costs 6 times 4,000 = 24,000 dollars per month, or 72,000 per quarter. A 60 percent cut in late deliveries saves 60 percent of 12,000 = 7,200 dollars per quarter. The savings of 7,200 are far below the 72,000 cost, so the vans are not justified on these numbers alone. Recommendation: pilot one van in the worst city first and reassess.
+
+Instructions: Summarize the following passage in exactly three bullet points, then state the main idea in one sentence.
+
+Passage: Coral reefs are among the most biodiverse ecosystems on Earth, supporting roughly a quarter of all marine species during some part of their life cycle. They are built by tiny animals called polyps that secrete calcium carbonate skeletons over centuries. Rising ocean temperatures cause corals to expel the algae living in their tissues, a process called bleaching that can be fatal if prolonged. Ocean acidification weakens the skeletons, and overfishing removes species that keep algae in check. Scientists are experimenting with heat-tolerant coral varieties and with shading techniques, but most agree that reducing greenhouse gas emissions is the only durable solution.
+
+Answer:
+- Coral reefs support about a quarter of marine species and are built slowly by polyps.
+- Warming causes bleaching that can kill corals, while acidification and overfishing worsen the damage.
+- Interventions help locally, but cutting emissions is the only lasting fix.
+Main idea: Coral reefs are vital and severely threatened, and emissions reduction is essential to their survival.
+
+### CATEGORY: conversation
+
+User: Hey, I'm flying to Lisbon next week. Any tips for a first-time visitor?
+Assistant: Absolutely! Lisbon is wonderful in spring. Wear comfortable shoes because the city is built on steep hills and the cobblestones can be slippery. Try a pastel de nata from a bakery rather than a tourist stand, and take tram 28 early in the morning before it fills up. If you like seafood, book a small tasca rather than a big restaurant near the river.
+User: Is it easy to get around without a car?
+Assistant: Very easy. The metro and trams cover most of the center, and ride-hailing apps are cheap. I'd skip renting a car unless you plan to explore outside the city.
+
+User: My laptop fan is really loud even when I'm just browsing.
+Assistant: That usually means dust has built up in the heatsink, or a background process is pinning a core. Open Task Manager and sort by CPU to check. If nothing obvious is running, compressed air through the vents often fixes it. Also make sure the laptop isn't sitting on a soft surface that blocks airflow.
+
+User: I'm thinking about adopting a rescue dog. What should I prepare before bringing it home?
+Assistant: Start with the basics: a crate or bed, food and water bowls, a leash and collar with an ID tag, and a vet appointment for the first week. Keep the first few days quiet and let the dog decompress in one room before introducing the whole house. Patience matters more than toys at the start.
+
+User: Do you think I should learn Rust or Go first?
+Assistant: It depends on your goal. Go is small, fast to learn, and great for backend services and tooling. Rust has a steeper learning curve because of ownership, but it teaches you a lot about memory and is excellent for performance-critical or systems work. If you want quick productivity, start with Go; if you want depth and safety guarantees, choose Rust.
+
+User: I keep procrastinating on writing my thesis.
+Assistant: Break the work into small, concrete sessions. Instead of 'write chapter two', commit to 'draft 300 words on the methodology'. Use a timer for 25 minutes, remove your phone from the room, and stop even if you're on a roll so starting again feels easy. Progress compounds faster than motivation appears.
+
+### CATEGORY: reasoning
+
+Question: A train leaves at 9:15 and arrives at 12:45. How long is the trip?
+Let me reason step by step. From 9:15 to 12:15 is exactly 3 hours. Then from 12:15 to 12:45 is another 30 minutes. So the total is 3 hours and 30 minutes, or 210 minutes.
+
+Question: If 3 workers build a wall in 8 days, how long would 6 workers take, assuming equal rates?
+Reasoning: The total work is 3 workers times 8 days = 24 worker-days. With 6 workers, the time is 24 divided by 6 = 4 days. So the wall takes 4 days.
+
+Question: A shirt costs 40 dollars. It is discounted 25 percent, then an additional 10 percent is taken off the discounted price. What is the final price?
+Step 1: 25 percent of 40 is 10, so the first discount gives 30 dollars. Step 2: 10 percent of 30 is 3, so subtract 3 to get 27 dollars. The final price is 27 dollars.
+
+Question: In a sequence 2, 6, 12, 20, 30, what comes next?
+Reasoning: The differences are 4, 6, 8, 10, so each step increases by 2. The next difference is 12, and 30 + 12 = 42. The next term is 42.
+
+Question: All roses are flowers. Some flowers fade quickly. Can we conclude that some roses fade quickly?
+Reasoning: No. The premise only says some flowers fade quickly, without specifying whether those are roses. The conclusion does not follow logically. This is an invalid inference.
+
+### CATEGORY: code
+
+def fibonacci(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+print([fibonacci(i) for i in range(10)])
+
+function debounce(fn, delay) {
+  let timer = null;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), delay);
+  };
+}
+
+import sqlite3
+
+conn = sqlite3.connect('app.db')
+cur = conn.cursor()
+cur.execute('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT)')
+cur.execute('INSERT INTO users (name) VALUES (?)', ('Alice',))
+conn.commit()
+for row in cur.execute('SELECT id, name FROM users'):
+    print(row)
+
+def quicksort(arr):
+    if len(arr) <= 1:
+        return arr
+    pivot = arr[len(arr) // 2]
+    left = [x for x in arr if x < pivot]
+    mid = [x for x in arr if x == pivot]
+    right = [x for x in arr if x > pivot]
+    return quicksort(left) + mid + quicksort(right)
+
+class Stack:
+    def __init__(self):
+        self.items = []
+    def push(self, item):
+        self.items.append(item)
+    def pop(self):
+        if not self.items:
+            raise IndexError('pop from empty stack')
+        return self.items.pop()
+    def peek(self):
+        return self.items[-1] if self.items else None
+
+### CATEGORY: toolcalls
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: What's the weather like in Berlin tomorrow?
+Assistant: {"name": "get_weather", "arguments": {"city": "Berlin"}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Find recent articles about renewable energy storage.
+Assistant: {"name": "search_web", "arguments": {"query": "recent articles renewable energy storage"}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Remind me in 10 minutes to take the cake out of the oven.
+Assistant: {"name": "set_timer", "arguments": {"seconds": 600}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Schedule a team sync for Monday at 10am called 'Weekly Sync'.
+Assistant: {"name": "create_calendar_event", "arguments": {"title": "Weekly Sync", "datetime": "Monday 10:00"}}
+
+Tools available: get_weather(city), search_web(query), send_email(to, subject, body), set_timer(seconds), convert_currency(amount, from, to), create_calendar_event(title, datetime).
+User: Convert 250 euros into Japanese yen.
+Assistant: {"name": "convert_currency", "arguments": {"amount": 250, "from": "EUR", "to": "JPY"}}
+
+### CATEGORY: json
+
+User: Give me a JSON object describing a book with title, author, year, and tags.
+Assistant: {"title": "Dune", "author": "Frank Herbert", "year": 1965, "tags": ["science fiction", "classic"]}
+
+User: Return a JSON array of three countries with name and capital.
+Assistant: [{"name": "France", "capital": "Paris"}, {"name": "Japan", "capital": "Tokyo"}, {"name": "Brazil", "capital": "Brasilia"}]
+
+User: Represent this user profile as JSON: name Kim, age 34, active true, roles admin and editor.
+Assistant: {"name": "Kim", "age": 34, "active": true, "roles": ["admin", "editor"]}
+
+User: Output a nested JSON config with server host, port, and a list of features.
+Assistant: {"server": {"host": "0.0.0.0", "port": 8080}, "features": ["auth", "logging", "metrics"]}
+
+User: Convert this to compact JSON: color red, size medium, quantity 3.
+Assistant: {"color":"red","size":"medium","quantity":3}
+
+### CATEGORY: short
+
+Q: 12 x 12?
+A: 144
+
+Q: Capital of France?
+A: Paris
+
+Q: Define CPU in one line.
+A: The processor that executes program instructions.
+
+Q: Opposite of 'increase'?
+A: Decrease
+
+Q: 2 + 2 * 3?
+A: 8
+
+Q: Boiling point of water at sea level in Celsius?
+A: 100
+
+Q: Who wrote Hamlet?
+A: William Shakespeare
+
+Q: What does HTTP stand for?
+A: HyperText Transfer Protocol
+
+Q: Square root of 169?
+A: 13
+
+Q: Largest ocean?
+A: Pacific Ocean
+
+Q: Is 91 prime?
+A: No, 91 = 7 x 13.
+
+Q: Speed of light in km/s?
+A: About 299,792 km/s
+
+### CATEGORY: long
+
+Context: A company called Northwind operates a fleet of delivery vans across three cities. Last quarter it logged 12,000 deliveries, of which 480 were late. Late deliveries cost the company 15 dollars each in penalties, and each late delivery also required an average of 20 minutes of customer support at 30 dollars per hour. The operations team proposes adding two extra vans per city at a monthly cost of 4,000 dollars each, expecting to cut late deliveries by 60 percent.
+
+Question: Should Northwind add the vans? Reason through the quarterly economic

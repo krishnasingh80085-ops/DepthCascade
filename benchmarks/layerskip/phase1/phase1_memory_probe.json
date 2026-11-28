@@ -1,0 +1,15 @@
+{
+  "note": "measured peak working set of a single process running the E4 recipe for 60 steps, then evaluation",
+  "params": 1169536,
+  "peak_rss_mib_baseline_after_data": 215.06,
+  "peak_rss_mib_after_60_step_training": 401.27,
+  "peak_rss_mib_after_eval": 401.27,
+  "vram_mib_used": 0,
+  "checkpoint_mib": 4.461,
+  "note_scale": "60 steps at ~0.18 s/step; a full 1100-step run allocates nothing extra, so peak RSS is state-bound, not step-bound",
+  "latency_ms_by_depth": {
+    "2": 11.7698,
+    "4": 11.5956,
+    "6": 11.3442
+  }
+}

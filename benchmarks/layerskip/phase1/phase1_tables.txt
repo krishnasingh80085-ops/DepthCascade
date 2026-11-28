@@ -1,0 +1,65 @@
+
+### per-depth quality (mean over seeds)
+
+| cond | d | CE | PPL | top-1 % | top-5 % | agree % | entropy | margin | easy CE | hard CE |
+|---|---|---|---|---|---|---|---|---|---|---|
+| E0 | 2 | 2.0624 | 7.918 | 46.69 | 81.01 | 47.17 | 2.6178 | 0.7230 | 1.9474 | 4.3511 |
+| E0 | 4 | 0.5503 | 1.736 | 94.48 | 95.66 | 99.41 | 1.1017 | 2.9873 | 0.2944 | 5.6425 |
+| E0 | 6 | 0.4064 | 1.502 | 94.82 | 95.70 | 100.00 | 0.3828 | 4.6193 | 0.0822 | 6.8580 |
+| E1 | 2 | 1.9996 | 9.971 | 51.16 | 68.56 | 71.78 | 2.3768 | 0.9665 | 1.8688 | 4.6038 |
+| E1 | 4 | 1.6715 | 7.795 | 56.48 | 69.42 | 91.89 | 1.7488 | 1.7262 | 1.4853 | 5.3759 |
+| E1 | 6 | 1.6507 | 7.651 | 56.67 | 69.35 | 100.00 | 1.6609 | 1.8837 | 1.4553 | 5.5403 |
+| E2 | 2 | 1.7893 | 8.902 | 58.09 | 69.17 | 81.20 | 2.0629 | 1.3095 | 1.6235 | 5.0888 |
+| E2 | 4 | 1.5816 | 7.511 | 60.88 | 69.51 | 93.80 | 1.6265 | 2.1121 | 1.3790 | 5.6126 |
+| E2 | 6 | 1.5628 | 7.374 | 60.99 | 69.57 | 100.00 | 1.5564 | 2.3055 | 1.3535 | 5.7269 |
+| E3 | 2 | 1.9321 | 7.256 | 51.66 | 74.68 | 69.73 | 2.3255 | 1.1134 | 1.7919 | 4.7221 |
+| E3 | 4 | 1.6285 | 5.453 | 55.69 | 78.69 | 93.02 | 1.7411 | 1.8612 | 1.4400 | 5.3801 |
+| E3 | 6 | 1.6027 | 5.310 | 55.78 | 79.05 | 100.00 | 1.6011 | 2.1009 | 1.4020 | 5.5962 |
+| E4 | 2 | 0.4553 | 1.577 | 95.05 | 95.83 | 99.85 | 0.5869 | 3.6051 | 0.1328 | 6.8736 |
+| E4 | 4 | 0.3878 | 1.474 | 95.07 | 95.90 | 99.95 | 0.3394 | 4.8514 | 0.0624 | 6.8619 |
+| E4 | 6 | 0.3808 | 1.463 | 95.09 | 95.90 | 100.00 | 0.3286 | 5.0118 | 0.0589 | 6.7866 |
+| E5 | 2 | 2.1073 | 10.266 | 43.00 | 67.85 | 70.85 | 2.3233 | 0.9718 | 1.9682 | 4.8755 |
+| E5 | 4 | 1.9321 | 8.889 | 45.60 | 68.84 | 91.60 | 1.9630 | 1.3771 | 1.7619 | 5.3190 |
+| E5 | 6 | 1.9205 | 8.792 | 45.91 | 68.92 | 100.00 | 1.9119 | 1.4660 | 1.7448 | 5.4169 |
+
+### final depth and generation
+
+| cond | d6 CE | d6 top-1 % | d2 CE | d2 agree % | first-div | gen d2 % | gen d4 % | gen d6 % |
+|---|---|---|---|---|---|---|---|---|
+| E0 | 0.4064 | 94.82 | 2.0624 | 47.17 | 3.887 | 0.00 | 100.00 | 100.00 |
+| E1 | 1.6507 | 56.67 | 1.9996 | 71.78 | 4.837 | 0.00 | 50.00 | 100.00 |
+| E2 | 1.5628 | 60.99 | 1.7893 | 81.20 | 5.224 | 18.75 | 68.75 | 100.00 |
+| E3 | 1.6027 | 55.78 | 1.9321 | 69.73 | 4.766 | 0.00 | 56.25 | 100.00 |
+| E4 | 0.3808 | 95.09 | 0.4553 | 99.85 | 5.994 | 100.00 | 100.00 | 100.00 |
+| E5 | 1.9205 | 45.91 | 2.1073 | 70.85 | 4.792 | 6.25 | 37.50 | 100.00 |
+
+### training and inference cost
+
+| cond | steps | tokens | s/run | tok/s | peak RSS MiB | ms d2 | ms d4 | ms d6 | speedup d2 |
+|---|---|---|---|---|---|---|---|---|---|
+| E0 | 1100 | 563200 | 202.4 | 2783.0 | None | 18.96 | 18.09 | 18.25 | 1.010 |
+| E1 | 1100 | 563200 | 225.0 | 2503.4 | None | 15.73 | 15.71 | 16.13 | 1.025 |
+| E2 | 1100 | 563200 | 229.2 | 2457.6 | None | 19.77 | 18.76 | 17.80 | 0.899 |
+| E3 | 1100 | 563200 | 201.9 | 2834.9 | None | 14.70 | 12.99 | 13.60 | 0.922 |
+| E4 | 1100 | 563200 | 182.7 | 3083.0 | None | 14.20 | 13.24 | 13.63 | 0.960 |
+| E5 | 1100 | 563200 | 164.5 | 3424.3 | None | 11.72 | 11.77 | 11.57 | 0.987 |
+
+### deltas vs E0
+
+E1 {"vs_E0": {"2": {"ce_delta": -0.06277, "ce_ratio": 0.9696, "top1_delta_pp": 4.4678, "agreement_delta_pp": 24.6094}, "4": {"ce_delta": 1.121243, "ce_ratio": 3.0376, "top1_delta_pp": -38.0046, "agreement_delta_pp": -7.5196}, "6": {"ce_delta": 1.244351, "ce_ratio": 4.062, "top1_delta_pp": -38.1511, "agreement_delta_pp": 0.0}}, "final_ce_regression_pct_vs_E0": 306.1963}
+E2 {"vs_E0": {"2": {"ce_delta": -0.27307, "ce_ratio": 0.8676, "top1_delta_pp": 11.4014, "agreement_delta_pp": 34.0333}, "4": {"ce_delta": 1.031293, "ce_ratio": 2.8742, "top1_delta_pp": -33.602, "agreement_delta_pp": -5.6153}, "6": {"ce_delta": 1.156401, "ce_ratio": 3.8455, "top1_delta_pp": -33.8217, "agreement_delta_pp": 0.0}}, "final_ce_regression_pct_vs_E0": 284.5545}
+E3 {"vs_E0": {"2": {"ce_delta": -0.130307, "ce_ratio": 0.9368, "top1_delta_pp": 4.9723, "agreement_delta_pp": 22.5586}, "4": {"ce_delta": 1.07828, "ce_ratio": 2.9596, "top1_delta_pp": -38.794, "agreement_delta_pp": -6.3966}, "6": {"ce_delta": 1.196304, "ce_ratio": 3.9437, "top1_delta_pp": -39.0381, "agreement_delta_pp": 0.0}}, "final_ce_regression_pct_vs_E0": 294.3734}
+E4 {"vs_E0": {"2": {"ce_delta": -1.607084, "ce_ratio": 0.2208, "top1_delta_pp": 48.3642, "agreement_delta_pp": 52.6855}, "4": {"ce_delta": -0.162495, "ce_ratio": 0.7047, "top1_delta_pp": 0.5859, "agreement_delta_pp": 0.537}, "6": {"ce_delta": -0.025568, "ce_ratio": 0.9371, "top1_delta_pp": 0.2767, "agreement_delta_pp": 0.0}}, "final_ce_regression_pct_vs_E0": -6.2915}
+E5 {"vs_E0": {"2": {"ce_delta": 0.044885, "ce_ratio": 1.0218, "top1_delta_pp": -3.6865, "agreement_delta_pp": 23.6816}, "4": {"ce_delta": 1.3818, "ce_ratio": 3.5111, "top1_delta_pp": -48.8852, "agreement_delta_pp": -7.8126}, "6": {"ce_delta": 1.514076, "ce_ratio": 4.7257, "top1_delta_pp": -48.9095, "agreement_delta_pp": 0.0}}, "final_ce_regression_pct_vs_E0": 372.5672}
+
+### failure flags
+
+E0 ['shallow_layers_overspecialised_on_easy_tokens']
+E1 ['final_layer_degradation', 'shallow_layers_overspecialised_on_easy_tokens']
+E2 ['final_layer_degradation', 'shallow_layers_overspecialised_on_easy_tokens']
+E3 ['final_layer_degradation', 'shallow_layers_overspecialised_on_easy_tokens']
+E4 ['exit_equivalence_at_full_quality', 'identical_predictions_across_exits', 'shallow_layers_overspecialised_on_easy_tokens']
+E5 ['final_layer_degradation', 'shallow_layers_overspecialised_on_easy_tokens']
+
+[write] C:\Users\krish\Downloads\LETS QUANTIZE TS\benchmarks\layerskip\phase1_layerskip_foundation.json
+[write] C:\Users\krish\Downloads\LETS QUANTIZE TS\benchmarks\layerskip\phase1_layerskip_foundation.csv

@@ -1,0 +1,95 @@
+{
+  "artifact": "phase3_cumulative_checkpoint",
+  "label": "algorithm validated \u2014 proxy",
+  "contains": [
+    "LayerSkip (Phase 1 exits + dropout)",
+    "Learning-to-Skip (Phase-2 routers)",
+    "Adaptive depth (ExitHead) + CALM-style confidence control (threshold, no extra weights)",
+    "DAPT-style mixed training (per-token exit depths)"
+  ],
+  "nothing_discarded": true,
+  "condition": "P3_MIXED",
+  "checkpoints": [
+    {
+      "path": "phase3/checkpoints/phase3_cumulative_seed0.pt",
+      "sha256": "ad9bca9a052a8d6348e55341d83adb2da638bf0af1216f76fe1235d70c7888d1",
+      "seed": 0,
+      "mib": 4.4955,
+      "params_total": 1171330,
+      "params_router": 1536,
+      "params_exit_head": 258,
+      "reload_reproduces_dense_ce": true,
+      "dense_d6_ce": 0.353578,
+      "reload_reproduces_adaptive_ce": true,
+      "matched_adaptive_ce": 0.363025,
+      "reload_reproduces_perdepth_ce": true,
+      "perdepth_ce": 0.363467,
+      "perdepth_taus": {
+        "2": 0.91162,
+        "4": 0.92676
+      },
+      "max_abs_diff": 3.181934356555338e-07
+    },
+    {
+      "path": "phase3/checkpoints/phase3_cumulative_seed1.pt",
+      "sha256": "89686ad5e4d865f90c1c93337562023e79149cfeab90e122889b31beff090b6f",
+      "seed": 1,
+      "mib": 4.4955,
+      "params_total": 1171330,
+      "params_router": 1536,
+      "params_exit_head": 258,
+      "reload_reproduces_dense_ce": true,
+      "dense_d6_ce": 0.350369,
+      "reload_reproduces_adaptive_ce": true,
+      "matched_adaptive_ce": 0.357926,
+      "reload_reproduces_perdepth_ce": true,
+      "perdepth_ce": 0.358362,
+      "perdepth_taus": {
+        "2": 0.91406,
+        "4": 0.93896
+      },
+      "max_abs_diff": 2.7896118165449124e-07
+    },
+    {
+      "path": "phase3/checkpoints/phase3_cumulative_seed2.pt",
+      "sha256": "15fbf11ad5cd9f33fd767c749e1367cf27499a32a3cb47ad89c84fa47311011d",
+      "seed": 2,
+      "mib": 4.4955,
+      "params_total": 1171330,
+      "params_router": 1536,
+      "params_exit_head": 258,
+      "reload_reproduces_dense_ce": true,
+      "dense_d6_ce": 0.350542,
+      "reload_reproduces_adaptive_ce": true,
+      "matched_adaptive_ce": 0.359003,
+      "reload_reproduces_perdepth_ce": true,
+      "perdepth_ce": 0.359254,
+      "perdepth_taus": {
+        "2": 0.94019,
+        "4": 0.89062
+      },
+      "max_abs_diff": 3.9484214781060345e-07
+    },
+    {
+      "path": "phase3/checkpoints/phase3_cumulative_seed3.pt",
+      "sha256": "999bc01515acec35fb5abee583d6e6b0771be2a1dc272dad3c0f93173a44d318",
+      "seed": 3,
+      "mib": 4.4955,
+      "params_total": 1171330,
+      "params_router": 1536,
+      "params_exit_head": 258,
+      "reload_reproduces_dense_ce": true,
+      "dense_d6_ce": 0.357345,
+      "reload_reproduces_adaptive_ce": true,
+      "matched_adaptive_ce": 0.369154,
+      "reload_reproduces_perdepth_ce": true,
+      "perdepth_ce": 0.369143,
+      "perdepth_taus": {
+        "2": 0.90186,
+        "4": 0.92285
+      },
+      "max_abs_diff": 3.7824440002331983e-07
+    }
+  ],
+  "reload_rule": "dense depth-6 CE and the matched adaptive CE must both reproduce to 1e-4"
+}

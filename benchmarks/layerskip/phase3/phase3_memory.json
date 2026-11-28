@@ -1,0 +1,36 @@
+{
+  "artifact": "phase3_memory",
+  "label": "algorithm validated \u2014 proxy",
+  "protocol": "B=8, T=64, 4 CPU threads, model + head loaded, 5 warm forwards per path",
+  "interpreter_baseline_rss_mib": 210.29,
+  "after_load_rss_mib": 224.36,
+  "model_param_mib": 4.4683,
+  "paths": {
+    "dense_d6": {
+      "rss_mib": 239.83,
+      "peak_rss_mib": 239.83
+    },
+    "dense_d2": {
+      "rss_mib": 241.52,
+      "peak_rss_mib": 241.52
+    },
+    "lts_exit6": {
+      "rss_mib": 244.88,
+      "peak_rss_mib": 244.88
+    },
+    "adaptive_maxprob": {
+      "rss_mib": 247.44,
+      "peak_rss_mib": 247.44
+    }
+  },
+  "ram_delta_vs_dense_mib": {
+    "dense_d6": 0.0,
+    "dense_d2": 1.69,
+    "lts_exit6": 5.05,
+    "adaptive_maxprob": 7.61
+  },
+  "vram_mib": 0.0,
+  "vram_note": "no CUDA device on this machine (torch.cuda.is_available() is False), so GPU memory is not measurable here and no GPU claim is made",
+  "reading": "the exit policy adds no parameters beyond the 258-param head (1032 bytes) and no KV or hidden cache; a forward allocates the same tensors whether it exits early or not. The measured spread is allocator and ordering effects, not a memory cost of adaptivity.",
+  "ordering_caveat": "paths were measured in the order dense_d6, dense_d2, lts_exit6, adaptive_maxprob, and the process keeps each path's intermediates, so the deltas partly accumulate rather than isolating a per-path cost. The bound that matters is the absolute one: every path stays under 250 MiB total, and the whole adaptive path costs at most 7.61 MiB more than the dense path in the same process."
+}

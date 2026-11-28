@@ -1,0 +1,244 @@
+{
+  "label": "algorithm validated \u2014 proxy",
+  "question": "does a longer fine-tune close the MoD quality gap at capacity 0.75?",
+  "rows": {
+    "dense_d6": "no routing, all layers, no MoD",
+    "lts_plus_adaptive": "cumulative Phase-3 mask (LTS + depth), no MoD",
+    "full_c75": "one mask: LTS gate AND depth ceiling AND MoD top-k at 0.75"
+  },
+  "entries": {
+    "P4_NOMOD_s0": {
+      "checkpoint": "checkpoints/phase4_P4_SHARED_nomod_seed0.pt",
+      "steps2": 350,
+      "train_capacity": 1.0,
+      "lr": 0.00025,
+      "tau_cumulative": 0.841796875,
+      "calibrated_cumulative_depth": 3.5,
+      "match_target_depth": 3.5,
+      "rows": {
+        "dense_d6": {
+          "ce": 0.352282,
+          "ppl": 1.4223,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "6": 100.0
+          },
+          "active_layers_per_token": 6.0,
+          "flop_fraction": 1.0,
+          "ms_per_forward": 44.84,
+          "tok_per_s": 11418.4,
+          "ce_hard": 6.337896,
+          "ce_easy": 0.051467,
+          "active_block_token_ratio": 1.0,
+          "capacity_realised": 1.0,
+          "mod_selection_rate": 1.0,
+          "token_skip_rate": 0.0
+        },
+        "lts_plus_adaptive": {
+          "ce": 0.36409,
+          "ppl": 1.4392,
+          "top1_pct": 95.3288,
+          "mean_exit_depth": 3.4733,
+          "exit_hist_pct": {
+            "2": 26.51,
+            "4": 73.31,
+            "6": 0.18
+          },
+          "active_layers_per_token": 2.4824,
+          "flop_fraction": 0.4667,
+          "ms_per_forward": 47.683,
+          "tok_per_s": 10737.6,
+          "ce_hard": 6.198931,
+          "ce_easy": 0.070852,
+          "active_block_token_ratio": 0.4137,
+          "capacity_realised": 0.4137,
+          "mod_selection_rate": 1.0,
+          "token_skip_rate": 0.2853,
+          "agreement_with_dense_d6_pct": 100.0
+        },
+        "full_c75": {
+          "ce": 1.048616,
+          "ppl": 2.8537,
+          "top1_pct": 75.7975,
+          "mean_exit_depth": 4.4033,
+          "exit_hist_pct": {
+            "2": 9.59,
+            "4": 60.66,
+            "6": 29.75
+          },
+          "active_layers_per_token": 2.0783,
+          "flop_fraction": 0.4018,
+          "ms_per_forward": 51.854,
+          "tok_per_s": 9873.9,
+          "ce_hard": 5.478861,
+          "ce_easy": 0.825968,
+          "active_block_token_ratio": 0.3464,
+          "capacity_realised": 0.3464,
+          "mod_selection_rate": 0.7504,
+          "token_skip_rate": 0.371,
+          "agreement_with_dense_d6_pct": 79.362
+        }
+      },
+      "mod_cost_vs_dense_ce": 0.6963,
+      "mod_cost_vs_cumulative_ce": 0.6845
+    },
+    "P4_SHARED_s0_350": {
+      "checkpoint": "checkpoints/phase4_P4_SHARED_seed0.pt",
+      "steps2": 350,
+      "train_capacity": 0.75,
+      "lr": 0.00025,
+      "tau_cumulative": 0.75830078125,
+      "calibrated_cumulative_depth": 3.4993488788604736,
+      "match_target_depth": 3.5,
+      "rows": {
+        "dense_d6": {
+          "ce": 0.357934,
+          "ppl": 1.4304,
+          "top1_pct": 95.2799,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "6": 100.0
+          },
+          "active_layers_per_token": 6.0,
+          "flop_fraction": 1.0,
+          "ms_per_forward": 45.424,
+          "tok_per_s": 11271.5,
+          "ce_hard": 6.093752,
+          "ce_easy": 0.069672,
+          "active_block_token_ratio": 1.0,
+          "capacity_realised": 1.0,
+          "mod_selection_rate": 1.0,
+          "token_skip_rate": 0.0
+        },
+        "lts_plus_adaptive": {
+          "ce": 0.390557,
+          "ppl": 1.4778,
+          "top1_pct": 95.3125,
+          "mean_exit_depth": 3.4645,
+          "exit_hist_pct": {
+            "2": 27.05,
+            "4": 72.67,
+            "6": 0.28
+          },
+          "active_layers_per_token": 2.3877,
+          "flop_fraction": 0.4527,
+          "ms_per_forward": 46.059,
+          "tok_per_s": 11116.3,
+          "ce_hard": 5.90758,
+          "ce_easy": 0.113292,
+          "active_block_token_ratio": 0.3979,
+          "capacity_realised": 0.3979,
+          "mod_selection_rate": 1.0,
+          "token_skip_rate": 0.3108,
+          "agreement_with_dense_d6_pct": 99.9512
+        },
+        "full_c75": {
+          "ce": 1.078082,
+          "ppl": 2.939,
+          "top1_pct": 76.1068,
+          "mean_exit_depth": 4.1992,
+          "exit_hist_pct": {
+            "2": 19.06,
+            "4": 51.92,
+            "6": 29.02
+          },
+          "active_layers_per_token": 1.9155,
+          "flop_fraction": 0.3771,
+          "ms_per_forward": 50.998,
+          "tok_per_s": 10039.6,
+          "ce_hard": 5.331532,
+          "ce_easy": 0.864319,
+          "active_block_token_ratio": 0.3193,
+          "capacity_realised": 0.3193,
+          "mod_selection_rate": 0.749,
+          "token_skip_rate": 0.391,
+          "agreement_with_dense_d6_pct": 79.8177
+        }
+      },
+      "mod_cost_vs_dense_ce": 0.7201,
+      "mod_cost_vs_cumulative_ce": 0.6875
+    },
+    "P4_SHARED_s0_1200": {
+      "checkpoint": "checkpoints/phase4_P4_SHARED_long1200_seed0.pt",
+      "steps2": 1200,
+      "train_capacity": 0.75,
+      "lr": 0.00025,
+      "tau_cumulative": 0.61865234375,
+      "calibrated_cumulative_depth": 3.5,
+      "match_target_depth": 3.5,
+      "rows": {
+        "dense_d6": {
+          "ce": 0.369664,
+          "ppl": 1.4472,
+          "top1_pct": 95.2637,
+          "mean_exit_depth": 6.0,
+          "exit_hist_pct": {
+            "6": 100.0
+          },
+          "active_layers_per_token": 6.0,
+          "flop_fraction": 1.0,
+          "ms_per_forward": 44.889,
+          "tok_per_s": 11405.8,
+          "ce_hard": 5.717251,
+          "ce_easy": 0.100913,
+          "active_block_token_ratio": 1.0,
+          "capacity_realised": 1.0,
+          "mod_selection_rate": 1.0,
+          "token_skip_rate": 0.0
+        },
+        "lts_plus_adaptive": {
+          "ce": 1.257551,
+          "ppl": 3.5168,
+          "top1_pct": 73.7956,
+          "mean_exit_depth": 3.4453,
+          "exit_hist_pct": {
+            "2": 54.26,
+            "4": 19.21,
+            "6": 26.53
+          },
+          "active_layers_per_token": 1.3936,
+          "flop_fraction": 0.2958,
+          "ms_per_forward": 49.864,
+          "tok_per_s": 10267.9,
+          "ce_hard": 4.65737,
+          "ce_easy": 1.086688,
+          "active_block_token_ratio": 0.2323,
+          "capacity_realised": 0.2323,
+          "mod_selection_rate": 1.0,
+          "token_skip_rate": 0.5955,
+          "agreement_with_dense_d6_pct": 77.3112
+        },
+        "full_c75": {
+          "ce": 1.734872,
+          "ppl": 5.6682,
+          "top1_pct": 59.4401,
+          "mean_exit_depth": 4.099,
+          "exit_hist_pct": {
+            "2": 40.2,
+            "4": 14.65,
+            "6": 45.15
+          },
+          "active_layers_per_token": 1.4235,
+          "flop_fraction": 0.2985,
+          "ms_per_forward": 54.917,
+          "tok_per_s": 9323.1,
+          "ce_hard": 4.388771,
+          "ce_easy": 1.601497,
+          "active_block_token_ratio": 0.2373,
+          "capacity_realised": 0.2373,
+          "mod_selection_rate": 0.7521,
+          "token_skip_rate": 0.5382,
+          "agreement_with_dense_d6_pct": 62.2233
+        }
+      },
+      "mod_cost_vs_dense_ce": 1.3652,
+      "mod_cost_vs_cumulative_ce": 0.4773
+    }
+  },
+  "notes": [],
+  "delta_mod_ce_1200_vs_350": 0.6568,
+  "delta_cumulative_ce_1200_vs_350": 0.867,
+  "delta_dense_ce_1200_vs_350": 0.0117,
+  "reading": "not schedule-bound: a longer fine-tune made every row worse, so the 350-step MoD cost is not an optimization shortfall; the inherited heads drift under a long low-LR fine-tune"
+}

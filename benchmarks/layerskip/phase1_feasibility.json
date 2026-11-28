@@ -1,0 +1,383 @@
+{
+  "artifact": "LayerSkip Phase 1 - local feasibility audit",
+  "date": "2026-11-22",
+  "scope": "Determine which LayerSkip components can be scientifically validated on this machine. No implementation, no training, no experiments launched.",
+  "verdict": {
+    "primary": "LOCAL-SMALL",
+    "split": {
+      "target_model_early_exit_inference": "LOCAL",
+      "hidden_states_head_projection_per_token_exits_generic_kv": "LOCAL",
+      "layerskip_algorithm_on_proxy": "LOCAL-SMALL",
+      "self_speculative_decoding_paper_exact": "NOT CURRENTLY FEASIBLE",
+      "draft_model_speculation_plumbing": "LOCAL-SMALL",
+      "target_model_full_training_or_finetune": "EXTERNAL-COMPUTE",
+      "target_model_lora_smoke_under_2k_tokens": "LOCAL-SMALL",
+      "blocked_upstream": "no HF checkpoint exists (0 config.json, 0 .safetensors)"
+    },
+    "rationale": "The algorithm is fully exercisable here on a proxy; the target model's early-exit quality is not, because training/fine-tuning exceed available memory by ~2.5x and the time cap by 8-30x. Two labels are kept separate so a proxy result can never be read as target evidence.",
+    "stop": "Stop per instructions. Nothing implemented, nothing trained."
+  },
+  "hardware_measured": {
+    "ram_total_gib": 23.7,
+    "ram_available_gib": 10.2,
+    "ram_load_pct": 56,
+    "pagefile_available_gib": 5.1,
+    "pagefile_policy": "not usable headroom - brief forbids swap rescue",
+    "gpu": "NVIDIA GeForce RTX 3050 A Laptop GPU",
+    "vram_total_mib": 4094,
+    "vram_used_mib": 865,
+    "vram_free_mib": 3028,
+    "compute_capability": 8.9,
+    "driver": "610.47",
+    "cpu": "AMD Ryzen 5 7235HS",
+    "cpu_logical_threads": 8,
+    "disk_free_gb": 47,
+    "python": "3.15.2",
+    "missing_packages": [
+      "torch",
+      "transformers",
+      "numpy",
+      "safetensors",
+      "psutil"
+    ],
+    "torch_installable": "cp315 wheel exists; PyPI reachable; not installed",
+    "backend": "llama.cpp build 12584, binaries only, zero source",
+    "flags_confirmed": [
+      "-ctk/-ctv",
+      "--spec-draft-*",
+      "-ctkd/-ctvd",
+      "-lzm"
+    ],
+    "effective_budget": "10.2 GiB RAM / 3.0 GiB VRAM"
+  },
+  "model_profile": {
+    "architecture": "lfm3 decoder-only",
+    "layers": 24,
+    "hidden": 2048,
+    "vocab": 128000,
+    "heads": 16,
+    "kv_heads_attn_layers": 4,
+    "head_dim": 128,
+    "params_billions": 1.733,
+    "params_derivation": "3466628608 bytes / 2 (F16 file)",
+    "f16_weights_gib": 3.23,
+    "q4_weights_gib": 1.02,
+    "truncated_d6_q4_mib": 428,
+    "lm_head": "tied to token_embd, no output.weight",
+    "attention_blocks": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22
+    ],
+    "shortconv_blocks": [
+      0,
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15,
+      17,
+      19,
+      21,
+      23
+    ],
+    "shortconv_l_cache": 7,
+    "sliding_window": 256,
+    "sliding_window_layers": [
+      4,
+      8,
+      12,
+      16,
+      20
+    ],
+    "rope_bases": {
+      "full": 1000000.0,
+      "swa": 10000.0
+    },
+    "min_loadable_depth": 5,
+    "measured_peak_vram_q4_d24_ctx512_mib": 2042
+  },
+  "memory_model": {
+    "fp32_weights_gib": 6.46,
+    "fp32_grads_gib": 6.46,
+    "adamw_moments_gib": 12.93,
+    "fp32_training_total_gib": 25.85,
+    "fp32_total_vs_available_ratio": 2.5,
+    "bf16_fp32master_8bitadam_gib": 16.15,
+    "mixed_total_vs_available_ratio": 1.6,
+    "activations_seq512_ckpt_mib": 50,
+    "activations_seq512_nockpt_gib": 0.5,
+    "logits_512_tokens_mib": 125,
+    "kv_bytes_per_token": 22528,
+    "kv_gib_ctx2048": 0.045,
+    "kv_gib_ctx8192": 0.184,
+    "shortconv_rolling_state_kb": 640,
+    "shortconv_state_per_token": false
+  },
+  "capability_audit": [
+    {
+      "id": 1,
+      "capability": "intermediate hidden-state extraction",
+      "class": "LOCAL",
+      "peak_vram": "<=2.2 GiB analytic (1.02 weights + 46 MB KV @2048)",
+      "peak_ram": "<300 MiB",
+      "runtime_bound_min": 3,
+      "routes": [
+        "truncated GGUF + embeddings endpoint (needs <=5 min probe to confirm endpoint in build 12584)",
+        "HF output_hidden_states (needs torch + checkpoint; neither present)"
+      ],
+      "evidence": "gguf_truncate.py already yields genuine D-layer graphs: 287/287 tensors byte-identical at D=24, PPL 20.5016 == source",
+      "executed": false
+    },
+    {
+      "id": 2,
+      "capability": "intermediate LM-head projection",
+      "class": "LOCAL",
+      "peak_vram": "+125 MiB logits fp16 (chunk 64 tokens -> 16 MiB)",
+      "peak_ram": "<100 MiB",
+      "runtime_bound_min": 1,
+      "compute": "262 MFLOP per hidden; 512 tokens = 134 GFLOP ~= 45 ms at ~3 TFLOPS effective",
+      "constraint": "logits buffer, not compute",
+      "evidence": "head is output_norm (2048 RMSNorm) + token_embd^T (128000x2048), tied, verified from tensor graph",
+      "executed": false
+    },
+    {
+      "id": 3,
+      "capability": "fixed early-exit inference",
+      "class": "LOCAL",
+      "peak_vram_measured_mib": 2042,
+      "peak_ram": "<200 MiB",
+      "runtime_bound_min": 11,
+      "evidence": "Gates 2 and 4 measured 7 depths with PPL, product metrics, TTFT, tok/s, VRAM on this machine",
+      "finding": "on the untrained checkpoint no exit is usable: only D=24 within 2x PPL, 0/5 tool calls at every early depth",
+      "executed": true
+    },
+    {
+      "id": 4,
+      "capability": "per-token exit analysis",
+      "class": "LOCAL",
+      "peak_vram": "244 MiB per 1000 tokens full-vocab; negligible via logprobs",
+      "peak_ram": "<200 MiB",
+      "runtime_bound_min": 8,
+      "method": "one truncated model per depth, logprobs per token, compare across depths",
+      "limitation": "measures divergence from full depth; cannot implement a mid-pass dynamic router because the binary exposes no per-layer logits in one forward pass",
+      "executed": false
+    },
+    {
+      "id": 5,
+      "capability": "KV-cache experiments",
+      "class": "LOCAL",
+      "class_paper_kvq": "NOT CURRENTLY FEASIBLE",
+      "peak_vram": "46-184 MiB (ctx 2048-8192)",
+      "runtime_bound_min": 5,
+      "supported": [
+        "-ctk/-ctv q8_0/q4_0 (2-4x cut)",
+        "prompt-cache reuse",
+        "n_keep"
+      ],
+      "structural_blocker": "only 11 of 24 blocks carry KV; 13 carry a 7-token convolutional recurrent state with no defined reuse mechanism; all fractional exits (6,12,18) land on shortconv blocks",
+      "executed": false
+    },
+    {
+      "id": 6,
+      "capability": "self-speculative decoding (paper-exact)",
+      "class": "NOT CURRENTLY FEASIBLE",
+      "reason": "requires starting a forward pass at layer E and reusing draft activations + KVQ cache; backend is binaries only with no per-layer entry point; plus conv-state gap and two RoPE bases",
+      "draft_model_variant": {
+        "class": "LOCAL-SMALL",
+        "memory": "d6 draft 428 MiB + Q4 target 1.02 GiB + 2x46 MiB KV ~= 1.9 GiB analytic, fits in 3.0 GiB free",
+        "flag": "--spec-draft-*",
+        "scientific_value": "plumbing only; re-runs the full target to verify so it is NOT the paper's algorithm; untrained acceptance rate expected near random baseline",
+        "runtime_bound_min": 10
+      },
+      "executed": false
+    },
+    {
+      "id": 7,
+      "capability": "LayerSkip forward-pass modifications (layer dropout eq.1, early-exit loss eq.5)",
+      "class": "LOCAL-SMALL",
+      "on_target": "structurally impossible: GGUF + closed binary expose no forward() and no hooks",
+      "on_proxy": "fully implementable and testable",
+      "peak_ram": "<500 MiB",
+      "runtime_bound_min": 5,
+      "executed": false
+    },
+    {
+      "id": 8,
+      "capability": "small training experiments",
+      "class": "LOCAL-SMALL",
+      "proxy_params": 8400000,
+      "optimizer_memory_mib": 134,
+      "peak_ram": "<500 MiB",
+      "compute": "2000 steps x seq 128 = 7.7 TFLOP ~= 3-5 min CPU",
+      "runtime_bound_min": 10,
+      "executed": false
+    },
+    {
+      "id": 9,
+      "capability": "full target-model LayerSkip training",
+      "class": "EXTERNAL-COMPUTE",
+      "stop_condition_met": true,
+      "memory_verdict": "25.85 GiB fp32 vs 10.2 GiB available (2.5x); 16.15 GiB bf16+8bit vs 10.2 GiB (1.6x) and 3.0 GiB VRAM",
+      "time_verdict": "2.66 TFLOP per 256-token step -> 0.9-3.7 h per 150-step condition; 4 conditions vs a 20-min cap",
+      "swap_policy": "disk swap would make it appear to run; explicitly forbidden",
+      "upstream_blocker": "no HF checkpoint exists",
+      "launched": false,
+      "executed": false
+    },
+    {
+      "id": 10,
+      "capability": "target-model checkpoint fine-tuning",
+      "class_full_finetune": "EXTERNAL-COMPUTE",
+      "class_lora_smoke": "LOCAL-SMALL",
+      "lora_memory": {
+        "base_f16_gib": 3.23,
+        "adapters_mib": 80,
+        "peak_ram_gib_est": 3.6,
+        "vram": "0 on CPU"
+      },
+      "lora_time": "~17 s/step at seq 64; 30 steps ~= 8.4 min (1.9k tokens)",
+      "lora_scientific_value": "plumbing only, not a quality result",
+      "algorithmic_caveat": "with a tied FROZEN head the paper's early-exit loss cannot adapt g to unembed intermediate layers; LoRA can only push hidden states toward a frozen head. This is a variant, not the paper's recipe, and is unvalidated even in the paper",
+      "executed": false
+    }
+  ],
+  "proxy_recommendation": {
+    "purpose": "prove the implementation works; explicitly not evidence about LFM3",
+    "architecture": "decoder-only transformer, pre-norm, RMSNorm",
+    "layers": 6,
+    "layers_alternative": 4,
+    "exits": [
+      2,
+      4,
+      6
+    ],
+    "d_model": 256,
+    "heads": 4,
+    "head_dim": 64,
+    "ffn": 1024,
+    "ffn_type": "SwiGLU",
+    "tied_lm_head": true,
+    "causal": true,
+    "kv_cache": true,
+    "vocab": 8192,
+    "params": 8400000,
+    "task": "synthetic structured sequences + small text slice",
+    "cost_per_condition_min": "3-5",
+    "validation_targets": [
+      "E=L reproduces baseline within fp16 tolerance",
+      "layer dropout drops the intended fraction per sample",
+      "pooled early-exit loss decreases",
+      "curriculum moves early-exit accuracy in the predicted direction",
+      "four ablations A/B/C/D are measurably distinguishable"
+    ],
+    "labeling_rule": "every artifact marked 'algorithm validated - proxy' or 'target model validated'; never mixed"
+  },
+  "external_compute": {
+    "gflop_per_token": 20,
+    "smoke_150_steps": {
+      "vram_gb": 24,
+      "provisioning_gib": 17.3,
+      "minutes_each": 15
+    },
+    "min_credible_finetune_20M_tokens_4_conditions": {
+      "a100_40gb_hours": 5,
+      "rtx3090_hours": 30
+    },
+    "continued_pretrain_1B_tokens_4_conditions": {
+      "one_a100_days": 10,
+      "eight_a100_days": 1.3
+    },
+    "cpu_only_fallback": ">=64 GB RAM and roughly a week per condition; not a fallback"
+  },
+  "consistency_findings": [
+    {
+      "item": "layer dropout schedule D(l)",
+      "plan_says": "our choice: linear ramp l/(L-1)",
+      "paper_recorded_in_gate1": "eq.3 D(l) = 2^(l/(L-1)) - 1",
+      "action": "RESOLVED 2026-11-22: gate3_training_plan.md now uses eq.3 D(l) = 2^(l/(L-1)) - 1"
+    },
+    {
+      "item": "early-exit scale e(l)",
+      "plan_says": "our choice: quadratic (l/L)^2",
+      "paper_recorded_in_gate1": "eq.7 e(l) = e_scale * sum_{i=0..l} i, with a separate last-layer term",
+      "action": "RESOLVED 2026-11-22: gate3_training_plan.md now uses eq.7 e(l) = e_scale * sum_{i<=l} i with the separate last-layer term"
+    },
+    {
+      "note": "Both are documentation errors, not measurement errors. No existing result depends on them."
+    }
+  ],
+  "next_steps": [
+    {
+      "step": 1,
+      "action": "probe embeddings endpoint on truncated GGUF (Q4 d6 + d24)",
+      "bound_min": 5,
+      "launched": false
+    },
+    {
+      "step": 2,
+      "action": "probe --spec-draft-* with d6 draft; record acceptance rate as plumbing baseline only",
+      "bound_min": 10,
+      "launched": false
+    },
+    {
+      "step": 3,
+      "action": "probe -ctk/-ctv q8_0 KV quantization and prompt-cache reuse",
+      "bound_min": 5,
+      "launched": false
+    },
+    {
+      "step": 4,
+      "action": "install torch cp315 only if steps 5-6 proceed",
+      "bound_min": null,
+      "launched": false
+    },
+    {
+      "step": 5,
+      "action": "build L=6 proxy, run ablations A/B/C/D, report as algorithm validated - proxy",
+      "bound_min": 40,
+      "launched": false
+    },
+    {
+      "step": 6,
+      "action": "obtain a trainable checkpoint (HF safetensors or bit-exact F16 GGUF dequant) before any target fine-tune",
+      "bound_min": null,
+      "launched": false
+    },
+    {
+      "step": 7,
+      "action": "LoRA smoke on target (<=8 min), plumbing only",
+      "bound_min": 8,
+      "launched": false
+    },
+    {
+      "step": 8,
+      "action": "external compute for any claim that the target model improved",
+      "bound_min": null,
+      "launched": false
+    }
+  ],
+  "runtime_discipline": {
+    "diagnostic_bound_min": 10,
+    "hard_max_min": 20,
+    "principle": "fewer samples, shorter sequences, smaller proxies, fewer reps - never uncontrolled memory pressure",
+    "tests_launched_this_phase": 0
+  },
+  "claim_boundaries": [
+    "VRAM marked measured comes from Gates 2/4 on this machine; all other figures are analytic from hidden 2048 / 24 layers / 11 KV layers",
+    "no endpoint, flag or speculative path in the LOCAL classifications has been executed; each carries a probe step",
+    "the proxy has not been built or run; the recommendation is not a result",
+    "LOCAL means measurable here, not scientifically conclusive: untrained early-exit quality is already known to be poor"
+  ]
+}

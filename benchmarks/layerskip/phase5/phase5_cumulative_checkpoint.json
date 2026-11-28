@@ -1,0 +1,523 @@
+{
+  "artifact": "phase5_cumulative_checkpoint",
+  "label": "algorithm validated \u2014 proxy",
+  "contains": [
+    "LayerSkip (exits + dropout)",
+    "Learning-to-Skip routers",
+    "Adaptive depth (exit heads) + CALM threshold",
+    "Mixture-of-Depths inside the same mask",
+    "ShortGPT structural removal of whole blocks"
+  ],
+  "nothing_discarded": true,
+  "final_stage": "P5_D5",
+  "depth": 5,
+  "checkpoints": [
+    {
+      "path": "phase5/checkpoints/phase5_d5_seed0.pt",
+      "sha256": "60a57fcecc2675f5a486b80c374fae596b20c7ef62d42141c7e741723aa44199",
+      "seed": 0,
+      "stage": "P5_D5",
+      "depth": 5,
+      "kinds": [
+        "attn",
+        "conv",
+        "attn",
+        "conv",
+        "attn"
+      ],
+      "exits": [
+        2,
+        4,
+        5
+      ],
+      "accepted": true,
+      "removed_original_indices": [
+        5
+      ],
+      "index_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4
+      },
+      "params": 1022082,
+      "mib": 3.9219,
+      "dense_ce": 0.358608,
+      "cumulative_c75_ce": 1.127865,
+      "tok_per_s": 10210.6,
+      "tau": 0.678223,
+      "rss_isolated_mib": 316.0
+    },
+    {
+      "path": "phase5/checkpoints/phase5_d5_posttrain_seed0.pt",
+      "sha256": "0aea59be352697ca66286a03fb24ce492bcdb9c5b6fffb25b99b1fb657bbf456",
+      "seed": 0,
+      "stage": "P5_D5",
+      "depth": 5,
+      "kinds": [
+        "attn",
+        "conv",
+        "attn",
+        "conv",
+        "attn"
+      ],
+      "exits": [
+        2,
+        4,
+        5
+      ],
+      "accepted": true,
+      "post_train": true,
+      "removed_original_indices": [
+        5
+      ],
+      "index_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4
+      },
+      "params": 1022082,
+      "mib": 3.9227,
+      "dense_ce": null,
+      "cumulative_c75_ce": 1.099264,
+      "tok_per_s": 10911.2,
+      "tau": 0.678223,
+      "rss_isolated_mib": 326.8
+    },
+    {
+      "path": "phase5/checkpoints/phase5_d5_seed1.pt",
+      "sha256": "addf181a4e73f7e8f8b84a55763d82a0f837ee1b5a5194a3c48ea41f4bc5685a",
+      "seed": 1,
+      "stage": "P5_D5",
+      "depth": 5,
+      "kinds": [
+        "attn",
+        "conv",
+        "attn",
+        "conv",
+        "attn"
+      ],
+      "exits": [
+        2,
+        4,
+        5
+      ],
+      "accepted": true,
+      "removed_original_indices": [
+        5
+      ],
+      "index_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4
+      },
+      "params": 1022082,
+      "mib": 3.9219,
+      "dense_ce": 0.36295,
+      "cumulative_c75_ce": 1.076952,
+      "tok_per_s": 9928.4,
+      "tau": 0.737061,
+      "rss_isolated_mib": 305.4
+    },
+    {
+      "path": "phase5/checkpoints/phase5_d5_posttrain_seed1.pt",
+      "sha256": "1de4065f16c0556417b487b30e7accf017812c5ab1af9fd3a98288ba48177df6",
+      "seed": 1,
+      "stage": "P5_D5",
+      "depth": 5,
+      "kinds": [
+        "attn",
+        "conv",
+        "attn",
+        "conv",
+        "attn"
+      ],
+      "exits": [
+        2,
+        4,
+        5
+      ],
+      "accepted": true,
+      "post_train": true,
+      "removed_original_indices": [
+        5
+      ],
+      "index_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4
+      },
+      "params": 1022082,
+      "mib": 3.9227,
+      "dense_ce": null,
+      "cumulative_c75_ce": 1.068479,
+      "tok_per_s": 11099.9,
+      "tau": 0.737061,
+      "rss_isolated_mib": 306.2
+    },
+    {
+      "path": "phase5/checkpoints/phase5_d5_seed2.pt",
+      "sha256": "2a55099f564d987398fb7a43f65ab0894aed29f5f8a6c64edc646309b831ee66",
+      "seed": 2,
+      "stage": "P5_D5",
+      "depth": 5,
+      "kinds": [
+        "attn",
+        "conv",
+        "attn",
+        "conv",
+        "attn"
+      ],
+      "exits": [
+        2,
+        4,
+        5
+      ],
+      "accepted": true,
+      "removed_original_indices": [
+        5
+      ],
+      "index_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4
+      },
+      "params": 1022082,
+      "mib": 3.9219,
+      "dense_ce": 0.35847,
+      "cumulative_c75_ce": 1.088435,
+      "tok_per_s": 11664.4,
+      "tau": 0.748535,
+      "rss_isolated_mib": 305.1
+    },
+    {
+      "path": "phase5/checkpoints/phase5_d5_posttrain_seed2.pt",
+      "sha256": "aaa54b9e1c0f8830ed5c40d2bd9b57baa6f2767dd0beac77b508a2b5a6cd1219",
+      "seed": 2,
+      "stage": "P5_D5",
+      "depth": 5,
+      "kinds": [
+        "attn",
+        "conv",
+        "attn",
+        "conv",
+        "attn"
+      ],
+      "exits": [
+        2,
+        4,
+        5
+      ],
+      "accepted": true,
+      "post_train": true,
+      "removed_original_indices": [
+        5
+      ],
+      "index_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4
+      },
+      "params": 1022082,
+      "mib": 3.9227,
+      "dense_ce": null,
+      "cumulative_c75_ce": 1.085051,
+      "tok_per_s": 11449.3,
+      "tau": 0.748535,
+      "rss_isolated_mib": 301.7
+    },
+    {
+      "path": "phase5/checkpoints/phase5_d5_seed3.pt",
+      "sha256": "d08e4f415dfd3c48328c54f384b782821caf49c65ad174375a8ba92488e8cbe3",
+      "seed": 3,
+      "stage": "P5_D5",
+      "depth": 5,
+      "kinds": [
+        "attn",
+        "conv",
+        "attn",
+        "conv",
+        "attn"
+      ],
+      "exits": [
+        2,
+        4,
+        5
+      ],
+      "accepted": true,
+      "removed_original_indices": [
+        5
+      ],
+      "index_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4
+      },
+      "params": 1022082,
+      "mib": 3.9219,
+      "dense_ce": 0.361981,
+      "cumulative_c75_ce": 1.037917,
+      "tok_per_s": 11534.4,
+      "tau": 0.665039,
+      "rss_isolated_mib": 300.7
+    },
+    {
+      "path": "phase5/checkpoints/phase5_d5_posttrain_seed3.pt",
+      "sha256": "9ac8ab7efd36e81a3f28539ef823525320f4afd1f43bcc3a152a96737a1db28e",
+      "seed": 3,
+      "stage": "P5_D5",
+      "depth": 5,
+      "kinds": [
+        "attn",
+        "conv",
+        "attn",
+        "conv",
+        "attn"
+      ],
+      "exits": [
+        2,
+        4,
+        5
+      ],
+      "accepted": true,
+      "post_train": true,
+      "removed_original_indices": [
+        5
+      ],
+      "index_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4
+      },
+      "params": 1022082,
+      "mib": 3.9227,
+      "dense_ce": null,
+      "cumulative_c75_ce": 1.027688,
+      "tok_per_s": 11376.3,
+      "tau": 0.665039,
+      "rss_isolated_mib": 305.0
+    },
+    {
+      "path": "phase5/checkpoints/phase5_d4_seed0.pt",
+      "sha256": "e8b707b38b59abedd7e19bd8533eacb6fa41e809747b623986a7c3045c4ce63e",
+      "seed": 0,
+      "stage": "P5_D4",
+      "depth": 4,
+      "kinds": [
+        "attn",
+        "conv",
+        "attn",
+        "conv"
+      ],
+      "exits": [
+        2,
+        4
+      ],
+      "accepted": false,
+      "removed_original_indices": [
+        4
+      ],
+      "index_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "params": 824577,
+      "mib": 3.1638,
+      "dense_ce": 0.360325,
+      "cumulative_c75_ce": 1.195467,
+      "tok_per_s": 14433.3,
+      "tau": 0.571777,
+      "rss_isolated_mib": 326.1
+    },
+    {
+      "path": "phase5/checkpoints/phase5_d4_seed1.pt",
+      "sha256": "36e23b530ba5b5f7bf2e8234a0d25956243a6cde377ad2b432de76a9141f2ede",
+      "seed": 1,
+      "stage": "P5_D4",
+      "depth": 4,
+      "kinds": [
+        "attn",
+        "conv",
+        "attn",
+        "conv"
+      ],
+      "exits": [
+        2,
+        4
+      ],
+      "accepted": false,
+      "removed_original_indices": [
+        4
+      ],
+      "index_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "params": 824577,
+      "mib": 3.1638,
+      "dense_ce": 0.364209,
+      "cumulative_c75_ce": 1.130292,
+      "tok_per_s": 17612.8,
+      "tau": 0.674072,
+      "rss_isolated_mib": 325.7
+    },
+    {
+      "path": "phase5/checkpoints/phase5_d4_seed2.pt",
+      "sha256": "e464b4b2c1463b3b65d4800d399aae50ba5f5d3a7761817bd924e73d8b247fb8",
+      "seed": 2,
+      "stage": "P5_D4",
+      "depth": 4,
+      "kinds": [
+        "attn",
+        "conv",
+        "attn",
+        "conv"
+      ],
+      "exits": [
+        2,
+        4
+      ],
+      "accepted": false,
+      "removed_original_indices": [
+        4
+      ],
+      "index_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "params": 824577,
+      "mib": 3.1638,
+      "dense_ce": 0.359383,
+      "cumulative_c75_ce": 1.136916,
+      "tok_per_s": 17835.2,
+      "tau": 0.695068,
+      "rss_isolated_mib": 329.1
+    },
+    {
+      "path": "phase5/checkpoints/phase5_d4_posttrain_seed2.pt",
+      "sha256": "2c53b14bc7a06eca4847f4effc1a07cfeef99a33be5d5eedacc39d61a7511537",
+      "seed": 2,
+      "stage": "P5_D4",
+      "depth": 4,
+      "kinds": [
+        "attn",
+        "conv",
+        "attn",
+        "conv"
+      ],
+      "exits": [
+        2,
+        4
+      ],
+      "accepted": false,
+      "post_train": true,
+      "removed_original_indices": [
+        4
+      ],
+      "index_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "params": 824577,
+      "mib": 3.1644,
+      "dense_ce": null,
+      "cumulative_c75_ce": 1.132551,
+      "tok_per_s": 16323.9,
+      "tau": 0.695068,
+      "rss_isolated_mib": 327.1
+    },
+    {
+      "path": "phase5/checkpoints/phase5_d4_seed3.pt",
+      "sha256": "861be25dc02a156f517514143399860ac18f2d55a0e48cadfad044caffd8e011",
+      "seed": 3,
+      "stage": "P5_D4",
+      "depth": 4,
+      "kinds": [
+        "attn",
+        "conv",
+        "attn",
+        "conv"
+      ],
+      "exits": [
+        2,
+        4
+      ],
+      "accepted": false,
+      "removed_original_indices": [
+        4
+      ],
+      "index_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "params": 824577,
+      "mib": 3.1638,
+      "dense_ce": 0.365352,
+      "cumulative_c75_ce": 1.110123,
+      "tok_per_s": 16978.7,
+      "tau": 0.576172,
+      "rss_isolated_mib": 334.7
+    },
+    {
+      "path": "phase5/checkpoints/phase5_d4_posttrain_seed3.pt",
+      "sha256": "f6394e2f3431f2fd502269a562ecae4be491fa6d6d97bc64e5ddd7a86174d301",
+      "seed": 3,
+      "stage": "P5_D4",
+      "depth": 4,
+      "kinds": [
+        "attn",
+        "conv",
+        "attn",
+        "conv"
+      ],
+      "exits": [
+        2,
+        4
+      ],
+      "accepted": false,
+      "post_train": true,
+      "removed_original_indices": [
+        4
+      ],
+      "index_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "params": 824577,
+      "mib": 3.1644,
+      "dense_ce": null,
+      "cumulative_c75_ce": 1.108371,
+      "tok_per_s": 16678.4,
+      "tau": 0.576172,
+      "rss_isolated_mib": 325.7
+    }
+  ],
+  "reload_rule": "dense CE and the capacity-0.75 cumulative CE must both reproduce to 1e-4 through the Phase-5 loader, which rebuilds the pruned stack from its own kind list and index map"
+}

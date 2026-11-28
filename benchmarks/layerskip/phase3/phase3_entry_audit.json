@@ -1,0 +1,62 @@
+{
+  "artifact": "phase3_entry_audit",
+  "label": "algorithm validated \u2014 proxy",
+  "parent": "PHASE2_CUMULATIVE_TOKEN_SKIP",
+  "checks": {
+    "loads": {
+      "path": "phase2/checkpoints/phase2_P2_C_seed0.pt",
+      "missing": [],
+      "unexpected": []
+    },
+    "reproduction": {
+      "dense_ce_max_abs_diff": 0.0,
+      "dense_ce": 0.355293,
+      "reported": 0.355293,
+      "skip_rate": 0.3506,
+      "reported_skip_rate": 0.3506,
+      "natural_depth6_ce": 0.362035
+    },
+    "routing_active": {
+      "skip_rate_by_layer": [
+        0.0,
+        0.5684,
+        0.2765,
+        0.3118,
+        0.3786,
+        0.568
+      ]
+    },
+    "exits": {
+      "2": {
+        "ce": 0.395955,
+        "ppl": 1.4858,
+        "top1_pct": 95.2799
+      },
+      "4": {
+        "ce": 0.358848,
+        "ppl": 1.4317,
+        "top1_pct": 95.2637
+      },
+      "6": {
+        "ce": 0.355293,
+        "ppl": 1.4266,
+        "top1_pct": 95.2637
+      }
+    },
+    "kv_cache": {
+      "max_abs_logit_diff_by_depth": {
+        "2": 1.52587890625e-05,
+        "4": 1.239776611328125e-05,
+        "6": 1.33514404296875e-05
+      },
+      "note": "before the fix in phase1/model.py this diff was >1.0 (RoPE offset 0, conv cache slice)"
+    },
+    "autoregressive": {
+      "prefix_causality_max_diff": 0.0,
+      "routing_prefix_agreement": 1.0,
+      "greedy_deterministic": true
+    }
+  },
+  "verdict": "PASS",
+  "failures": []
+}

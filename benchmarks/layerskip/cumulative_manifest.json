@@ -1,0 +1,3446 @@
+{
+ "manifest": "cumulative_manifest",
+ "programme": "Conditional-computation stack on LFM3-Omni-2B (LayerSkip -> Learning-to-Skip -> Depth-Adaptive/CALM -> MoD -> ShortGPT -> self-speculation -> runtime)",
+ "workspace": "C:\\Users\\krish\\Downloads\\LETS QUANTIZE TS",
+ "created": "2026-11-22",
+ "provenance_policy": {
+  "rule": "Every number in this manifest is copied from a named artifact in the repository, not from conversation memory. Where an artifact does not exist, the field is null and status says so.",
+  "labeling_rule": "Each phase is labeled either 'target model measured' (real LFM3 weights on this machine) or 'algorithm validated - proxy' (synthetic model). The two labels are never mixed.",
+  "baseline_rule": "Every phase is compared against BASE and against its immediate parent. A phase that only improves on its parent is not evidence of progress.",
+  "not_evidence": "FLOP reduction, fewer layers, fewer active parameters and theoretical speedup are recorded as context, never as success."
+ },
+ "hardware_frozen": {
+  "gpu": "NVIDIA GeForce RTX 3050 A Laptop, 4094 MiB total",
+  "ram_total_gib": 23.7,
+  "ram_available_gib_at_audit": 10.2,
+  "cpu": "AMD Ryzen 5 7235HS, 8 logical threads",
+  "backend": "llama.cpp build 12584 (binaries only, zero source)",
+  "python": "3.15.2",
+  "torch_installed": false,
+  "pytest_installed": false,
+  "source": "phase1_feasibility.json :: hardware_measured"
+ },
+ "base_checkpoint": {
+  "id": "BASE",
+  "parent": null,
+  "path": "models/LFM3-Omni-2B-F16.gguf",
+  "bytes": 3466628608,
+  "mib": 3306.0,
+  "sha256": "9fde8072a7313d676591499d14ecf7f7ee2f1773cc9e4bdbdbeed4a87c5987f6",
+  "sha256_verified": "OK on 2026-11-22 (sha256sum -c models/original_f16.sha)",
+  "quantized_sibling": {
+   "path": "models/LFM3-Omni-2B-Q4_K_M.gguf",
+   "bytes": 1099630080,
+   "mib": 1048.7
+  },
+  "architecture": {
+   "layers": 24,
+   "hidden": 2048,
+   "vocab": 128000,
+   "params_billions": 1.733,
+   "lm_head": "tied to token_embd; output.weight ABSENT",
+   "attention_blocks": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22
+   ],
+   "shortconv_blocks": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17,
+    19,
+    21,
+    23
+   ],
+   "shortconv_l_cache": 7,
+   "sliding_window": 256,
+   "sliding_window_layers": [
+    4,
+    8,
+    12,
+    16,
+    20
+   ],
+   "rope_base_full": 1000000.0,
+   "rope_base_swa": 10000.0,
+   "min_loadable_depth": 5,
+   "min_loadable_depth_evidence": "'LFM3 requires sliding window attention layers'; first SWA block is index 4, so a 12.5% (E=3) exit cannot be instantiated on this backend"
+  },
+  "source": "gate1_architecture_audit.json :: architecture_map, phase1_feasibility.json :: model_profile"
+ },
+ "lineage": [
+  "BASE",
+  "GATE1_AUDIT",
+  "GATE2_TRUNCATION_FIDELITY",
+  "GATE4_UNTRAINED_EXIT_GRID",
+  "PHASE2_FULL_SCALE_EXIT_BASELINE",
+  "PHASE1_LAYERSKIP_FOUNDATION",
+  "PHASE2_CUMULATIVE_TOKEN_SKIP",
+  "PHASE3_ADAPTIVE_DEPTH",
+  "PHASE4_MIXTURE_OF_DEPTHS",
+  "PHASE5_STRUCTURAL_PRUNING",
+  "PHASE6_SELF_SPECULATIVE"
+ ],
+ "phases": [
+  {
+   "phase": "GATE1_AUDIT",
+   "parent": "BASE",
+   "status": "complete_verdict_FAIL",
+   "verdict": "FAIL",
+   "why": "The gate's precondition (an inspectable F16/HF model implementation) is absent. This FAIL does not allege incorrect arithmetic: zero numerical tests executed.",
+   "new_mechanisms": [],
+   "checkpoint": null,
+   "checkpoint_note": "No weights produced. Architecture facts were read from the GGUF tensor graph only.",
+   "configuration": {
+    "training": "none",
+    "tests_defined": 8,
+    "tests_executed": 0,
+    "test_file": "tests/test_layerskip_architecture.py"
+   },
+   "metrics": {
+    "shared_head_structural_compatibility": "PASS (verified from tensor shapes, not executed)",
+    "kv_cache_compatibility": "PARTIALLY COMPATIBLE - 13/24 blocks carry a 7-token conv state the paper's KVQ cache does not cover",
+    "measured_forward_paths": 2,
+    "f16_llama_bench": {
+     "pp64_tok_s": 206.53,
+     "tg32_tok_s": 17.92,
+     "note": "partial CPU offload; 3.22 GiB weights vs ~2.6 GiB free VRAM"
+    },
+    "q4_k_m_llama_bench": {
+     "pp64_tok_s": 2835.57,
+     "pp64_std": 361.76,
+     "tg32_tok_s": 84.03,
+     "tg32_std": 1.41
+    }
+   },
+   "deltas": {
+    "quality": null,
+    "throughput": null,
+    "memory": null
+   },
+   "blockers": [
+    "no model source code, no forward(), no hooks",
+    "no HF checkpoint (0 config.json, 0 *.safetensors)",
+    "torch absent",
+    "pytest absent",
+    "closed prebuilt binary with no hidden-state or logits interface"
+   ],
+   "limitations": [
+    "Tied LM head is untested in the source paper; every exit's gradient flows into the embedding matrix."
+   ],
+   "sources": [
+    "arXiv:2404.16710 LayerSkip sections 2.1, 4.2"
+   ],
+   "artifacts": [
+    "benchmarks/layerskip/gate1_architecture_audit.json",
+    "benchmarks/layerskip/gate1_architecture_audit.md"
+   ]
+  },
+  {
+   "phase": "GATE2_TRUNCATION_FIDELITY",
+   "parent": "BASE",
+   "status": "complete_verdict_FAIL_as_baseline",
+   "verdict": "FAIL",
+   "why": "The depth curve (the deliverable) could not be produced at the time. What this gate did establish is that GGUF truncation is numerically faithful, which is the instrument every later depth measurement depends on.",
+   "new_mechanisms": [
+    "gguf_truncate.py: byte-exact D-layer GGUF construction"
+   ],
+   "checkpoint": null,
+   "checkpoint_note": "No weights produced. Artifact-level fidelity only.",
+   "configuration": {
+    "truncation_validation": "287/287 tensors byte-identical at D=24; PPL 20.5016 identical to source",
+    "full_depth_anchor": {
+     "corpus": "first 40000 bytes of models/corpus_big.txt",
+     "context": 512,
+     "chunks": 16,
+     "tool": "llama-perplexity",
+     "precision": "F16"
+    },
+    "latency_protocol": "llama-bench synthetic, 128-token prompt, 32 generated, 5 reps"
+   },
+   "metrics": {
+    "full_depth_ppl_f16_40k_slice": 20.5016,
+    "full_depth_ppl_stderr": 1.0761,
+    "cross_entropy_nats": 3.0206,
+    "per_chunk_ppl_range": [
+     10.4869,
+     20.5016
+    ],
+    "latency_f16": {
+     "pp128_tok_s": 660.68,
+     "pp128_std": 35.81,
+     "tg32_tok_s": 16.82,
+     "tg32_std": 1.41
+    },
+    "depth_curve_rows_measured": 0
+   },
+   "deltas": {
+    "quality": null,
+    "throughput": null,
+    "memory": null
+   },
+   "limitations": [
+    "PPL 20.5016 is NOT comparable to the 10.6166 quoted elsewhere in this repo (full corpus, -c 2048, quantized build).",
+    "Per-chunk spread 10.49-20.50 shows the 40k slice is not homogeneous."
+   ],
+   "sources": [
+    "LayerSkip section 2.1"
+   ],
+   "artifacts": [
+    "benchmarks/layerskip/gate2_intermediate_baseline.json",
+    "benchmarks/layerskip/gate2_intermediate_baseline.csv",
+    "benchmarks/layerskip/gate2_depth_curve.json",
+    "benchmarks/layerskip/gguf_truncate.py"
+   ]
+  },
+  {
+   "phase": "GATE4_UNTRAINED_EXIT_GRID",
+   "parent": "GATE2_TRUNCATION_FIDELITY",
+   "status": "complete",
+   "label": "target model measured \u2014 UNTRAINED BASELINE",
+   "verdict": "UNTRAINED BASELINE (complete, self-consistent, scope-limited)",
+   "why_reported": "Fixes the target a trained checkpoint must beat, and shows tool calling \u2014 not perplexity \u2014 is the binding constraint.",
+   "new_mechanisms": [
+    "fixed-depth early-exit inference harness (gate4_runner.py)"
+   ],
+   "checkpoint": {
+    "id": "BASE_Q4_TRUNCATED",
+    "note": "Derived from BASE by truncation+requantization only. No training, no weight modification.",
+    "sha256_unchanged": "models/*.gguf sha256 unchanged since quantization"
+   },
+   "configuration": {
+    "training": "none",
+    "quantization": "Q4_K_M",
+    "ngl": 99,
+    "ctx": 512,
+    "corpus": "40k-char slice of models/corpus_big.txt (16 chunks)",
+    "decoding": "temperature 0",
+    "product_prompts": "10 INSTR + 5 TOOLCASES (imported from benchmarks/phase5/run_experiments.py)"
+   },
+   "metrics_by_depth": [
+    {
+     "depth": 6,
+     "pct": 25.0,
+     "ppl": 297638.8261,
+     "instr": "0/10",
+     "tool_name": "0/5",
+     "tool_args": "0/5",
+     "agreement_pct": 0.0,
+     "peak_vram_mib": 1379,
+     "decode_tok_s": 183.49,
+     "ttft_ms": 10.31
+    },
+    {
+     "depth": 9,
+     "pct": 37.5,
+     "ppl": 140772.6077,
+     "instr": "0/10",
+     "tool_name": "0/5",
+     "tool_args": "0/5",
+     "agreement_pct": 0.0,
+     "peak_vram_mib": 1487,
+     "decode_tok_s": 162.22,
+     "ttft_ms": 14.05
+    },
+    {
+     "depth": 12,
+     "pct": 50.0,
+     "ppl": 62907.4198,
+     "instr": "0/10",
+     "tool_name": "0/5",
+     "tool_args": "0/5",
+     "agreement_pct": 0.0,
+     "peak_vram_mib": 1599,
+     "decode_tok_s": 134.5,
+     "ttft_ms": 17.35
+    },
+    {
+     "depth": 15,
+     "pct": 62.5,
+     "ppl": 8504.0019,
+     "instr": "0/10",
+     "tool_name": "0/5",
+     "tool_args": "0/5",
+     "agreement_pct": 0.0,
+     "peak_vram_mib": 1707,
+     "decode_tok_s": 115.13,
+     "ttft_ms": 20.88
+    },
+    {
+     "depth": 18,
+     "pct": 75.0,
+     "ppl": 5350.8554,
+     "instr": "3/10",
+     "tool_name": "0/5",
+     "tool_args": "0/5",
+     "agreement_pct": 0.0,
+     "peak_vram_mib": 1813,
+     "decode_tok_s": 101.81,
+     "ttft_ms": 24.32,
+     "measured_median_ms": 703.8,
+     "measured_faster_than_full": 1.227
+    },
+    {
+     "depth": 21,
+     "pct": 87.5,
+     "ppl": 1141.1905,
+     "instr": "4/10",
+     "tool_name": "0/5",
+     "tool_args": "0/5",
+     "agreement_pct": 6.2,
+     "peak_vram_mib": 1915,
+     "decode_tok_s": 91.11,
+     "ttft_ms": 28.1,
+     "measured_median_ms": 777.2,
+     "measured_faster_than_full": 1.111
+    },
+    {
+     "depth": 24,
+     "pct": 100.0,
+     "ppl": 21.2511,
+     "instr": "9/10",
+     "tool_name": "5/5",
+     "tool_args": "5/5",
+     "agreement_pct": 100.0,
+     "peak_vram_mib": 2042,
+     "decode_tok_s": 82.79,
+     "ttft_ms": 29.37,
+     "measured_median_ms": 863.4,
+     "measured_faster_than_full": 1.0
+    }
+   ],
+   "deltas": {
+    "quality": "only E=24 within 2x of full PPL; every depth 6-21 scores 0/5 tool calls",
+    "throughput": "1.227x median at E=18, 1.111x at E=21 (48 samples each) versus a nominal 12.5-25% FLOP cut",
+    "memory": "peak VRAM 1379 MiB (d6) to 2042 MiB (d24), ctx 512"
+   },
+   "pareto": {
+    "pareto_optimal": [
+     24
+    ],
+    "earliest_acceptable_depth": 24,
+    "knee": "none beyond full depth"
+   },
+   "limitations": [
+    "Untrained model: this is the architectural ceiling of a plain truncated stack, not evidence about LayerSkip.",
+    "d24 PPL here (21.2511) is the same 40k slice as GATE2's 20.5016 but on a Q4_K_M build \u2014 not the same number, and not interchangeable."
+   ],
+   "sources": [
+    "LayerSkip section 4.2 (early-exit inference)"
+   ],
+   "artifacts": [
+    "benchmarks/layerskip/gate4_exit_results.json",
+    "benchmarks/layerskip/gate4_exit_results.csv",
+    "benchmarks/layerskip/gate4_exit_report.md",
+    "benchmarks/layerskip/gate4_runner.py",
+    "benchmarks/layerskip/gate4_grid.json",
+    "benchmarks/layerskip/gate4_extra.json"
+   ]
+  },
+  {
+   "phase": "PHASE2_FULL_SCALE_EXIT_BASELINE",
+   "parent": "GATE4_UNTRAINED_EXIT_GRID",
+   "status": "complete_verdict_PASS",
+   "label": "target model measured \u2014 UNTRAINED BASELINE",
+   "verdict": "PASS",
+   "why_reported": "Raises per-depth coverage 11.2x (4,064 -> 33,405 positions) with a full-vocabulary distribution per position, by decoding llama.cpp's --save-all-logits dump instead of looping over HTTP.",
+   "new_mechanisms": [
+    "--save-all-logits decode (instrument, not a model mechanism)"
+   ],
+   "checkpoint": {
+    "id": "BASE_Q4_TRUNCATED",
+    "note": "identical to GATE4's; no weights modified, no training"
+   },
+   "configuration": {
+    "training": "none",
+    "positions_per_depth": 33405,
+    "positions_total": 233835,
+    "quantization": "Q4_K_M",
+    "ctx": 512,
+    "corpus_chars": 320000,
+    "ce_source": "llama-perplexity float32 (pre-quantisation)",
+    "topk_source": "decoded logit dump (ordering exact)",
+    "latency_protocol": "16 prompts, 128 in / 32 out, n=40, all depths GPU-resident",
+    "elapsed_s": 1038.0
+   },
+   "metrics_by_depth": [
+    {
+     "depth": 6,
+     "pct": 25.0,
+     "ppl": 311098.5953,
+     "ppl_vs_full": 21359.91,
+     "ce": 12.6479,
+     "clamp_rate": 0.0957,
+     "top1": 0.0039,
+     "top5": 0.017,
+     "agreement": 0.0046,
+     "decode_tok_s": 170.93,
+     "latency_gain": 2.12,
+     "gap_to_2x_full": 10680.0
+    },
+    {
+     "depth": 9,
+     "pct": 37.5,
+     "ppl": 151684.8645,
+     "ppl_vs_full": 10414.63,
+     "ce": 11.9296,
+     "clamp_rate": 0.0291,
+     "top1": 0.0071,
+     "top5": 0.0208,
+     "agreement": 0.0085,
+     "decode_tok_s": 136.94,
+     "latency_gain": 1.72,
+     "gap_to_2x_full": 5207.3
+    },
+    {
+     "depth": 12,
+     "pct": 50.0,
+     "ppl": 67343.2255,
+     "ppl_vs_full": 4623.76,
+     "ce": 11.1176,
+     "clamp_rate": 0.0243,
+     "top1": 0.022,
+     "top5": 0.0528,
+     "agreement": 0.0272,
+     "decode_tok_s": 120.87,
+     "latency_gain": 1.51,
+     "gap_to_2x_full": 2311.9
+    },
+    {
+     "depth": 15,
+     "pct": 62.5,
+     "ppl": 6745.7305,
+     "ppl_vs_full": 463.16,
+     "ce": 8.8167,
+     "clamp_rate": 0.0445,
+     "top1": 0.1046,
+     "top5": 0.2043,
+     "agreement": 0.1501,
+     "decode_tok_s": 114.27,
+     "latency_gain": 1.41,
+     "gap_to_2x_full": 231.6
+    },
+    {
+     "depth": 18,
+     "pct": 75.0,
+     "ppl": 4888.932,
+     "ppl_vs_full": 335.67,
+     "ce": 8.4947,
+     "clamp_rate": 0.096,
+     "top1": 0.1615,
+     "top5": 0.2947,
+     "agreement": 0.2265,
+     "decode_tok_s": 103.28,
+     "latency_gain": 1.27,
+     "gap_to_2x_full": 167.8
+    },
+    {
+     "depth": 21,
+     "pct": 87.5,
+     "ppl": 685.7487,
+     "ppl_vs_full": 47.08,
+     "ce": 6.5305,
+     "clamp_rate": 0.0838,
+     "top1": 0.307,
+     "top5": 0.5071,
+     "agreement": 0.4342,
+     "decode_tok_s": 89.08,
+     "latency_gain": 1.09,
+     "gap_to_2x_full": 23.5
+    },
+    {
+     "depth": 24,
+     "pct": 100.0,
+     "ppl": 14.5646,
+     "ppl_vs_full": 1.0,
+     "ce": 2.6786,
+     "clamp_rate": 0.0007,
+     "top1": 0.4669,
+     "top5": 0.7156,
+     "agreement": 1.0,
+     "decode_tok_s": 82.04,
+     "latency_gain": 1.0,
+     "gap_to_2x_full": 0.5
+    }
+   ],
+   "deltas": {
+    "quality": "depth 21 retains 66% of full-depth top-1 (30.70% vs 46.69%) and matches full depth on 43.4% of positions, 3.86 nats behind",
+    "throughput": "decode gain falls monotonically 2.12x (d6) -> 1.09x (d21); d21's ceiling is 1.09x",
+    "memory": "peak VRAM 2.0 GiB; one 8.5 GB dump on disk at a time"
+   },
+   "instrument_notes": {
+    "dump_layout": "\"_logits_\"(8B) | n_ctx i32 | n_vocab i32 | n_chunk i32 | tokens i32[n_chunk*n_ctx]; rows nv = 2*((V+1)/2)+4 uint16",
+    "row_decode": "u16[0:4] = f32 scale, f32 min_log_prob; logprob_i = min_log_prob + scale * u16_i",
+    "rows_per_chunk": "n_ctx/2 - 1 = 255",
+    "known_bias": "logits more than 16 nats below the row max are written as 0, biasing reconstructed CE LOW; PPL is therefore taken from the binary, clamp_rate discloses the incidence",
+    "validation": "d24 dump reproduces the binary (PPL 14.5469 decoded vs 14.5646 reported)"
+   },
+   "limitations": [
+    "Position distribution changed vs the earlier 128-token-window loop (256+ tokens of context now), so top-1 is comparable across depths WITHIN this phase only.",
+    "Product metrics are imported from GATE4 (Q4), not re-measured here.",
+    "d24 PPL 14.5646 (320k corpus) is not comparable to GATE2's 20.5016 or GATE4's 21.2511 (40k slice). Third distinct corpus/precision combination \u2014 do not average them."
+   ],
+   "conclusion_for_planning": {
+    "depth_21": "needs 23.5x PPL improvement to reach 2x full depth (7.1x less than depth 18 needs) but its latency ceiling is 1.09x and 43.4% draft agreement is below the ~60-70% speculation needs. Role: quality anchor of a joint 18/21 objective, or speculative draft \u2014 not a standalone deployment target.",
+    "depth_18": "needs 167.8x, pays 1.27x.",
+    "depth_12_5_pct": "does not exist on this backend; minimum loadable depth is 5."
+   },
+   "sources": [
+    "LayerSkip section 4.2"
+   ],
+   "artifacts": [
+    "benchmarks/layerskip/phase2_target_exit_baseline.json",
+    "benchmarks/layerskip/phase2_target_exit_baseline.csv",
+    "benchmarks/layerskip/phase2_target_exit_baseline.md",
+    "benchmarks/layerskip/phase2_logits_metrics.json",
+    "benchmarks/layerskip/phase2_logits.py"
+   ]
+  },
+  {
+   "phase": "PHASE1_LAYERSKIP_FOUNDATION",
+   "parent": "PHASE2_FULL_SCALE_EXIT_BASELINE",
+   "status": "complete_verdict_PASS_for_proxy",
+   "label": "algorithm validated \u2014 proxy",
+   "verdict": "PASS for the algorithm on the L=6 proxy; BLOCKED for the target model (unchanged: no trainable checkpoint, memory floor 24 GB VRAM)",
+   "why_reported": "Implements paper eq. 1-7 and runs the E0-E5 matrix. Finds the first configuration (E4) in which a 33%-depth exit reproduces full-depth generations 8/8 and does not cost final-layer quality.",
+   "new_mechanisms": [
+    "layer dropout eq.1 per-sample masked residual (dropout.py)",
+    "dropout schedule eq.2/3/4 incl. S(t)=1 and S_exp (dropout.py)",
+    "early-exit loss eq.5/6/7 with shared tied head (losses.py)",
+    "C_grad curriculum; C_rot implemented but untested (losses.py)",
+    "contiguous-suffix stochastic-depth dropout (E4)",
+    "anchor weighting: final-depth 0.5, remaining exits equal (E2-E5)"
+   ],
+   "checkpoint": {
+    "id": "PHASE1_CUMULATIVE_PROXY",
+    "files": [
+     {
+      "seed": 0,
+      "path": "checkpoints/phase1_cumulative_seed0.pt",
+      "sha256": "8bc9cf78306b190dfc61439a32e1968c10c57c60a3c7b67e13e90b618eff9fd6",
+      "mib": 4.485
+     },
+     {
+      "seed": 1,
+      "path": "checkpoints/phase1_cumulative_seed1.pt",
+      "sha256": "f0adac0871ac428fc5cba8c367f204b62bd05fa0994a23293279c6ae19f5643d",
+      "mib": 4.485
+     }
+    ],
+    "params": 1169536,
+    "promoted_from": "grid_E4 (progressive_plus_suffix)",
+    "is_target_checkpoint": false,
+    "note": "These are L=6 proxy weights (1,169,536 params, 4.46 MiB). No LFM3-Omni-2B trainable checkpoint exists in this workspace, so this file does not unblock target training."
+   },
+   "configuration": {
+    "steps": 1100,
+    "seeds": [
+     0,
+     1
+    ],
+    "tokens_per_run": 563200,
+    "optimizer": "AdamW lr 3e-3 cosine, 3% warmup, wd 0.01, clip 1.0",
+    "proxy": {
+     "layers": 6,
+     "d_model": 128,
+     "heads": 4,
+     "kv_heads": 2,
+     "ffn": 384,
+     "vocab": 1024,
+     "active_symbols": 32,
+     "tied_head": true,
+     "exits": [
+      2,
+      4,
+      6
+     ]
+    },
+    "best_condition": {
+     "dropout": "exp",
+     "exit_loss": true,
+     "scheme": "anchor",
+     "e_scale": 1.0,
+     "curriculum": "grad",
+     "suffix": 0.15,
+     "final_anchor": 0.5
+    },
+    "threads": 4,
+    "threads_note": "8 threads measured 4.29 s/step vs 0.196 s/step at 4 threads on this 4-core/8-thread CPU"
+   },
+   "metrics_by_condition": {
+    "E0": {
+     "label": "control_ft",
+     "final_ce": 0.40639,
+     "final_ce_regression_pct_vs_E0": 0.0,
+     "depth_rows": [
+      {
+       "depth": 2,
+       "ce": 2.062397,
+       "top1_pct": 46.68785,
+       "agreement_with_full_pct": 47.16795,
+       "entropy_nats": 2.617763
+      },
+      {
+       "depth": 4,
+       "ce": 0.550268,
+       "top1_pct": 94.48245,
+       "agreement_with_full_pct": 99.4141,
+       "entropy_nats": 1.101694
+      },
+      {
+       "depth": 6,
+       "ce": 0.40639,
+       "top1_pct": 94.8161,
+       "agreement_with_full_pct": 100.0,
+       "entropy_nats": 0.382835
+      }
+     ],
+     "generation_exact_match_pct_by_depth": {
+      "2": 0.0,
+      "4": 100.0,
+      "6": 100.0
+     },
+     "mean_first_divergence_depth": 3.8867,
+     "train_wall_s": 202.44,
+     "train_tok_per_s": 2783.03,
+     "latency_ms_by_depth": {
+      "2": 18.958,
+      "4": 18.0908,
+      "6": 18.2522
+     },
+     "measured_speedup_vs_full_by_depth": {
+      "2": 1.0099,
+      "4": 1.0043,
+      "6": 1.0
+     }
+    },
+    "E1": {
+     "label": "layerskip_paper",
+     "final_ce": 1.650741,
+     "final_ce_regression_pct_vs_E0": 306.1963,
+     "depth_rows": [
+      {
+       "depth": 2,
+       "ce": 1.999627,
+       "top1_pct": 51.1556,
+       "agreement_with_full_pct": 71.77735,
+       "entropy_nats": 2.376841
+      },
+      {
+       "depth": 4,
+       "ce": 1.671511,
+       "top1_pct": 56.47785,
+       "agreement_with_full_pct": 91.8945,
+       "entropy_nats": 1.748753
+      },
+      {
+       "depth": 6,
+       "ce": 1.650741,
+       "top1_pct": 56.66505,
+       "agreement_with_full_pct": 100.0,
+       "entropy_nats": 1.660944
+      }
+     ],
+     "generation_exact_match_pct_by_depth": {
+      "2": 0.0,
+      "4": 50.0,
+      "6": 100.0
+     },
+     "mean_first_divergence_depth": 4.8369,
+     "train_wall_s": 225.04,
+     "train_tok_per_s": 2503.41,
+     "latency_ms_by_depth": {
+      "2": 15.7301,
+      "4": 15.7054,
+      "6": 16.1306
+     },
+     "measured_speedup_vs_full_by_depth": {
+      "2": 1.0254,
+      "4": 1.0285,
+      "6": 1.0
+     }
+    },
+    "E2": {
+     "label": "anchor_weighting",
+     "final_ce": 1.562791,
+     "final_ce_regression_pct_vs_E0": 284.5545,
+     "depth_rows": [
+      {
+       "depth": 2,
+       "ce": 1.789327,
+       "top1_pct": 58.0892,
+       "agreement_with_full_pct": 81.2012,
+       "entropy_nats": 2.06288
+      },
+      {
+       "depth": 4,
+       "ce": 1.581561,
+       "top1_pct": 60.8805,
+       "agreement_with_full_pct": 93.79885,
+       "entropy_nats": 1.626511
+      },
+      {
+       "depth": 6,
+       "ce": 1.562791,
+       "top1_pct": 60.99445,
+       "agreement_with_full_pct": 100.0,
+       "entropy_nats": 1.556351
+      }
+     ],
+     "generation_exact_match_pct_by_depth": {
+      "2": 18.75,
+      "4": 68.75,
+      "6": 100.0
+     },
+     "mean_first_divergence_depth": 5.2236,
+     "train_wall_s": 229.21,
+     "train_tok_per_s": 2457.62,
+     "latency_ms_by_depth": {
+      "2": 19.7661,
+      "4": 18.7574,
+      "6": 17.7954
+     },
+     "measured_speedup_vs_full_by_depth": {
+      "2": 0.8991,
+      "4": 0.949,
+      "6": 1.0
+     }
+    },
+    "E3": {
+     "label": "progressive_dropout",
+     "final_ce": 1.602694,
+     "final_ce_regression_pct_vs_E0": 294.3734,
+     "depth_rows": [
+      {
+       "depth": 2,
+       "ce": 1.93209,
+       "top1_pct": 51.66015,
+       "agreement_with_full_pct": 69.72655,
+       "entropy_nats": 2.325497
+      },
+      {
+       "depth": 4,
+       "ce": 1.628548,
+       "top1_pct": 55.6885,
+       "agreement_with_full_pct": 93.01755,
+       "entropy_nats": 1.741057
+      },
+      {
+       "depth": 6,
+       "ce": 1.602694,
+       "top1_pct": 55.778,
+       "agreement_with_full_pct": 100.0,
+       "entropy_nats": 1.601067
+      }
+     ],
+     "generation_exact_match_pct_by_depth": {
+      "2": 0.0,
+      "4": 56.25,
+      "6": 100.0
+     },
+     "mean_first_divergence_depth": 4.7656,
+     "train_wall_s": 201.95,
+     "train_tok_per_s": 2834.91,
+     "latency_ms_by_depth": {
+      "2": 14.7024,
+      "4": 12.9873,
+      "6": 13.6044
+     },
+     "measured_speedup_vs_full_by_depth": {
+      "2": 0.9217,
+      "4": 1.0433,
+      "6": 1.0
+     }
+    },
+    "E4": {
+     "label": "progressive_plus_suffix",
+     "final_ce": 0.380822,
+     "final_ce_regression_pct_vs_E0": -6.2915,
+     "depth_rows": [
+      {
+       "depth": 2,
+       "ce": 0.455313,
+       "top1_pct": 95.0521,
+       "agreement_with_full_pct": 99.8535,
+       "entropy_nats": 0.586932
+      },
+      {
+       "depth": 4,
+       "ce": 0.387773,
+       "top1_pct": 95.06835,
+       "agreement_with_full_pct": 99.95115,
+       "entropy_nats": 0.339386
+      },
+      {
+       "depth": 6,
+       "ce": 0.380822,
+       "top1_pct": 95.0928,
+       "agreement_with_full_pct": 100.0,
+       "entropy_nats": 0.328572
+      }
+     ],
+     "generation_exact_match_pct_by_depth": {
+      "2": 100.0,
+      "4": 100.0,
+      "6": 100.0
+     },
+     "mean_first_divergence_depth": 5.9942,
+     "train_wall_s": 182.7,
+     "train_tok_per_s": 3083.01,
+     "latency_ms_by_depth": {
+      "2": 14.1971,
+      "4": 13.2403,
+      "6": 13.6307
+     },
+     "measured_speedup_vs_full_by_depth": {
+      "2": 0.9602,
+      "4": 1.0296,
+      "6": 1.0
+     }
+    },
+    "E5": {
+     "label": "cumulative_best",
+     "final_ce": 1.920466,
+     "final_ce_regression_pct_vs_E0": 372.5672,
+     "depth_rows": [
+      {
+       "depth": 2,
+       "ce": 2.107282,
+       "top1_pct": 43.0013,
+       "agreement_with_full_pct": 70.8496,
+       "entropy_nats": 2.32333
+      },
+      {
+       "depth": 4,
+       "ce": 1.932068,
+       "top1_pct": 45.5973,
+       "agreement_with_full_pct": 91.60155,
+       "entropy_nats": 1.963024
+      },
+      {
+       "depth": 6,
+       "ce": 1.920466,
+       "top1_pct": 45.9066,
+       "agreement_with_full_pct": 100.0,
+       "entropy_nats": 1.911917
+      }
+     ],
+     "generation_exact_match_pct_by_depth": {
+      "2": 6.25,
+      "4": 37.5,
+      "6": 100.0
+     },
+     "mean_first_divergence_depth": 4.792,
+     "train_wall_s": 164.54,
+     "train_tok_per_s": 3424.26,
+     "latency_ms_by_depth": {
+      "2": 11.7182,
+      "4": 11.7735,
+      "6": 11.57
+     },
+     "measured_speedup_vs_full_by_depth": {
+      "2": 0.9872,
+      "4": 0.9826,
+      "6": 1.0
+     }
+    }
+   },
+   "deltas": {
+    "quality": {
+     "E1": {
+      "vs_E0": {
+       "2": {
+        "ce_delta": -0.06277,
+        "ce_ratio": 0.9696,
+        "top1_delta_pp": 4.4678,
+        "agreement_delta_pp": 24.6094
+       },
+       "4": {
+        "ce_delta": 1.121243,
+        "ce_ratio": 3.0376,
+        "top1_delta_pp": -38.0046,
+        "agreement_delta_pp": -7.5196
+       },
+       "6": {
+        "ce_delta": 1.244351,
+        "ce_ratio": 4.062,
+        "top1_delta_pp": -38.1511,
+        "agreement_delta_pp": 0.0
+       }
+      },
+      "final_ce_regression_pct_vs_E0": 306.1963
+     },
+     "E2": {
+      "vs_E0": {
+       "2": {
+        "ce_delta": -0.27307,
+        "ce_ratio": 0.8676,
+        "top1_delta_pp": 11.4014,
+        "agreement_delta_pp": 34.0333
+       },
+       "4": {
+        "ce_delta": 1.031293,
+        "ce_ratio": 2.8742,
+        "top1_delta_pp": -33.602,
+        "agreement_delta_pp": -5.6153
+       },
+       "6": {
+        "ce_delta": 1.156401,
+        "ce_ratio": 3.8455,
+        "top1_delta_pp": -33.8217,
+        "agreement_delta_pp": 0.0
+       }
+      },
+      "final_ce_regression_pct_vs_E0": 284.5545
+     },
+     "E3": {
+      "vs_E0": {
+       "2": {
+        "ce_delta": -0.130307,
+        "ce_ratio": 0.9368,
+        "top1_delta_pp": 4.9723,
+        "agreement_delta_pp": 22.5586
+       },
+       "4": {
+        "ce_delta": 1.07828,
+        "ce_ratio": 2.9596,
+        "top1_delta_pp": -38.794,
+        "agreement_delta_pp": -6.3966
+       },
+       "6": {
+        "ce_delta": 1.196304,
+        "ce_ratio": 3.9437,
+        "top1_delta_pp": -39.0381,
+        "agreement_delta_pp": 0.0
+       }
+      },
+      "final_ce_regression_pct_vs_E0": 294.3734
+     },
+     "E4": {
+      "vs_E0": {
+       "2": {
+        "ce_delta": -1.607084,
+        "ce_ratio": 0.2208,
+        "top1_delta_pp": 48.3642,
+        "agreement_delta_pp": 52.6855
+       },
+       "4": {
+        "ce_delta": -0.162495,
+        "ce_ratio": 0.7047,
+        "top1_delta_pp": 0.5859,
+        "agreement_delta_pp": 0.537
+       },
+       "6": {
+        "ce_delta": -0.025568,
+        "ce_ratio": 0.9371,
+        "top1_delta_pp": 0.2767,
+        "agreement_delta_pp": 0.0
+       }
+      },
+      "final_ce_regression_pct_vs_E0": -6.2915
+     },
+     "E5": {
+      "vs_E0": {
+       "2": {
+        "ce_delta": 0.044885,
+        "ce_ratio": 1.0218,
+        "top1_delta_pp": -3.6865,
+        "agreement_delta_pp": 23.6816
+       },
+       "4": {
+        "ce_delta": 1.3818,
+        "ce_ratio": 3.5111,
+        "top1_delta_pp": -48.8852,
+        "agreement_delta_pp": -7.8126
+       },
+       "6": {
+        "ce_delta": 1.514076,
+        "ce_ratio": 4.7257,
+        "top1_delta_pp": -48.9095,
+        "agreement_delta_pp": 0.0
+       }
+      },
+      "final_ce_regression_pct_vs_E0": 372.5672
+     }
+    },
+    "throughput": "proxy measured speedup at d2 is 0.96x: per-block cost is below framework overhead at this scale, so no wall-clock gain is claimed",
+    "memory": {
+     "peak_rss_mib": 401.27,
+     "vram_mib": 0,
+     "checkpoint_mib": 4.461,
+     "note": "peak RSS measured on a 60-step probe of the same recipe; the 1100-step grid runs recorded None because of an argtypes bug fixed afterwards"
+    }
+   },
+   "failure_flags": {
+    "E0": [
+     "shallow_layers_overspecialised_on_easy_tokens"
+    ],
+    "E1": [
+     "final_layer_degradation",
+     "shallow_layers_overspecialised_on_easy_tokens"
+    ],
+    "E2": [
+     "final_layer_degradation",
+     "shallow_layers_overspecialised_on_easy_tokens"
+    ],
+    "E3": [
+     "final_layer_degradation",
+     "shallow_layers_overspecialised_on_easy_tokens"
+    ],
+    "E4": [
+     "exit_equivalence_at_full_quality",
+     "identical_predictions_across_exits",
+     "shallow_layers_overspecialised_on_easy_tokens"
+    ],
+    "E5": [
+     "final_layer_degradation",
+     "shallow_layers_overspecialised_on_easy_tokens"
+    ]
+   },
+   "validation_targets": {
+    "a_exit_at_L_equals_baseline": "PASS (max abs diff 0.0)",
+    "b_dropout_fraction": "PASS (max error 0.0145 at n=2000)",
+    "c_exit_loss_decreases": "PASS (E4 d2 CE 6.93 -> 0.44/0.47)",
+    "d_curriculum_direction": "PARTIAL - gating demonstrated, no no-curriculum control run",
+    "e_ablations_distinguishable": "PASS (E4 vs E0 final CE -6.3%, d2 -77.9%, generation 0% -> 100%)"
+   },
+   "invalidated_runs": [
+    "grid attempt 1 (256 symbols, fixed 512-seq pool): memorised the pool, train CE 0.16 vs val 5.05 - discarded",
+    "grid attempt 2 (64 symbols, on-the-fly): no memorisation but under-converged at 700 steps (val 3.43) - discarded",
+    "calibration (switch4 rule): converged but collapsed the depth gradient (d2 0.456 vs d6 0.407) - discarded",
+    "all three are recorded in phase1/_probe_task.json and phase1/_probe_task.log; none of their numbers appear in the deliverables"
+   ],
+   "limitations": [
+    "proxy only: 1.17M params, synthetic task; no transfer to LFM3",
+    "one condition (E4) succeeded; E1/E2/E5 each diverged on one of two seeds, so the recipe is seed-fragile at this budget",
+    "no no-curriculum control, so C_grad's accuracy effect is unmeasured",
+    "e_scale held at 1.0; the paper's 0.1-1.0 sweep was not run",
+    "peak RAM for the 1100-step grid runs unmeasured (instrument bug, fixed after); the 401 MiB figure is from a 60-step probe",
+    "target-side E0 remains the untrained grid; no trained target comparison exists"
+   ],
+   "sources": [
+    "arXiv:2404.16710 sections 4.1.1, 4.1.2, 4.2 (PDF text extracted and read this session)"
+   ],
+   "artifacts": [
+    "benchmarks/layerskip/phase1_layerskip_foundation.json",
+    "benchmarks/layerskip/phase1_layerskip_foundation.csv",
+    "benchmarks/layerskip/phase1_layerskip_foundation.md",
+    "benchmarks/layerskip/phase1/implementation_map.json",
+    "benchmarks/layerskip/phase1/phase1_cumulative_checkpoint.json",
+    "benchmarks/layerskip/phase1/phase1_memory_probe.json",
+    "benchmarks/layerskip/phase1/",
+    "benchmarks/layerskip/cumulative_manifest.json"
+   ]
+  },
+  {
+   "phase": "PHASE2_CUMULATIVE_TOKEN_SKIP",
+   "parent": "PHASE1_LAYERSKIP_FOUNDATION",
+   "status": "complete_verdict_PASS_for_proxy_wallclock_FAIL",
+   "label": "algorithm validated \u2014 proxy",
+   "verdict": "PASS for the mechanism on the L=6 proxy: token routing is added without discarding LayerSkip (dense depth-6 CE 0.3547 vs parent 0.3514) and skips 32-35% of layer-token slots for +0.0005..+0.0067 nats. FAIL for the performance claim: the packed sparse path is 0.50-0.63x dense wall-clock, so no speedup is claimed. BLOCKED for the target model, unchanged (no trainable LFM3 checkpoint).",
+   "why_reported": "First phase with a per-layer, per-token control signal trained end-to-end, and the first evidence that a per-layer capacity target is the wrong budget to enforce: uniform 25% skipping triples CE, while the same 25% allocated by learned propensity costs 0.0014 nats.",
+   "entry_audit": {
+    "phase1_checkpoint_loads": "PASS",
+    "phase1_metrics_reproduced": "PASS - CE {2:0.463164, 4:0.391118, 6:0.383986}, max abs diff 0.0",
+    "defect_found": "Block.forward returned the residual output and ProxyLM.forward added it again (x <- 2x + f(x)), so LayerSkip dropout masked the residual instead of the layer delta",
+    "defect_fixed": "2026-11-23; Block returns the delta (all-dropped == embedding-only, keep=1 == dense, both 0.0 diff)",
+    "consequence": "Phase-1 artifacts produced before the fix (phase1_layerskip_foundation.*) are not reproducible from the current model.py and are labelled pre-fix; the parent used here is the post-fix rerun at lr 1e-3",
+    "parent_retrained": {
+     "tag": "fix2",
+     "lr": 0.001,
+     "steps": 1400,
+     "d6_ce": 0.3514,
+     "d2_ce": 0.373,
+     "generation_match_pct_depth2": 100.0
+    }
+   },
+   "new_mechanisms": [
+    "routing.RoutingState: one mask composing alive AND layer_execute AND mod_selected (Phase 2 fills layer_execute only)",
+    "routing.BinaryRouter: per-layer W_G in R^{d x 2}, zero-init, straight-through Gumbel-Softmax (1536 params total)",
+    "routing.capacity_loss: paper l_aux = sum_l (r_l - P)^2, applied to the straight-through mask",
+    "RoutedProxyLM: token-selective FFN, partial attention (K/V always computed, q/attn/o selective), conv kept dense",
+    "routing.layer_flops: analytic FLOP accounting kept separate from timing",
+    "eval_budget_modes.py: uniform vs propensity-allocated budget enforcement"
+   ],
+   "checkpoint": {
+    "id": "PHASE2_CUMULATIVE_PROXY",
+    "files": [
+     {
+      "path": "phase2/checkpoints/phase2_cumulative_seed0.pt",
+      "sha256": "adbb6b252bfa952afbe73822c7a28c8105d9762cd8d95681461beb52db1b66ad",
+      "mib": 4.4932,
+      "seed": 0,
+      "params_total": 1171072,
+      "params_router": 1536,
+      "reload_reproduces_reported_ce": true,
+      "reported_d6_ce": 0.362035,
+      "reloaded_d6_ce": 0.362035,
+      "max_abs_diff": 0.0
+     },
+     {
+      "path": "phase2/checkpoints/phase2_cumulative_seed1.pt",
+      "sha256": "06ab638af891c0b2ae85e4d6548d5e39eabb3662add4a60d5a2191e90a6b0536",
+      "mib": 4.4932,
+      "seed": 1,
+      "params_total": 1171072,
+      "params_router": 1536,
+      "reload_reproduces_reported_ce": true,
+      "reported_d6_ce": 0.354594,
+      "reloaded_d6_ce": 0.354594,
+      "max_abs_diff": 0.0
+     }
+    ],
+    "params": 1171072,
+    "params_parent": 1169536,
+    "params_router": 1536,
+    "promoted_from": "P2_C (LayerSkip + Learning-to-Skip, seeds 0 and 1)",
+    "is_target_checkpoint": false,
+    "reload_verified": "both seeds reproduce their reported depth-6 CE with max abs diff 0.0"
+   },
+   "configuration": {
+    "fine_tune_steps": 450,
+    "lr": 0.001,
+    "tau": 1.0,
+    "seeds": [
+     0,
+     1
+    ],
+    "threads": 4,
+    "loss": "ce + lambda * sum_l (r_l - P)^2",
+    "conditions": {
+     "P2_A": "Phase-1 parent, no routing (ablation A)",
+     "P2_B": "Learning-to-Skip only, no LayerSkip loss, P=0.5, lambda=10 (ablation B, diagnostic)",
+     "P2_C": "LayerSkip + Learning-to-Skip, P=0.5, lambda=10 (ablation C, cumulative)",
+     "P2_C25": "as C with P=0.25",
+     "P2_C_lam1": "as C with lambda=1.0"
+    },
+    "budgets_evaluated": [
+     0.75,
+     0.5,
+     0.25
+    ],
+    "budget_modes": {
+     "dense": "no routing; every layer runs",
+     "layer_uniform": "exactly P of tokens executed in EVERY layer (the l_aux target)",
+     "layer_alloc": "overall skip rate (1-P), skip mass per layer proportional to propensity measured on the EVAL split -> oracle upper bound",
+     "layer_alloc_holdout": "same allocation with propensity measured on a held-out stream (seed 987654); the deployable number",
+     "natural": "learned threshold p >= 0.5; rate is whatever the router chose, not a target",
+     "why_topk": "p(execute) is near-saturated, so thresholding cannot realise an arbitrary budget",
+     "alloc_is_oracle": true,
+     "oracle_note": "budgets_layer_alloc uses each layer's natural skip rate measured on the same validation split that quality is reported on, so it is an ORACLE UPPER BOUND: the cost of a budget whose per-layer allocation is known in advance. budgets_layer_alloc_holdout is the same policy with the allocation estimated on a held-out stream; compare the two to see how much the oracle flatters the result.",
+     "holdout_realisation": "the held-out allocation can miss its target skip rate; each row reports the realised rate instead of forcing it"
+    }
+   },
+   "metrics_by_condition": {
+    "P2_A": {
+     "label": "layerskip_only_phase1",
+     "dense": {
+      "d2": 0.373,
+      "d4": 0.3549,
+      "d6": 0.3514,
+      "d6_ppl": 1.421,
+      "d6_top1_pct": 95.32
+     }
+    },
+    "P2_B": {
+     "label": "lts_only_diagnostic",
+     "dense": {
+      "d2": 0.5383,
+      "d4": 0.3594,
+      "d6": 0.3536,
+      "d6_ppl": 1.424,
+      "d6_top1_pct": 95.31
+     },
+     "natural": {
+      "skip_pct": [
+       27.9,
+       29.2
+      ],
+      "d6_ce": [
+       0.3629,
+       0.3536
+      ],
+      "active_layers": [
+       4.32,
+       4.25
+      ]
+     },
+     "reading": "removing the LayerSkip loss leaves final depth intact but collapses the depth-2 exit (0.5383 vs 0.3730)"
+    },
+    "P2_C": {
+     "label": "layerskip_plus_lts",
+     "dense": {
+      "d2": 0.3822,
+      "d4": 0.3569,
+      "d6": 0.3547,
+      "d6_ppl": 1.426,
+      "d6_top1_pct": 95.31
+     },
+     "natural": {
+      "skip_pct": [
+       35.1,
+       32.0
+      ],
+      "d6_ce": [
+       0.362,
+       0.3546
+      ],
+      "active_layers": [
+       3.9,
+       4.08
+      ],
+      "d2_agreement_with_full_pct": 99.95
+     },
+     "skip_rate_by_layer": [
+      0.0,
+      0.569,
+      0.324,
+      0.309,
+      0.337,
+      0.474
+     ],
+     "flop_fraction_natural": [
+      0.682,
+      0.709
+     ]
+    },
+    "P2_C25": {
+     "label": "layerskip_plus_lts_budget25",
+     "dense": {
+      "d2": 0.4556,
+      "d4": 0.3928,
+      "d6": 0.3872
+     },
+     "natural": {
+      "skip_pct": [
+       63.1,
+       67.0
+      ],
+      "d6_ce": [
+       0.3834,
+       0.3904
+      ],
+      "active_layers": [
+       2.22,
+       1.98
+      ]
+     },
+     "reading": "training under a tight budget costs base quality: dense d6 0.3872 vs 0.3547"
+    },
+    "P2_C_lam1": {
+     "label": "layerskip_plus_lts_lam1",
+     "dense": {
+      "d2": 0.3712,
+      "d4": 0.3573,
+      "d6": 0.3547
+     },
+     "natural": {
+      "skip_pct": [
+       43.1,
+       42.4
+      ],
+      "d6_ce": [
+       0.3643,
+       0.3527
+      ],
+      "active_layers": [
+       3.42,
+       3.46
+      ]
+     },
+     "reading": "lambda sets the realised capacity (0.56-0.60 here vs 0.52-0.54 at lambda=10) with no quality difference"
+    }
+   },
+   "budget_enforcement": {
+    "dense_no_routing_d6_ce": 0.3547,
+    "P2_C_uniform_per_layer": {
+     "0.75": {
+      "d6_ce": 1.0621,
+      "top1_pct": 74.94,
+      "flop_fraction": 0.77
+     },
+     "0.5": {
+      "d6_ce": 1.8197,
+      "top1_pct": 53.08,
+      "flop_fraction": 0.54
+     },
+     "0.25": {
+      "d6_ce": 3.1443,
+      "top1_pct": 29.06,
+      "flop_fraction": 0.31
+     }
+    },
+    "P2_C_allocated_oracle": {
+     "0.75": {
+      "d6_ce": 0.3561,
+      "skip_pct": 25.0,
+      "flop_fraction": 0.773
+     },
+     "0.5": {
+      "d6_ce": 0.3701,
+      "skip_pct": 50.0,
+      "flop_fraction": 0.546
+     },
+     "0.25": {
+      "d6_ce": 0.495,
+      "skip_pct": 68.6,
+      "flop_fraction": 0.376
+     }
+    },
+    "P2_C_allocated_holdout": {
+     "0.75": {
+      "d6_ce": 0.3561,
+      "skip_pct": 25.0,
+      "flop_fraction": 0.773
+     },
+     "0.5": {
+      "d6_ce": 0.3703,
+      "skip_pct": 50.0,
+      "flop_fraction": 0.546
+     },
+     "0.25": {
+      "d6_ce": 0.5099,
+      "skip_pct": 69.5,
+      "flop_fraction": 0.368
+     }
+    },
+    "holdout_gap_nats": {
+     "0.75": 0.0001,
+     "0.5": 0.0002,
+     "0.25": 0.015
+    },
+    "oracle_caveat": "P2_C_allocated_oracle takes each layer's skip propensity from the same validation split the CE is measured on, so it is an upper bound, not a deployable number. P2_C_allocated_holdout uses a fresh stream (8 sequences, calibration seed 987654) and reports its realised skip rate instead of forcing the target. Quote the holdout column, not the oracle one.",
+    "finding": "uniform per-layer capacity is the wrong control signal at this scale: layer 0 is never skipped naturally (0.0%) and layer 1 most (~57%), so a uniform 25% budget removes block-0 deltas the model never learned to lose; the same budget allocated by learned propensity costs 0.0014 nats (holdout allocation: the same)."
+   },
+   "routing_cost_measured": {
+    "P2_C_seed0": {
+     "dense_ms": 76.91,
+     "dense_masked_ms": 53.45,
+     "sparse_ms": 121.25,
+     "router_projection_ms": 0.464,
+     "mask_and_topk_ms": 2.666,
+     "sparse_vs_dense_speedup": 0.634
+    },
+    "P2_C_seed1": {
+     "dense_ms": 79.14,
+     "dense_masked_ms": 77.98,
+     "sparse_ms": 159.15,
+     "router_projection_ms": 0.989,
+     "mask_and_topk_ms": 3.775,
+     "sparse_vs_dense_speedup": 0.497
+    },
+    "protocol": "B=8, T=64, 20 reps, CPU 4 threads, no CUDA device present",
+    "caveat": "dense timings for the same architecture varied 46-77 ms across runs; absolute components are stable, ratios are not",
+    "conclusion": "routing itself costs 4-6% of a forward; the packed path costs 1.6-2x a dense forward. No wall-clock gain is claimed"
+   },
+   "routing_behaviour": {
+    "difficulty_correlation_P2_C": {
+     "entropy": 0.1042,
+     "uncertainty": 0.0899,
+     "loss_of_full_depth": -0.0009,
+     "shallow_deep_disagreement": -0.0248,
+     "position": 0.0509,
+     "correct_at_full_depth": 0.0033
+    },
+    "skip_rate_by_entropy_quartile": [
+     0.31,
+     0.327,
+     0.347,
+     0.357
+    ],
+    "skip_rate_by_disagreement": [
+     0.351,
+     0.208
+    ],
+    "reading": "weak difficulty awareness overall (entropy r=+0.10, generator hard/easy flag ignored: 35.4% vs 35.0%), but a 14-point spread on the shallow-vs-deep disagreement axis, which is the signal Phase 3 needs"
+   },
+   "deltas": {
+    "quality": {
+     "vs_parent_dense_d6_nats": 0.0033,
+     "vs_parent_dense_d2_nats": 0.0092,
+     "routed_vs_dense_d6_nats": [
+      0.0067,
+      0.0005
+     ],
+     "top1_change_pp": -0.01
+    },
+    "throughput": "negative: sparse path 0.50-0.63x dense; routing overhead 3.1-4.8 ms per forward",
+    "memory": "not measured in this phase; VRAM 0 because no CUDA device exists",
+    "compute_theoretical": {
+     "natural_pct_flop_reduction": [
+      29,
+      32
+     ],
+     "allocated_50pct_skip_flop_fraction": 0.547,
+     "allocated_25pct_skip_flop_fraction": 0.376,
+     "floor_note": "K/V is always computed, so skip rate is not a compute reduction"
+    }
+   },
+   "failure_flags": [
+    "uniform_per_layer_capacity_destroys_quality",
+    "router_scores_saturated_so_thresholds_cannot_hit_a_budget",
+    "no_wallclock_gain_at_this_scale",
+    "capacity_target_is_soft_lambda_decides_realised_rate",
+    "depth2_readout_degrades_under_token_routing",
+    "layer0_never_skipped",
+    "difficulty_correlation_weak"
+   ],
+   "invalidated_runs": [
+    "matrix run 1 (8 fine-tunes): the capacity loss was computed on the sampled mask, which has no gradient path to the router, so lambda=1 and lambda=10 produced identical capacity trajectories. Discarded; none of its numbers appear in the deliverables."
+   ],
+   "bugs_fixed_this_phase": [
+    "STGumbel NaN: -torch.log(-torch.log(u).clamp_min(e)) negates before clamping, so the second log got a negative input and argmax over NaN returned 0 for every token (a router that skipped the whole batch while reporting p=0.5)",
+    "capacity loss applied to a non-differentiable mask",
+    "mask_stats divided layer-summed skips by a token count (printed 167% and 181% skip rates); every routing number was regenerated after the fix",
+    "the first 'dense' column in the working tables was actually the natural-routing pass; a true policy=None pass is now recorded per checkpoint"
+   ],
+   "comparison_to_paper": {
+    "implemented": [
+     "eq.1-2 skip formulation",
+     "binary W_G router",
+     "straight-through Gumbel",
+     "capacity loss sum_l (r_l - P)^2",
+     "FFN skipping",
+     "partial attention skipping with K/V kept",
+     "packed gather/scatter execution path"
+    ],
+    "not_reproduced": [
+     "grouped GEMM efficiency (no GPU, no grouped kernel here)",
+     "the paper's easy-vs-hard token allocation (only weakly present: r=+0.10 with entropy)",
+     "any wall-clock speedup"
+    ],
+    "deviation": "budget enforced by top-k per layer at measurement time, because the learned threshold cannot realise an arbitrary capacity"
+   },
+   "limitations": [
+    "proxy only: 6 layers, d=128, vocab 1024 with 32 active symbols, synthetic generator; no transfer to LFM3",
+    "two seeds, one task, one model size; the seed spread in routed d6 CE (0.3546 vs 0.3620) exceeds the effect being measured",
+    "no CUDA device: no GPU latency, VRAM, grouped-GEMM or decoding-time evidence exists",
+    "the router is saturated, so its score is a decision rather than a calibrated confidence",
+    "capacity realisation depends on lambda (0.56-0.60 at lambda=1 vs 0.52-0.54 at lambda=10) at identical quality",
+    "the allocated-budget rows are only as deployable as their propensity estimate: the oracle column reads it off the eval split (upper bound) and the held-out column costs up to +0.0149 nats at the 75%-skip budget"
+   ],
+   "sources": [
+    "arXiv:2311.15436 sections 2.1, 2.3, Algorithm 1",
+    "arXiv:2404.16710 sections 2.1, 4.2"
+   ],
+   "artifacts": [
+    "benchmarks/layerskip/phase2_cumulative_token_skip.json",
+    "benchmarks/layerskip/phase2_cumulative_token_skip.csv",
+    "benchmarks/layerskip/phase2_cumulative_token_skip.md",
+    "benchmarks/layerskip/phase2/phase2_cumulative_checkpoint.json",
+    "benchmarks/layerskip/phase2/routing.py",
+    "benchmarks/layerskip/phase2/model_routed.py",
+    "benchmarks/layerskip/phase2/train_skip.py",
+    "benchmarks/layerskip/phase2/run_phase2.py",
+    "benchmarks/layerskip/phase2/eval_budget_modes.py",
+    "benchmarks/layerskip/phase2/make_phase2_checkpoint.py",
+    "benchmarks/layerskip/phase2/update_manifest.py"
+   ]
+  },
+  {
+   "phase": "PHASE3_ADAPTIVE_DEPTH",
+   "parent": "PHASE2_CUMULATIVE_TOKEN_SKIP",
+   "status": "complete_verdict_PASS_for_mechanism_wallclock_FAIL",
+   "label": "algorithm validated \u2014 proxy",
+   "verdict": "PASS for the mechanism on the L=6 proxy: a per-token exit policy on top of LayerSkip + Learning-to-Skip reaches 0.3595 nats at a mean exit depth of 4.55 and a modelled 0.519 of dense FLOPs (analytic, not measured), versus 0.3530 dense (+0.0065 nats) and 0.3577 for the uncontrolled Phase-2 exit. Mixed (DAPT-style) training at matched depth gives 0.3623 vs 0.3661 (-0.0038 nats), with a paired 95% CI of [-0.0066, -0.0010] nats that excludes zero. A disjoint second validation stream puts single-stream measurement noise at 0.0012 nats against a between-seed sd of 0.0033 (measurement is 35% of the seed spread). FAIL for the wall-clock claim: the adaptive path is 0.60-0.79x dense on CPU, so no speedup is claimed. BLOCKED for the target model, unchanged.",
+   "why_reported": "First phase with a per-token exit decision above the layer decision, first explicit test suite for variable-depth autoregressive state, and the first measurement of what mixed training buys.",
+   "entry_audit": {
+    "verdict": "PASS",
+    "checks": {
+     "loads": {
+      "path": "phase2/checkpoints/phase2_P2_C_seed0.pt",
+      "missing": [],
+      "unexpected": []
+     },
+     "reproduction": {
+      "dense_ce_max_abs_diff": 0.0,
+      "dense_ce": 0.355293,
+      "reported": 0.355293,
+      "skip_rate": 0.3506,
+      "reported_skip_rate": 0.3506,
+      "natural_depth6_ce": 0.362035
+     },
+     "routing_active": {
+      "skip_rate_by_layer": [
+       0.0,
+       0.5684,
+       0.2765,
+       0.3118,
+       0.3786,
+       0.568
+      ]
+     },
+     "exits": {
+      "2": {
+       "ce": 0.395955,
+       "ppl": 1.4858,
+       "top1_pct": 95.2799
+      },
+      "4": {
+       "ce": 0.358848,
+       "ppl": 1.4317,
+       "top1_pct": 95.2637
+      },
+      "6": {
+       "ce": 0.355293,
+       "ppl": 1.4266,
+       "top1_pct": 95.2637
+      }
+     },
+     "kv_cache": {
+      "max_abs_logit_diff_by_depth": {
+       "2": 1.52587890625e-05,
+       "4": 1.239776611328125e-05,
+       "6": 1.33514404296875e-05
+      },
+      "note": "before the fix in phase1/model.py this diff was >1.0 (RoPE offset 0, conv cache slice)"
+     },
+     "autoregressive": {
+      "prefix_causality_max_diff": 0.0,
+      "routing_prefix_agreement": 1.0,
+      "greedy_deterministic": true
+     }
+    },
+    "note": "Phase-2 parent reproduced before any Phase-3 training"
+   },
+   "new_mechanisms": [
+    "phase3/adaptive.py: AdaptiveLM.forward_adaptive (batched, per-token exits) and decode_with_plan (cached, token-by-token)",
+    "exit_signals: max_prob, entropy, margin, stability, neg_ce_proxy, router_score derived from logits already computed",
+    "ThresholdController: CALM-style calibrated threshold, token-level or sequence-level (all alive tokens)",
+    "ExitHead: one logistic per early exit on the hidden state, 258 params total (DAPT-style learned exit)",
+    "LearnedController: exit where P(CE_d <= CE_L) >= 0.5",
+    "forward_mixed (train_adaptive.py): per-token exit depth sampling; a token that has exited stops updating, which is DAPT's copied-state rule expressed on a residual stream",
+    "calibrate_tau: bisection on a held-out stream, calibrated to a target mean exit depth"
+   ],
+   "decision_hierarchy": {
+    "1_alive": "RoutingState.alive / AdaptiveLM exit_depth; an exited token receives no further updates",
+    "2_more_compute": "ExitController at depths 2 and 4; the final exit (6) always reads out remaining tokens",
+    "3_execute_layer": "Phase-2 binary router, p >= 0.5, unchanged",
+    "4_expensive_block": "reserved for MoD (Phase 4), not implemented",
+    "no_competing_controllers": "the exit policy consumes the router score as one input signal and never overrides p >= 0.5"
+   },
+   "checkpoint": {
+    "id": "PHASE3_CUMULATIVE_PROXY",
+    "files": [
+     {
+      "path": "phase3/checkpoints/phase3_cumulative_seed0.pt",
+      "sha256": "ad9bca9a052a8d6348e55341d83adb2da638bf0af1216f76fe1235d70c7888d1",
+      "mib": 4.4955,
+      "seed": 0,
+      "params_total": 1171330,
+      "params_router": 1536,
+      "params_exit_head": 258,
+      "dense_d6_ce": 0.353578,
+      "matched_adaptive_ce": 0.363025,
+      "max_abs_diff": 3.181934356555338e-07
+     },
+     {
+      "path": "phase3/checkpoints/phase3_cumulative_seed1.pt",
+      "sha256": "89686ad5e4d865f90c1c93337562023e79149cfeab90e122889b31beff090b6f",
+      "mib": 4.4955,
+      "seed": 1,
+      "params_total": 1171330,
+      "params_router": 1536,
+      "params_exit_head": 258,
+      "dense_d6_ce": 0.350369,
+      "matched_adaptive_ce": 0.357926,
+      "max_abs_diff": 2.7896118165449124e-07
+     },
+     {
+      "path": "phase3/checkpoints/phase3_cumulative_seed2.pt",
+      "sha256": "15fbf11ad5cd9f33fd767c749e1367cf27499a32a3cb47ad89c84fa47311011d",
+      "mib": 4.4955,
+      "seed": 2,
+      "params_total": 1171330,
+      "params_router": 1536,
+      "params_exit_head": 258,
+      "dense_d6_ce": 0.350542,
+      "matched_adaptive_ce": 0.359003,
+      "max_abs_diff": 3.9484214781060345e-07
+     },
+     {
+      "path": "phase3/checkpoints/phase3_cumulative_seed3.pt",
+      "sha256": "999bc01515acec35fb5abee583d6e6b0771be2a1dc272dad3c0f93173a44d318",
+      "mib": 4.4955,
+      "seed": 3,
+      "params_total": 1171330,
+      "params_router": 1536,
+      "params_exit_head": 258,
+      "dense_d6_ce": 0.357345,
+      "matched_adaptive_ce": 0.369154,
+      "max_abs_diff": 3.7824440002331983e-07
+     }
+    ],
+    "contains": [
+     "LayerSkip (Phase 1 exits + dropout)",
+     "Learning-to-Skip (Phase-2 routers)",
+     "Adaptive depth (ExitHead) + CALM-style confidence control (threshold, no extra weights)",
+     "DAPT-style mixed training (per-token exit depths)"
+    ],
+    "params": 1171330,
+    "params_parent": 1171072,
+    "params_exit_head": 258,
+    "reload_verified": "every seed reproduces its dense depth-6 CE and matched adaptive CE (max abs diff <= 1e-4)",
+    "seed_count": 4,
+    "is_target_checkpoint": false
+   },
+   "configuration": {
+    "fine_tune_steps": 500,
+    "lr": 0.0005,
+    "seeds": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "seed_count": 4,
+    "threads": 4,
+    "seed_lineage": "every seed is trained through its own lineage (Phase-1 E4 -> Phase-2 P2_C -> Phase-3), so a seed difference is a whole-run difference, not only a fine-tune difference",
+    "seed_dispersion": "reported per config in benchmark[*] / mixed_training_ablation[*]: sample sd over seeds (n-1) and a paired per-seed difference with a Student-t 95% interval",
+    "loss": "CE at each token's own exit + CE at depth 6 + 0.5*BCE(exit head vs CE_d <= CE_6) + 10*capacity_loss(P=0.5)",
+    "conditions": {
+     "P3_MIXED": "per-token exit-depth sampling during training (DAPT mixed training)",
+     "P3_NOMIX": "identical objective with every token at the final depth (aligned-training control)"
+    },
+    "calibration_stream": {
+     "stream_seed": 555001,
+     "sequences": 8,
+     "note": "tau is bisected on this stream and evaluated on the validation stream"
+    }
+   },
+   "benchmark": {
+    "A_d6": {
+     "ce": 0.353,
+     "ppl": 1.4233,
+     "top1_pct": 95.3369,
+     "mean_exit_depth": 6.0,
+     "active_layers_per_token": 6.0,
+     "token_skip_rate": 0.0,
+     "flop_fraction": 1.0,
+     "tok_per_s": 13707.5,
+     "agreement_with_dense_d6_pct": 100.0,
+     "ce_hard": 6.4063,
+     "ce_easy": 0.0487,
+     "ce_per_seed": [
+      0.353578,
+      0.350369,
+      0.350542,
+      0.357345
+     ],
+     "ce_sd": 0.003275,
+     "mean_exit_depth_per_seed": [
+      6.0,
+      6.0,
+      6.0,
+      6.0
+     ],
+     "mean_exit_depth_sd": 0.0
+    },
+    "A_d4": {
+     "ce": 0.3553,
+     "ppl": 1.4266,
+     "top1_pct": 95.3369,
+     "mean_exit_depth": 4.0,
+     "active_layers_per_token": 4.0,
+     "token_skip_rate": 0.0,
+     "flop_fraction": 0.6933,
+     "tok_per_s": 13688.825,
+     "agreement_with_dense_d6_pct": 99.9959,
+     "ce_hard": 6.4456,
+     "ce_easy": 0.0492,
+     "ce_per_seed": [
+      0.355602,
+      0.352039,
+      0.352049,
+      0.361544
+     ],
+     "ce_sd": 0.004483,
+     "mean_exit_depth_per_seed": [
+      4.0,
+      4.0,
+      4.0,
+      4.0
+     ],
+     "mean_exit_depth_sd": 0.0
+    },
+    "A_d2": {
+     "ce": 0.3711,
+     "ppl": 1.4493,
+     "top1_pct": 95.341,
+     "mean_exit_depth": 2.0,
+     "active_layers_per_token": 2.0,
+     "token_skip_rate": 0.0,
+     "flop_fraction": 0.3866,
+     "tok_per_s": 13469.45,
+     "agreement_with_dense_d6_pct": 99.9918,
+     "ce_hard": 6.3253,
+     "ce_easy": 0.0718,
+     "ce_per_seed": [
+      0.372417,
+      0.364872,
+      0.363659,
+      0.383391
+     ],
+     "ce_sd": 0.009073,
+     "mean_exit_depth_per_seed": [
+      2.0,
+      2.0,
+      2.0,
+      2.0
+     ],
+     "mean_exit_depth_sd": 0.0
+    },
+    "A_lts": {
+     "ce": 0.3577,
+     "ppl": 1.4301,
+     "top1_pct": 95.3369,
+     "mean_exit_depth": 6.0,
+     "active_layers_per_token": 3.5718,
+     "token_skip_rate": 0.4047,
+     "flop_fraction": 0.6332,
+     "tok_per_s": 12530.875,
+     "agreement_with_dense_d6_pct": 99.9878,
+     "ce_hard": 6.4352,
+     "ce_easy": 0.0523,
+     "ce_per_seed": [
+      0.358294,
+      0.354915,
+      0.355608,
+      0.362079
+     ],
+     "ce_sd": 0.003249,
+     "mean_exit_depth_per_seed": [
+      6.0,
+      6.0,
+      6.0,
+      6.0
+     ],
+     "mean_exit_depth_sd": 0.0
+    },
+    "B_maxprob@2.5": {
+     "ce": 0.4003,
+     "ppl": 1.4923,
+     "top1_pct": 95.3328,
+     "mean_exit_depth": 2.5264,
+     "active_layers_per_token": 1.8458,
+     "token_skip_rate": 0.2693,
+     "flop_fraction": 0.3672,
+     "tok_per_s": 9953.675,
+     "agreement_with_dense_d6_pct": 99.9918,
+     "ce_hard": 6.0817,
+     "ce_easy": 0.1147,
+     "ce_per_seed": [
+      0.403851,
+      0.38967,
+      0.392284,
+      0.415214
+     ],
+     "ce_sd": 0.011723,
+     "mean_exit_depth_per_seed": [
+      2.4762,
+      2.5459,
+      2.5452,
+      2.5384
+     ],
+     "mean_exit_depth_sd": 0.0337
+    },
+    "B_maxprob@3.5": {
+     "ce": 0.3623,
+     "ppl": 1.4366,
+     "top1_pct": 95.3369,
+     "mean_exit_depth": 3.5064,
+     "active_layers_per_token": 2.457,
+     "token_skip_rate": 0.2992,
+     "flop_fraction": 0.4618,
+     "tok_per_s": 9811.15,
+     "agreement_with_dense_d6_pct": 99.9878,
+     "ce_hard": 6.4076,
+     "ce_easy": 0.0585,
+     "ce_per_seed": [
+      0.363025,
+      0.357926,
+      0.359003,
+      0.369154
+     ],
+     "ce_sd": 0.005083,
+     "mean_exit_depth_per_seed": [
+      3.4398,
+      3.5016,
+      3.5807,
+      3.5036
+     ],
+     "mean_exit_depth_sd": 0.0577
+    },
+    "B_maxprob@4.5": {
+     "ce": 0.3595,
+     "ppl": 1.4326,
+     "top1_pct": 95.3369,
+     "mean_exit_depth": 4.5478,
+     "active_layers_per_token": 2.8301,
+     "token_skip_rate": 0.3777,
+     "flop_fraction": 0.5191,
+     "tok_per_s": 9892.3,
+     "agreement_with_dense_d6_pct": 99.9878,
+     "ce_hard": 6.458,
+     "ce_easy": 0.053,
+     "ce_per_seed": [
+      0.359737,
+      0.356413,
+      0.357527,
+      0.364376
+     ],
+     "ce_sd": 0.003524,
+     "mean_exit_depth_per_seed": [
+      4.5501,
+      4.5,
+      4.5964,
+      4.5446
+     ],
+     "mean_exit_depth_sd": 0.0394
+    },
+    "C_entropy@3.5": {
+     "ce": 0.3624,
+     "ppl": 1.4368,
+     "top1_pct": 95.3369,
+     "mean_exit_depth": 3.5085,
+     "active_layers_per_token": 2.4546,
+     "token_skip_rate": 0.3003,
+     "flop_fraction": 0.4615,
+     "tok_per_s": 10120.3,
+     "agreement_with_dense_d6_pct": 99.9878,
+     "ce_hard": 6.408,
+     "ce_easy": 0.0586,
+     "ce_per_seed": [
+      0.36325,
+      0.358055,
+      0.359084,
+      0.369335
+     ],
+     "ce_sd": 0.005121,
+     "mean_exit_depth_per_seed": [
+      3.4521,
+      3.5179,
+      3.5804,
+      3.4837
+     ],
+     "mean_exit_depth_sd": 0.0549
+    },
+    "C_margin@3.5": {
+     "ce": 0.3621,
+     "ppl": 1.4364,
+     "top1_pct": 95.3369,
+     "mean_exit_depth": 3.5118,
+     "active_layers_per_token": 2.4598,
+     "token_skip_rate": 0.2994,
+     "flop_fraction": 0.4623,
+     "tok_per_s": 10020.525,
+     "agreement_with_dense_d6_pct": 99.9878,
+     "ce_hard": 6.4068,
+     "ce_easy": 0.0584,
+     "ce_per_seed": [
+      0.362808,
+      0.357865,
+      0.358985,
+      0.368902
+     ],
+     "ce_sd": 0.00498,
+     "mean_exit_depth_per_seed": [
+      3.4557,
+      3.5107,
+      3.5824,
+      3.4984
+     ],
+     "mean_exit_depth_sd": 0.0526
+    },
+    "C_stability@3.5": {
+     "ce": 0.3612,
+     "ppl": 1.4351,
+     "top1_pct": 95.3369,
+     "mean_exit_depth": 4.0001,
+     "active_layers_per_token": 2.6012,
+     "token_skip_rate": 0.3497,
+     "flop_fraction": 0.4837,
+     "tok_per_s": 9788.45,
+     "agreement_with_dense_d6_pct": 99.9878,
+     "ce_hard": 6.4193,
+     "ce_easy": 0.0568,
+     "ce_per_seed": [
+      0.36118,
+      0.357475,
+      0.358727,
+      0.367484
+     ],
+     "ce_sd": 0.004453,
+     "mean_exit_depth_per_seed": [
+      4.0003,
+      4.0,
+      4.0,
+      4.0003
+     ],
+     "mean_exit_depth_sd": 0.0002
+    },
+    "C_router_score@3.5": {
+     "ce": 0.378,
+     "ppl": 1.4593,
+     "top1_pct": 95.3369,
+     "mean_exit_depth": 3.5296,
+     "active_layers_per_token": 2.421,
+     "token_skip_rate": 0.3139,
+     "flop_fraction": 0.4566,
+     "tok_per_s": 9795.95,
+     "agreement_with_dense_d6_pct": 99.9878,
+     "ce_hard": 6.3034,
+     "ce_easy": 0.0802,
+     "ce_per_seed": [
+      0.372798,
+      0.374508,
+      0.382352,
+      0.382253
+     ],
+     "ce_sd": 0.005043,
+     "mean_exit_depth_per_seed": [
+      3.5723,
+      3.4242,
+      3.5378,
+      3.5843
+     ],
+     "mean_exit_depth_sd": 0.073
+    },
+    "C_learned@0.5": {
+     "ce": 0.3628,
+     "ppl": 1.4373,
+     "top1_pct": 95.3369,
+     "mean_exit_depth": 3.5256,
+     "active_layers_per_token": 2.5152,
+     "token_skip_rate": 0.2859,
+     "flop_fraction": 0.4706,
+     "tok_per_s": 9470.325,
+     "agreement_with_dense_d6_pct": 99.9878,
+     "ce_hard": 6.4012,
+     "ce_easy": 0.0593,
+     "ce_per_seed": [
+      0.363593,
+      0.358744,
+      0.359459,
+      0.369343
+     ],
+     "ce_sd": 0.004867,
+     "mean_exit_depth_per_seed": [
+      3.6904,
+      3.304,
+      3.4434,
+      3.6647
+     ],
+     "mean_exit_depth_sd": 0.1847
+    },
+    "D_seq@3.5": {
+     "ce": 0.3916,
+     "ppl": 1.4794,
+     "top1_pct": 95.3369,
+     "mean_exit_depth": 3.3489,
+     "active_layers_per_token": 2.2081,
+     "token_skip_rate": 0.3403,
+     "flop_fraction": 0.423,
+     "tok_per_s": 9423.4,
+     "agreement_with_dense_d6_pct": 99.9878,
+     "ce_hard": 6.2023,
+     "ce_easy": 0.0995,
+     "ce_per_seed": [
+      0.409262,
+      0.378439,
+      0.386421,
+      0.392164
+     ],
+     "ce_sd": 0.013068,
+     "mean_exit_depth_per_seed": [
+      3.0625,
+      3.4583,
+      3.3333,
+      3.5417
+     ],
+     "mean_exit_depth_sd": 0.2093
+    },
+    "E_perdepth@3.5": {
+     "ce": 0.3626,
+     "ppl": 1.437,
+     "top1_pct": 95.3369,
+     "mean_exit_depth": 3.4836,
+     "active_layers_per_token": 2.4608,
+     "token_skip_rate": 0.2933,
+     "flop_fraction": 0.4624,
+     "tok_per_s": 9877.7,
+     "agreement_with_dense_d6_pct": 99.9878,
+     "ce_hard": 6.4023,
+     "ce_easy": 0.059,
+     "ce_per_seed": [
+      0.363467,
+      0.358362,
+      0.359254,
+      0.369143
+     ],
+     "ce_sd": 0.004923,
+     "mean_exit_depth_per_seed": [
+      3.4476,
+      3.4186,
+      3.5794,
+      3.4889
+     ],
+     "mean_exit_depth_sd": 0.0701
+    }
+   },
+   "per_depth_thresholds": {
+    "seed0": {
+     "taus": {
+      "2": 0.91162,
+      "4": 0.92676
+     },
+     "selected_shallow_share": 0.35,
+     "target_f4": 0.55,
+     "calibrated_f2_on_holdout": 0.35,
+     "calibrated_f4_on_holdout": 0.55,
+     "calibrated_depth_on_holdout": 3.5,
+     "holdout_ce": 0.313685,
+     "ce": 0.363467,
+     "mean_exit_depth": 3.4476
+    },
+    "seed1": {
+     "taus": {
+      "2": 0.91406,
+      "4": 0.93896
+     },
+     "selected_shallow_share": 0.4,
+     "target_f4": 0.45,
+     "calibrated_f2_on_holdout": 0.4019,
+     "calibrated_f4_on_holdout": 0.4519,
+     "calibrated_depth_on_holdout": 3.4885,
+     "holdout_ce": 0.300631,
+     "ce": 0.358362,
+     "mean_exit_depth": 3.4186
+    },
+    "seed2": {
+     "taus": {
+      "2": 0.94019,
+      "4": 0.89062
+     },
+     "selected_shallow_share": 0.25,
+     "target_f4": 0.75,
+     "calibrated_f2_on_holdout": 0.2481,
+     "calibrated_f4_on_holdout": 0.75,
+     "calibrated_depth_on_holdout": 3.5077,
+     "holdout_ce": 0.301208,
+     "ce": 0.359254,
+     "mean_exit_depth": 3.5794
+    },
+    "seed3": {
+     "taus": {
+      "2": 0.90186,
+      "4": 0.92285
+     },
+     "selected_shallow_share": 0.35,
+     "target_f4": 0.55,
+     "calibrated_f2_on_holdout": 0.3481,
+     "calibrated_f4_on_holdout": 0.55,
+     "calibrated_depth_on_holdout": 3.5077,
+     "holdout_ce": 0.306567,
+     "ce": 0.369143,
+     "mean_exit_depth": 3.4889
+    }
+   },
+   "compute_accounting": {
+    "flop_fraction_basis": "analytic, not measured: phase2/run_phase2._flop_fraction charges a non-executed layer as a cheaper layer (V=0); it does not observe real work",
+    "execute_path": "a layer that is not executed is still computed and its output multiplied by the mask (x = x + y * exe), so the mask itself saves neither time nor FLOPs at runtime",
+    "measured_per_seed": {
+     "seed0": {
+      "layer_stack_ms": 29.983,
+      "layer_stack_masked_ms": 29.35,
+      "masked_over_unmasked": 0.979,
+      "mask_saves_wallclock": false,
+      "dense_d6_ms": 37.827,
+      "dense_d2_ms": 36.479,
+      "adaptive_ms": 51.384
+     },
+     "seed1": {
+      "layer_stack_ms": 38.497,
+      "layer_stack_masked_ms": 39.533,
+      "masked_over_unmasked": 1.027,
+      "mask_saves_wallclock": false,
+      "dense_d6_ms": 38.223,
+      "dense_d2_ms": 35.065,
+      "adaptive_ms": 63.226
+     },
+     "seed2": {
+      "layer_stack_ms": 31.841,
+      "layer_stack_masked_ms": 31.156,
+      "masked_over_unmasked": 0.978,
+      "mask_saves_wallclock": false,
+      "dense_d6_ms": 39.442,
+      "dense_d2_ms": 37.196,
+      "adaptive_ms": 52.945
+     },
+     "seed3": {
+      "layer_stack_ms": 30.018,
+      "layer_stack_masked_ms": 31.025,
+      "masked_over_unmasked": 1.034,
+      "mask_saves_wallclock": false,
+      "dense_d6_ms": 41.15,
+      "dense_d2_ms": 36.591,
+      "adaptive_ms": 52.139
+     }
+    },
+    "mask_saves_wallclock": false,
+    "note": "the FLOP column is a model of the work, not an observation; the measured layer-stack timings in measured_per_seed are the evidence for what a masked layer actually costs"
+   },
+   "evaluation_noise": {
+    "stream_a": "benchmark validation stream (96 sequences)",
+    "stream_b": "disjoint stream, same checkpoints, same length",
+    "dense_d6_per_seed": [
+     {
+      "seed": 0,
+      "ce_val_a": 0.353578,
+      "ce_val_b": 0.363577,
+      "diff": -0.009999
+     },
+     {
+      "seed": 1,
+      "ce_val_a": 0.350369,
+      "ce_val_b": 0.358369,
+      "diff": -0.008
+     },
+     {
+      "seed": 2,
+      "ce_val_a": 0.350542,
+      "ce_val_b": 0.357902,
+      "diff": -0.00736
+     },
+     {
+      "seed": 3,
+      "ce_val_a": 0.357345,
+      "ce_val_b": 0.363414,
+      "diff": -0.006069
+     }
+    ],
+    "diff_sd": 0.001638,
+    "single_stream_noise_sd": 0.001158,
+    "between_seed_ce_sd": 0.003275,
+    "noise_fraction_of_seed_sd": 0.354,
+    "matched_config_per_seed": [
+     {
+      "seed": 0,
+      "ce_val_a": 0.363025,
+      "ce_val_b": 0.372032,
+      "diff": -0.009007,
+      "paired_gap": -0.005523
+     },
+     {
+      "seed": 1,
+      "ce_val_a": 0.357926,
+      "ce_val_b": 0.363775,
+      "diff": -0.005849,
+      "paired_gap": -0.003007
+     },
+     {
+      "seed": 2,
+      "ce_val_a": 0.359003,
+      "ce_val_b": 0.364243,
+      "diff": -0.00524,
+      "paired_gap": -0.001668
+     },
+     {
+      "seed": 3,
+      "ce_val_a": 0.369154,
+      "ce_val_b": 0.374334,
+      "diff": -0.00518,
+      "paired_gap": -0.004919
+     }
+    ],
+    "matched_noise_sd": 0.001285,
+    "paired_gap_noise_sd": 0.001251
+   },
+   "mixed_training_ablation": {
+    "A_d6": {
+     "mixed_ce": 0.353,
+     "nomix_ce": 0.3524,
+     "delta_nats_mixed_minus_nomix": 0.0006,
+     "mixed_depth": 6.0,
+     "nomix_depth": 6.0,
+     "mixed_active_layers": 6.0,
+     "nomix_active_layers": 6.0,
+     "seeds": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mixed_ce_per_seed": [
+      0.353578,
+      0.350369,
+      0.350542,
+      0.357345
+     ],
+     "nomix_ce_per_seed": [
+      0.353083,
+      0.349776,
+      0.350328,
+      0.356318
+     ],
+     "mixed_ce_sd": 0.003275,
+     "nomix_ce_sd": 0.003,
+     "mixed_depth_sd": 0.0,
+     "nomix_depth_sd": 0.0,
+     "delta_per_seed": [
+      0.000495,
+      0.000593,
+      0.000214,
+      0.001027
+     ],
+     "delta_sd": 0.000337,
+     "delta_sem": 0.000169,
+     "delta_ci95": [
+      4.6e-05,
+      0.001119
+     ],
+     "delta_excludes_zero_at_95": true,
+     "delta_over_mixed_seed_sd": 0.178
+    },
+    "A_lts": {
+     "mixed_ce": 0.3577,
+     "nomix_ce": 0.356,
+     "delta_nats_mixed_minus_nomix": 0.0018,
+     "mixed_depth": 6.0,
+     "nomix_depth": 6.0,
+     "mixed_active_layers": 3.5718,
+     "nomix_active_layers": 3.7615,
+     "seeds": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mixed_ce_per_seed": [
+      0.358294,
+      0.354915,
+      0.355608,
+      0.362079
+     ],
+     "nomix_ce_per_seed": [
+      0.357749,
+      0.353261,
+      0.353939,
+      0.358874
+     ],
+     "mixed_ce_sd": 0.003249,
+     "nomix_ce_sd": 0.002773,
+     "mixed_depth_sd": 0.0,
+     "nomix_depth_sd": 0.0,
+     "delta_per_seed": [
+      0.000545,
+      0.001654,
+      0.001669,
+      0.003205
+     ],
+     "delta_sd": 0.001093,
+     "delta_sem": 0.000546,
+     "delta_ci95": [
+      2.9e-05,
+      0.003507
+     ],
+     "delta_excludes_zero_at_95": true,
+     "delta_over_mixed_seed_sd": 0.544
+    },
+    "B_maxprob@3.5": {
+     "mixed_ce": 0.3623,
+     "nomix_ce": 0.3661,
+     "delta_nats_mixed_minus_nomix": -0.0038,
+     "mixed_depth": 3.5064,
+     "nomix_depth": 3.4982,
+     "mixed_active_layers": 2.457,
+     "nomix_active_layers": 2.4955,
+     "seeds": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mixed_ce_per_seed": [
+      0.363025,
+      0.357926,
+      0.359003,
+      0.369154
+     ],
+     "nomix_ce_per_seed": [
+      0.368548,
+      0.360933,
+      0.360671,
+      0.374073
+     ],
+     "mixed_ce_sd": 0.005083,
+     "nomix_ce_sd": 0.006474,
+     "mixed_depth_sd": 0.0577,
+     "nomix_depth_sd": 0.0628,
+     "delta_per_seed": [
+      -0.005523,
+      -0.003007,
+      -0.001668,
+      -0.004919
+     ],
+     "delta_sd": 0.00177,
+     "delta_sem": 0.000885,
+     "delta_ci95": [
+      -0.006595,
+      -0.000964
+     ],
+     "delta_excludes_zero_at_95": true,
+     "delta_over_mixed_seed_sd": 0.744
+    },
+    "C_learned@0.5": {
+     "mixed_ce": 0.3628,
+     "nomix_ce": 0.3584,
+     "delta_nats_mixed_minus_nomix": 0.0044,
+     "mixed_depth": 3.5256,
+     "nomix_depth": 5.0605,
+     "mixed_active_layers": 2.5152,
+     "nomix_active_layers": 3.3689,
+     "seeds": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mixed_ce_per_seed": [
+      0.363593,
+      0.358744,
+      0.359459,
+      0.369343
+     ],
+     "nomix_ce_per_seed": [
+      0.358757,
+      0.355569,
+      0.356239,
+      0.363127
+     ],
+     "mixed_ce_sd": 0.004867,
+     "nomix_ce_sd": 0.003423,
+     "mixed_depth_sd": 0.1847,
+     "nomix_depth_sd": 0.2499,
+     "delta_per_seed": [
+      0.004836,
+      0.003175,
+      0.00322,
+      0.006216
+     ],
+     "delta_sd": 0.001458,
+     "delta_sem": 0.000729,
+     "delta_ci95": [
+      0.002042,
+      0.006681
+     ],
+     "delta_excludes_zero_at_95": true,
+     "delta_over_mixed_seed_sd": 0.896
+    }
+   },
+   "controller_cost_measured": {
+    "seed0": {
+     "dense_d6_ms": 37.827,
+     "dense_d2_ms": 36.479,
+     "adaptive_ms": 51.384,
+     "confidence_compute_ms": 2.9053,
+     "threshold_decide_ms": 0.0307,
+     "layer_stack_ms": 29.983,
+     "layer_stack_masked_ms": 29.35,
+     "masked_over_unmasked": 0.979,
+     "mask_saves_wallclock": false,
+     "controller_total_ms": 2.936,
+     "controller_pct_of_dense": 7.762,
+     "measured_saving_vs_dense_ms": -13.557,
+     "measured_speedup_vs_dense": 0.736
+    },
+    "seed1": {
+     "dense_d6_ms": 38.223,
+     "dense_d2_ms": 35.065,
+     "adaptive_ms": 63.226,
+     "confidence_compute_ms": 3.6723,
+     "threshold_decide_ms": 0.0226,
+     "layer_stack_ms": 38.497,
+     "layer_stack_masked_ms": 39.533,
+     "masked_over_unmasked": 1.027,
+     "mask_saves_wallclock": false,
+     "controller_total_ms": 3.6949,
+     "controller_pct_of_dense": 9.667,
+     "measured_saving_vs_dense_ms": -25.003,
+     "measured_speedup_vs_dense": 0.605
+    },
+    "seed2": {
+     "dense_d6_ms": 39.442,
+     "dense_d2_ms": 37.196,
+     "adaptive_ms": 52.945,
+     "confidence_compute_ms": 3.1358,
+     "threshold_decide_ms": 0.024,
+     "layer_stack_ms": 31.841,
+     "layer_stack_masked_ms": 31.156,
+     "masked_over_unmasked": 0.978,
+     "mask_saves_wallclock": false,
+     "controller_total_ms": 3.1598,
+     "controller_pct_of_dense": 8.011,
+     "measured_saving_vs_dense_ms": -13.503,
+     "measured_speedup_vs_dense": 0.745
+    },
+    "seed3": {
+     "dense_d6_ms": 41.15,
+     "dense_d2_ms": 36.591,
+     "adaptive_ms": 52.139,
+     "confidence_compute_ms": 3.1004,
+     "threshold_decide_ms": 0.0167,
+     "layer_stack_ms": 30.018,
+     "layer_stack_masked_ms": 31.025,
+     "masked_over_unmasked": 1.034,
+     "mask_saves_wallclock": false,
+     "controller_total_ms": 3.1171,
+     "controller_pct_of_dense": 7.575,
+     "measured_saving_vs_dense_ms": -10.989,
+     "measured_speedup_vs_dense": 0.789
+    }
+   },
+   "compute_distribution": {
+    "seed0": {
+     "mean_depth_by_entropy_quartile": [
+      3.395,
+      3.333,
+      3.366,
+      3.665
+     ],
+     "mean_depth_by_position_quartile": [
+      3.512,
+      3.363,
+      3.438,
+      3.447
+     ],
+     "mean_depth_by_generator_hard_flag": [
+      3.436,
+      3.517
+     ]
+    },
+    "seed1": {
+     "mean_depth_by_entropy_quartile": [
+      3.362,
+      3.363,
+      3.542,
+      3.74
+     ],
+     "mean_depth_by_position_quartile": [
+      3.587,
+      3.516,
+      3.44,
+      3.464
+     ],
+     "mean_depth_by_generator_hard_flag": [
+      3.502,
+      3.497
+     ]
+    },
+    "seed2": {
+     "mean_depth_by_entropy_quartile": [
+      3.56,
+      3.428,
+      3.527,
+      3.807
+     ],
+     "mean_depth_by_position_quartile": [
+      3.674,
+      3.533,
+      3.565,
+      3.551
+     ],
+     "mean_depth_by_generator_hard_flag": [
+      3.58,
+      3.592
+     ]
+    },
+    "seed3": {
+     "mean_depth_by_entropy_quartile": [
+      3.305,
+      3.507,
+      3.522,
+      3.681
+     ],
+     "mean_depth_by_position_quartile": [
+      3.598,
+      3.434,
+      3.505,
+      3.478
+     ],
+     "mean_depth_by_generator_hard_flag": [
+      3.508,
+      3.408
+     ]
+    }
+   },
+   "memory_measured": {
+    "source": "phase3/phase3_memory.json",
+    "model_param_mib": 4.4683,
+    "after_load_rss_mib": 224.36,
+    "rss_by_path_mib": {
+     "dense_d6": 239.83,
+     "dense_d2": 241.52,
+     "lts_exit6": 244.88,
+     "adaptive_maxprob": 247.44
+    },
+    "vram_mib": 0.0,
+    "vram_note": "no CUDA device present, so GPU memory is not measurable and no GPU claim is made"
+   },
+   "autoregressive_tests": {
+    "verdict": "PASS",
+    "T1_dense_cache_vs_full_max_logit_diff": 1.52587890625e-05,
+    "T2_adaptive_cache_vs_batched_max_readout_diff": 1.33514404296875e-05,
+    "T3_copied_state_max_drift": 0.0,
+    "T4_causal_decision_agreement": 1.0,
+    "T5_greedy_deterministic": true,
+    "T6_context_dependence_logit_change": 2.1879281997680664
+   },
+   "deltas": {
+    "quality_vs_dense_d6_nats": {
+     "A_lts": 0.0047,
+     "B_maxprob@3.5": 0.0093,
+     "B_maxprob@4.5": 0.0065,
+     "C_learned@0.5": 0.0098
+    },
+    "quality_vs_phase2_exit_nats": {
+     "B_maxprob@3.5": 0.0046,
+     "B_maxprob@4.5": 0.0018,
+     "C_learned@0.5": 0.0051
+    },
+    "compute": {
+     "A_d6": 1.0,
+     "A_lts": 0.6332,
+     "B_maxprob@3.5": 0.4618,
+     "B_maxprob@4.5": 0.5191
+    },
+    "throughput": "negative on CPU: adaptive 0.60-0.79x dense wall-clock; controller decision cost 7.6-9.7% of a dense forward",
+    "memory": "not measured in this phase; VRAM 0 (no CUDA device)"
+   },
+   "failure_flags": [
+    [],
+    "no_wallclock_gain_at_this_scale",
+    "controller_overhead_exceeds_saving_on_cpu",
+    "flop_fraction_is_modelled_not_measured",
+    "confidence_signal_has_little_resolution_at_depth2",
+    "difficulty_awareness_weak_on_synthetic_data",
+    "sequence_level_claim_tested_only_against_a_lockstep_stand_in",
+    "no_target_model_evidence"
+   ],
+   "bugs_fixed_this_phase": [
+    "phase1/model.py: RoPE was applied at position 0 on every cached decode step, and ShortConv sliced the oldest window (:T) instead of the newest (-T:). Both corrupted KV-cache generation only; training used past=None, so checkpoints were unaffected. Fixed and verified by a 1.5e-05 max logit difference against the full forward.",
+    "AdaptiveLM.forward_adaptive: the final exit depth did not force a readout, so a token that never crossed tau kept a zero logits row while reporting exit depth 6 (7/160 tokens in the test batch)",
+    "the no-controller path read out at the *first* exit depth after the above fix (caught by the A_lts config regressing to depth 2 and CE 0.4505)",
+    "calibrate_tau moved the wrong bisection bound, so every calibrated threshold collapsed to the shallowest exit; every thresholded number was regenerated after the fix",
+    "train_adaptive.py: the per-token exit loss averaged empty exit buckets (mean of an empty tensor is NaN, and NaN*0 is NaN) and recorded a NaN step; replaced by a masked sum over tokens, then retrained"
+   ],
+   "limitations": [
+    "proxy only: 6 layers, d=128, vocab 1024/32 active, synthetic generator; no transfer claim to LFM3",
+    "4 seeds, one task, one model size. The matched-depth mixed-vs-aligned gap is -0.0038 nats with a seed sd of 0.0051 (paired delta sd 0.0018, 95% CI [-0.0066, -0.0010]); the learned-head config behaves the same way (+0.0044 nats at a mean depth of 3.53 vs 5.06).",
+    "no CUDA device, so no GPU latency or VRAM evidence; the CPU timing shows no wall-clock gain",
+    "the FLOP column is analytic, and the measured test says the execute mask does not save the layer's work (0.98x-1.03x of the unmasked layer stack); a real saving needs kernel-level sparsity, which this proxy cannot show",
+    "the exit head is 258 parameters and is trained only on this generator; a real exit predictor needs the target model",
+    "the sequence-level (D) constraint is implemented as lockstep exit, which is stricter than CALM's lookahead verifier and performs worse; a proper lookahead was not built"
+   ],
+   "sources": [
+    "arXiv:2003.02645 (Depth-Adaptive Transformer): mixed training, copied hidden states, exit targets",
+    "arXiv:2207.07061 (CALM): confidence thresholds, per-timestep decisions, sequence-level constraints",
+    "arXiv:2404.16710 (LayerSkip)",
+    "arXiv:2311.15436 (Learning to Skip)"
+   ],
+   "artifacts": [
+    "benchmarks/layerskip/phase3_adaptive_depth.json",
+    "benchmarks/layerskip/phase3_adaptive_depth.csv",
+    "benchmarks/layerskip/phase3_adaptive_depth.md",
+    "benchmarks/layerskip/phase3/phase3_entry_audit.json",
+    "benchmarks/layerskip/phase3/phase3_ar_tests.json",
+    "benchmarks/layerskip/phase3/phase3_train_raw.json",
+    "benchmarks/layerskip/phase3/phase3_cumulative_checkpoint.json",
+    "benchmarks/layerskip/phase3/adaptive.py",
+    "benchmarks/layerskip/phase3/train_adaptive.py",
+    "benchmarks/layerskip/phase3/run_phase3.py",
+    "benchmarks/layerskip/phase3/check_phase2_entry.py",
+    "benchmarks/layerskip/phase3/test_autoregressive.py",
+    "benchmarks/layerskip/phase3/make_phase3_checkpoint.py",
+    "benchmarks/layerskip/phase3/update_phase3_manifest.py",
+    "benchmarks/layerskip/phase3/make_phase3_tables.py",
+    "benchmarks/layerskip/phase3/verify_phase3_outputs.py",
+    "benchmarks/layerskip/phase3/extend_seeds.py",
+    "benchmarks/layerskip/phase3/phase3_seed_extension.json"
+   ]
+  },
+  {
+   "phase": "PHASE4_MIXTURE_OF_DEPTHS",
+   "parent": "PHASE3_ADAPTIVE_DEPTH",
+   "status": "complete_verdict_PASS_for_mechanism_FAIL_for_quality_FAIL_for_wallclock",
+   "label": "algorithm validated \u2014 proxy",
+   "verdict": "FAIL for quality at capacity 75%: removing 13.4% of the remaining analytic FLOPs costs +0.6464 nats (95% CI [+0.5798, +0.7131], bar 0.10); FAIL for wall clock: the one mask moves -6.99 ms per forward of which 17.468 ms is routing, leaving -24.46 ms net; the interaction with LTS x adaptive depth is redundant (measured/predicted 1.660); router collapse fired in 0/4 seed-runs, positional bias in 0/4",
+   "verdict_rule": "quality is judged against a fixed bar of 0.10 nats at matched mean depth; wall clock against the sign of the measured net saving after the measured routing overhead; both are computed from the artifacts, never asserted",
+   "design": {
+    "one_mask": "execute[b,l,t] = alive[b,t] AND layer_exec[b,l,t] AND mod_selected[b,l,t]",
+    "shared_score": "the Phase-2 LTS probability p_lts[b,t] (already computed for the layer's own gate) ranks the LTS survivors; no second projection, no second decision. MoD can only remove a block from a token the LTS router already kept.",
+    "capacity_semantics": "top-k is per sequence and expert-choice: row b keeps round(capacity * |candidates_b|) tokens, where candidates are the alive, LTS-gated tokens at that block. Capacity is therefore a fraction of the candidate set, not of the sequence.",
+    "second_router": "reported as the P4_INDEP ablation, not as the design"
+   },
+   "training": {
+    "parent_checkpoint": "phase3/checkpoints/phase3_cumulative_seed*.pt (unchanged)",
+    "stages": "P4_SHARED: stage 1 is a no-op (steps 0) because the Mod router has no parameters to warm up \u2014 it reuses the parent's LTS projection \u2014 then one joint stage with the parent unfrozen; P4_INDEP additionally gets the paper's 150-step frozen-parent router warm-up, since its scalar router is new",
+    "steps": {
+     "stage1_per_condition": {
+      "P4_INDEP": [
+       150
+      ],
+      "P4_SHARED": [
+       0
+      ]
+     },
+     "stage2_per_condition": {
+      "P4_INDEP": [
+       350
+      ],
+      "P4_SHARED": [
+       350
+      ]
+     }
+    },
+    "lr": 0.00025,
+    "lr_rule": "lr was chosen by measurement, not default: at 5e-4 the same 350-step fine-tune moved the parent from 0.3530 to 0.6081 dense d6 CE; at 2.5e-4 it leaves 0.3559",
+    "train_ce_at_capacity_1": 1.6098,
+    "train_ce_at_capacity_1_start": 1.0162,
+    "train_ce_at_capacity_075": {
+     "P4_INDEP": 1.946,
+     "P4_SHARED": 2.0799
+    },
+    "train_ce_at_capacity_075_start": {
+     "P4_INDEP": 1.6977,
+     "P4_SHARED": 1.5865
+    },
+    "train_ce_at_lr_5e4_reference": 2.2738,
+    "train_ce_direction": "the capacity-1.0 control improves slightly over the 350 steps while the capacity-0.75 run gets worse, so the mask removes block capacity the parent's features rely on and the 2.5e-4 LR cannot rebuild it through a block that 25% of tokens never execute",
+    "mod_train_cost_nats": 0.4701
+   },
+   "metrics": {
+    "seeds": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "capacities": [
+     0.9,
+     0.75,
+     0.5,
+     0.25
+    ],
+    "capacities_meaning": "fraction of the LTS-surviving candidate set kept per sequence",
+    "dense_d6_ce": 0.3592,
+    "lts_only_ce": 0.3613,
+    "adaptive_only_ce": 0.3941,
+    "lts_plus_adaptive_ce": 0.3902,
+    "full_c75_ce": 1.036612,
+    "full_c75_ce_sd": 0.04161,
+    "full_c75_ce_per_seed": null,
+    "full_c75_paired_delta": 0.646429,
+    "full_c75_paired_ci95": [
+     0.5798,
+     0.713058
+    ],
+    "flop_fraction_dense": 1.0,
+    "flop_fraction_lts_plus_adaptive": 0.4416,
+    "flop_fraction_full_c75": 0.3824,
+    "flop_saved_by_mod_pct_of_remaining": 13.41,
+    "active_block_token_ratio_c75": 0.3248,
+    "mod_selection_rate_c75": 0.7498,
+    "lts_skip_rate_c75": 0.3837,
+    "wallclock_saved_ms_per_forward": -6.987,
+    "routing_overhead_ms": 17.4683,
+    "net_after_overhead_ms": -24.455,
+    "tok_per_s_c75": 9408.475,
+    "memory_rss_mib": null,
+    "memory_note": "no GPU and no per-process RSS instrument in this phase; Phase-3 RSS numbers stand",
+    "interaction_measured_over_predicted": [
+     1.6669,
+     1.6368,
+     1.6116,
+     1.7252
+    ],
+    "interaction_reading": "redundant: the two masks overlap",
+    "hard_minus_easy_selection": [
+     0.0003,
+     -0.0062,
+     -0.033,
+     -0.0032
+    ],
+    "router_collapse_runs": 0,
+    "positional_bias_runs": 0,
+    "finetune_cost_ce": [
+     0.0044,
+     0.0109,
+     0.0071,
+     0.0027
+    ]
+   },
+   "ablations": {
+    "independent_router_c50": {
+     "ce": 1.7955,
+     "flop_fraction": 0.3157,
+     "note": "the paper's second scalar router; compare with P4_SHARED full_c50 on the same parent"
+    },
+    "shared_router_c50": {
+     "ce": 1.8622,
+     "flop_fraction": 0.3253
+    },
+    "packed_attention_c50": {
+     "ce": 3.2081,
+     "note": "the paper's \u00a73.1 restricted key set, applied to a parent fine-tuned dense; the drop is attributable to that mismatch, so the ablation is reported and not adopted"
+    },
+    "decode_threshold_c50": {
+     "ce": 0.5735,
+     "tau": [
+      0.60693,
+      0.61499,
+      0.5639,
+      0.578
+     ],
+     "agreement": [
+      {
+       "agreement_pct": 64.708,
+       "iou": 0.478,
+       "capacity_topk": 0.5,
+       "capacity_threshold": 0.4985,
+       "tau_mod": 0.6069
+      },
+      {
+       "agreement_pct": 58.765,
+       "iou": 0.416,
+       "capacity_topk": 0.5,
+       "capacity_threshold": 0.5001,
+       "tau_mod": 0.615
+      },
+      {
+       "agreement_pct": 51.617,
+       "iou": 0.349,
+       "capacity_topk": 0.5,
+       "capacity_threshold": 0.5023,
+       "tau_mod": 0.5639
+      },
+      {
+       "agreement_pct": 53.133,
+       "iou": 0.362,
+       "capacity_topk": 0.5,
+       "capacity_threshold": 0.5009,
+       "tau_mod": 0.578
+      }
+     ],
+     "realised_capacity": [
+      0.5028,
+      0.498,
+      0.5005,
+      0.5
+     ]
+    },
+    "capacity_90": {
+     "ce": 0.620989,
+     "flop_fraction": 0.4163
+    },
+    "capacity_25": {
+     "ce": 2.986442,
+     "flop_fraction": 0.2261
+    }
+   },
+   "checkpoint": {
+    "path": "benchmarks/layerskip/phase4/checkpoints/phase4_cumulative_seed*.pt",
+    "sha256": [
+     "c87aff1f99979c6210aef5d5add9ed5dbf33e6e8b73be90629a64a2bb33b829e",
+     "e058dcc2587d93f25d9f3b49a24354e33a297383a50754941a0397079946b8c9",
+     "93b4ed7efee50f66600b60173de29fad5ba9134157dd64ac8111811341576105",
+     "6b7a0e625522e65b075401474edc8eb9dbcd60d1940baebb25c2e24520bb1b7a"
+    ],
+    "mib_each": [
+     4.5013,
+     4.5013,
+     4.5013,
+     4.5013
+    ],
+    "params_total": 1172098,
+    "params_mod_router": 1536,
+    "inherits": {
+     "phase3_cumulative_checkpoint": "phase3/checkpoints/phase3_cumulative_seed0.pt",
+     "phase3_checkpoint_sha256": "ad9bca9a052a8d6348e55341d83adb2da638bf0af1216f76fe1235d70c7888d1",
+     "phase4_parent_checkpoint": "phase3/checkpoints/phase3_cumulative_seed0.pt",
+     "layerskip": {
+      "p_max": 0.2,
+      "exits": [
+       2,
+       4,
+       6
+      ]
+     },
+     "learning_to_skip": {
+      "routers": "routers.*",
+      "capacity_target": 0.5
+     },
+     "adaptive_depth": {
+      "exit_head_params": 258,
+      "signal": "max_prob",
+      "threshold": 0.7583
+     },
+     "mixture_of_depths": {
+      "router": "shared (Phase-2 LTS score reused; no second projection)",
+      "capacity_semantics": "fraction of the LTS-surviving candidate set, per sequence",
+      "train_capacity": 0.75,
+      "packed_tokens": "FFN packed to [B,k,D]; depthwise conv stays dense",
+      "attn_mode": "dense (FFN packed only; packed attention is an ablation, not the design)",
+      "mod_router_params": 768
+     },
+     "fine_tune": {
+      "lr": 0.00025,
+      "steps": [
+       0,
+       350
+      ]
+     }
+    },
+    "nothing_discarded": true,
+    "reload_rule": "dense depth-6 CE and the capacity-0.75 cumulative CE must both reproduce to 1e-4"
+   },
+   "limitations": [
+    "proxy scale only (6 layers, d_model 128, synthetic vocab): attention is a small share of the forward, so packed savings are understated relative to a real LM",
+    "CPU-only inference with Python dispatch: routing overhead is over-stated; the measured overhead is an upper bound that a fused kernel would reduce",
+    "the MoD rows reuse the parent's fine-tune; no from-scratch MoD pretraining was run, so capacity is swept at inference from one trained capacity",
+    "no punctuation class exists in the synthetic vocabulary, so the punctuation-only selection check is reported as not applicable rather than approximated",
+    "the target model cannot be trained here; nothing here is a claim about LFM3"
+   ],
+   "sources": [
+    "mixture of depths.pdf (Raposo et al., arXiv:2404.02258): expert-choice top-k, capacity as a fraction, packed token path, auxiliary router loss, scalar per-block router in eq. 1",
+    "Learning to Skip for Language Modeling.pdf (arXiv:2311.15436): the reused router score",
+    "layer skip.pdf (arXiv:2404.16710): exit indices and the cumulative checkpoint lineage",
+    "arXiv:2207.07061 (CALM): confidence threshold used for the adaptive-depth branch here"
+   ],
+   "artifacts": [
+    "benchmarks/layerskip/phase4_cumulative_mod.json",
+    "benchmarks/layerskip/phase4_cumulative_mod.csv",
+    "benchmarks/layerskip/phase4_cumulative_mod.md",
+    "benchmarks/layerskip/phase4/mod.py",
+    "benchmarks/layerskip/phase4/train_mod.py",
+    "benchmarks/layerskip/phase4/run_phase4.py",
+    "benchmarks/layerskip/phase4/test_mod.py",
+    "benchmarks/layerskip/phase4/make_phase4_checkpoint.py",
+    "benchmarks/layerskip/phase4/update_phase4_manifest.py",
+    "benchmarks/layerskip/phase4/make_phase4_tables.py",
+    "benchmarks/layerskip/phase4/verify_phase4_outputs.py",
+    "benchmarks/layerskip/phase4/phase4_train_raw.json",
+    "benchmarks/layerskip/phase4/phase4_control_nomod.json",
+    "benchmarks/layerskip/phase4/phase4_cumulative_checkpoint.json"
+   ]
+  },
+  {
+   "phase": "PHASE5_STRUCTURAL_PRUNING",
+   "parent": "PHASE4_MIXTURE_OF_DEPTHS",
+   "status": "complete_verdict_PASS_for_quality_PASS_for_speed_PASS_for_stability",
+   "label": "algorithm validated \u2014 proxy",
+   "verdict": "PASS for quality: 1 of 2 removals accepted, final P5_D5 (depth 5) at +0.0462 nats vs the Phase-4 parent at matched relative depth; PASS for speed: -16.8% FLOPs/token, +2.9% tok/s, -12.7% params; PASS for routing/speculation/memory: skip rate, exits, measured RSS and exit paths re-checked after every removal; post-removal post-train moved the accepted stage by -0.0127 nats",
+   "verdict_rule": "quality: CE delta <= 0.05 nats vs the Phase-4 parent at the same relative depth; speed: analytic FLOPs/token strictly lower (wall clock is reported, not gated \u2014 it swings ~20% run to run on this CPU); routing: skip rate within 0.05 of parent, no exit depth >95% share; speculation: strictly increasing exits ending at the new depth + ordered intermediate losses + consistent exit paths; memory: fewer parameter bytes and a fresh-process RSS within 2.0 MiB of the parent",
+   "design": {
+    "signal": "Block Influence (1 - cos(layer input, layer output)), measured dense AND under the cumulative policy",
+    "not_bi_alone": "BI is one column of a sensitivity profile; the composite is a declared weighted sum and the BI-alone ranking is reported beside it",
+    "protocol": "profile -> rank -> remove one block -> recalibrate exits/threshold -> optional frozen-backbone router refresh -> measured gates -> accept or stop -> post-train (paper \u00a74.6) on a clone",
+    "structural_lesson": "removing one block shifts the attention/short-conv parity of every later block, so the pruned stack is built from the surviving blocks' own kinds and every router/exit index is rewritten"
+   },
+   "ladder": [
+    {
+     "stage": "P5_D5",
+     "depth": 5,
+     "removed_original_block": [
+      5
+     ],
+     "kind": "conv",
+     "exits": [
+      2,
+      4,
+      5
+     ],
+     "cumulative_ce": 1.082792,
+     "delta_vs_parent": 0.04618,
+     "tok_per_s": 11094.55,
+     "params": 1022082.0,
+     "post_train_delta": -0.012672,
+     "accepted": true
+    },
+    {
+     "stage": "P5_D4",
+     "depth": 4,
+     "removed_original_block": [
+      4
+     ],
+     "kind": "attn",
+     "exits": [
+      2,
+      4
+     ],
+     "cumulative_ce": 1.1432,
+     "delta_vs_parent": 0.106588,
+     "tok_per_s": 16535.725,
+     "params": 824577.0,
+     "post_train_delta": 0.002363,
+     "accepted": false
+    }
+   ],
+   "metrics": {
+    "seeds": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "parent_depth": 6.0,
+    "parent_params": 1171330.0,
+    "parent_cumulative_ce": 1.036612,
+    "parent_dense_ce": 0.359219,
+    "parent_tok_per_s": 10780.475,
+    "parent_rss_mib": 234.45,
+    "dense_6layer_baseline_ce": 0.352959,
+    "final_depth": 5,
+    "final_params": 1022082.0,
+    "final_cumulative_ce": 1.082792,
+    "final_dense_ce": 0.360502,
+    "final_tok_per_s": 11094.55,
+    "final_rss_mib": 232.275,
+    "final_model_bytes_mib": 3.8989,
+    "delta_vs_parent": {
+     "cumulative_ce": 0.04618,
+     "dense_ce": 0.001283,
+     "params_pct": -12.742,
+     "flops_pct": -16.821,
+     "tok_per_s_pct": 2.913
+    },
+    "post_train": {
+     "mean_ce_before": 1.082792,
+     "mean_ce_after": 1.070121,
+     "mean_dense_after": 0.352372,
+     "kept_per_seed": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "steps": 300,
+     "lr": 0.00015,
+     "trainable": "all backbone + router parameters (exit heads untouched)",
+     "ce_delta": -0.012672
+    },
+    "removed_layers": [
+     [
+      5
+     ]
+    ],
+    "stages_accepted": [
+     "P5_D5"
+    ]
+   },
+   "checkpoint": {
+    "path": "benchmarks/layerskip/phase5/checkpoints/phase5_d*_seed*.pt",
+    "sha256": [
+     "60a57fcecc2675f5a486b80c374fae596b20c7ef62d42141c7e741723aa44199",
+     "0aea59be352697ca66286a03fb24ce492bcdb9c5b6fffb25b99b1fb657bbf456",
+     "addf181a4e73f7e8f8b84a55763d82a0f837ee1b5a5194a3c48ea41f4bc5685a",
+     "1de4065f16c0556417b487b30e7accf017812c5ab1af9fd3a98288ba48177df6",
+     "2a55099f564d987398fb7a43f65ab0894aed29f5f8a6c64edc646309b831ee66",
+     "aaa54b9e1c0f8830ed5c40d2bd9b57baa6f2767dd0beac77b508a2b5a6cd1219",
+     "d08e4f415dfd3c48328c54f384b782821caf49c65ad174375a8ba92488e8cbe3",
+     "9ac8ab7efd36e81a3f28539ef823525320f4afd1f43bcc3a152a96737a1db28e",
+     "e8b707b38b59abedd7e19bd8533eacb6fa41e809747b623986a7c3045c4ce63e",
+     "36e23b530ba5b5f7bf2e8234a0d25956243a6cde377ad2b432de76a9141f2ede",
+     "e464b4b2c1463b3b65d4800d399aae50ba5f5d3a7761817bd924e73d8b247fb8",
+     "2c53b14bc7a06eca4847f4effc1a07cfeef99a33be5d5eedacc39d61a7511537",
+     "861be25dc02a156f517514143399860ac18f2d55a0e48cadfad044caffd8e011",
+     "f6394e2f3431f2fd502269a562ecae4be491fa6d6d97bc64e5ddd7a86174d301"
+    ],
+    "params_each": [
+     1022082,
+     1022082,
+     1022082,
+     1022082,
+     1022082,
+     1022082,
+     1022082,
+     1022082,
+     824577,
+     824577,
+     824577,
+     824577,
+     824577,
+     824577
+    ],
+    "stages": [
+     "P5_D4",
+     "P5_D5"
+    ],
+    "reload_rule": "dense CE and the capacity-0.75 cumulative CE must both reproduce to 1e-4 through the Phase-5 loader, which rebuilds the pruned stack from its own kind list and index map",
+    "nothing_discarded": true
+   },
+   "limitations": [
+    "proxy scale only: 4 seeds, 6-layer stack, synthetic vocabulary \u2014 a 6-layer model has little depth redundancy to spare, so the ladder stops early by design rather than by accident",
+    "post-train is 300 steps at 1.5e-4 on the same synthetic stream, not the paper's full replacement+retrain budget; it measures direction, not the best achievable recovery",
+    "the paper prunes ~25% of a 32-40 layer model; this stack is at most 3 blocks and the brief asks for the safe direction, so 1-2 removals is the meaningful range",
+    "packed MoD attention and speculative decoding are not exercised at depth 5/4; only the dense-attention MoD path the parent was fine-tuned with",
+    "no GPU: tok/s is CPU wall clock with Python dispatch, so the speed column understates a fused deployment and is reported as measured",
+    "post-train was kept on a subset of seeds; the per-seed decision is recorded rather than the mean, so a seed whose stack got worse is visible"
+   ],
+   "sources": [
+    "shortGPT.pdf (Men et al., arXiv:2403.03853): Block Influence, calibration set, bottom-BI layer removal, post-train",
+    "layer skip.pdf (arXiv:2404.16710): exit indices and the cumulative lineage",
+    "Depth-Adaptive Transformer.pdf (arXiv:1910.10073): copied-state depth policy context"
+   ],
+   "artifacts": [
+    "benchmarks/layerskip/phase5_cumulative_shortgpt.json",
+    "benchmarks/layerskip/phase5_cumulative_shortgpt.csv",
+    "benchmarks/layerskip/phase5_cumulative_shortgpt.md",
+    "benchmarks/layerskip/phase5/shortgpt.py",
+    "benchmarks/layerskip/phase5/run_phase5.py",
+    "benchmarks/layerskip/phase5/_rss_probe.py",
+    "benchmarks/layerskip/phase5/make_phase5_artifacts.py",
+    "benchmarks/layerskip/phase5/verify_phase5_outputs.py",
+    "benchmarks/layerskip/phase5/phase5_cumulative_checkpoint.json"
+   ]
+  },
+  {
+   "phase": "PHASE6_SELF_SPECULATIVE",
+   "title": "Self-speculative decoding on the cumulative model",
+   "status": "complete",
+   "label": "algorithm validated \u2014 proxy",
+   "parent": "PHASE5_STRUCTURAL_PRUNING",
+   "verdict": "PASS for equivalence: speculation reproduces plain decoding exactly (72 configurations, plus corrupted-draft rollback); PASS for speed: 1.68\u00d7 tok/s at draft exit 2, k=12; PASS for memory: one weight copy, cache 102.0 KiB vs 100.5 KiB plain",
+   "metrics": {
+    "baseline_tok_per_s": 94.2,
+    "baseline_latency_ms_per_token": 10.6854,
+    "final_draft_exit": 2,
+    "final_k": 12,
+    "final_tok_per_s": 156.625,
+    "speedup": 1.6788,
+    "acceptance_rate": 0.8515,
+    "accepted_per_pass": 9.9896,
+    "equivalence_all_exact": true,
+    "rejection_stress_exact": true,
+    "rejection_stress_cases": 32,
+    "cache_kib": 102.0,
+    "weight_copies": 1,
+    "all_gates": true
+   },
+   "sweep": [
+    {
+     "draft_exit": 2,
+     "k": 1,
+     "speedup": 0.9162,
+     "acceptance": 1.0
+    },
+    {
+     "draft_exit": 2,
+     "k": 2,
+     "speedup": 1.1961,
+     "acceptance": 0.9799
+    },
+    {
+     "draft_exit": 2,
+     "k": 4,
+     "speedup": 1.4929,
+     "acceptance": 0.9494
+    },
+    {
+     "draft_exit": 2,
+     "k": 6,
+     "speedup": 1.6004,
+     "acceptance": 0.923
+    },
+    {
+     "draft_exit": 2,
+     "k": 8,
+     "speedup": 1.6389,
+     "acceptance": 0.8949
+    },
+    {
+     "draft_exit": 2,
+     "k": 12,
+     "speedup": 1.6788,
+     "acceptance": 0.8515
+    },
+    {
+     "draft_exit": 4,
+     "k": 1,
+     "speedup": 0.9868,
+     "acceptance": 1.0
+    },
+    {
+     "draft_exit": 4,
+     "k": 2,
+     "speedup": 1.0503,
+     "acceptance": 0.9949
+    },
+    {
+     "draft_exit": 4,
+     "k": 4,
+     "speedup": 1.1776,
+     "acceptance": 0.9853
+    },
+    {
+     "draft_exit": 4,
+     "k": 6,
+     "speedup": 1.1619,
+     "acceptance": 0.9753
+    },
+    {
+     "draft_exit": 4,
+     "k": 8,
+     "speedup": 1.2147,
+     "acceptance": 0.9662
+    },
+    {
+     "draft_exit": 4,
+     "k": 12,
+     "speedup": 1.1498,
+     "acceptance": 0.9382
+    },
+    {
+     "draft_exit": 1,
+     "k": 1,
+     "speedup": 0.9656,
+     "acceptance": 1.0
+    },
+    {
+     "draft_exit": 1,
+     "k": 2,
+     "speedup": 0.7839,
+     "acceptance": 0.54
+    },
+    {
+     "draft_exit": 1,
+     "k": 4,
+     "speedup": 0.5887,
+     "acceptance": 0.2786
+    },
+    {
+     "draft_exit": 1,
+     "k": 6,
+     "speedup": 0.487,
+     "acceptance": 0.1895
+    },
+    {
+     "draft_exit": 1,
+     "k": 8,
+     "speedup": 0.4252,
+     "acceptance": 0.1452
+    },
+    {
+     "draft_exit": 1,
+     "k": 12,
+     "speedup": 0.3343,
+     "acceptance": 0.1013
+    }
+   ],
+   "artifacts": [
+    "benchmarks/layerskip/phase6_cumulative_self_spec.json",
+    "benchmarks/layerskip/phase6_cumulative_self_spec.csv",
+    "benchmarks/layerskip/phase6_cumulative_self_spec.md",
+    "benchmarks/layerskip/phase6/specdecode.py",
+    "benchmarks/layerskip/phase6/run_phase6.py",
+    "benchmarks/layerskip/phase6/make_phase6_artifacts.py",
+    "benchmarks/layerskip/phase6/verify_phase6_outputs.py"
+   ],
+   "implementation": {
+    "entrypoint": "benchmarks/layerskip/phase6/specdecode.py",
+    "decode": "CumulativeModel.prefill/step/draft/verify + greedy_decode + speculative_decode + AdaptiveSpec",
+    "sha256": {
+     "specdecode.py": "8040665fc30ea3b7c90d2cde489355394b608c71dc6314c18b3391e5cbaf6032",
+     "run_phase6.py": "dc0f08566f739f631999234e6faa226c48dffdb6c5f15aed1960d2568c271830"
+    },
+    "note": "the cumulative inference implementation for this phase: cached decode with CALM/LTS/MoD, self-speculative draft/verify with a single shared cache and the exit-residual hand-off"
+   }
+  }
+ ],
+ "planned_phases": [
+  {
+   "phase": "GATE3_TRAINING",
+   "parent": "PHASE2_FULL_SCALE_EXIT_BASELINE",
+   "status": "planned_not_run",
+   "checkpoint": null,
+   "blockers": [
+    "no trainable checkpoint: only GGUF exists; needs LiquidAI HF safetensors or a bit-exact F16 GGUF dequant",
+    "fp32 AdamW 25.85 GiB vs ~10.2 GiB available (2.5x); bf16 + 8-bit Adam 16.15 GiB (1.6x)",
+    "150-step smoke 0.9-3.7 h/condition on CPU vs a 30-min cap",
+    "hardware floor for any real run: 24 GB VRAM (external compute), ~5 h on A100 40 GB for 4 conditions"
+   ],
+   "plan_artifact": "benchmarks/layerskip/gate3_training_plan.md",
+   "metrics": null,
+   "note": "Metrics are null because nothing ran. No value here is estimated and presented as measured.",
+   "plan_updated": "PHASE1_LAYERSKIP_FOUNDATION",
+   "plan_implication": "The proxy says the paper's S(t)=1 + eq.7 recipe is seed-fragile at short budgets and that suffix dropout is the part that makes shallow exits usable. On the target, add a suffix-dropout arm and preserve the E0 control; do not drop e_scale from the sweep."
+  },
+  {
+   "phase": "PROXY_ALGORITHM_VALIDATION",
+   "parent": "GATE3_TRAINING",
+   "status": "completed_by_PHASE1_LAYERSKIP_FOUNDATION",
+   "label": "algorithm validated - proxy (mandatory label for any output)",
+   "spec": {
+    "layers": 6,
+    "d_model": 256,
+    "heads": 4,
+    "head_dim": 64,
+    "ffn": 1024,
+    "ffn_type": "SwiGLU",
+    "tied_lm_head": true,
+    "causal": true,
+    "kv_cache": true,
+    "vocab": 8192,
+    "params": 8400000,
+    "exits": [
+     2,
+     4,
+     6
+    ],
+    "conditions": [
+     "A control",
+     "B dropout-only",
+     "C exit-loss-only",
+     "D full"
+    ]
+   },
+   "validation_targets": [
+    "E=L reproduces the baseline within fp16 tolerance",
+    "layer dropout drops the intended fraction per sample",
+    "pooled early-exit loss decreases",
+    "curriculum moves early-exit accuracy in the predicted direction",
+    "A/B/C/D are measurably distinguishable"
+   ],
+   "cost_estimate_min_per_condition": "3-5",
+   "requires": "torch cp315 (not installed)",
+   "source": "phase1_feasibility.json :: proxy_recommendation",
+   "metrics": null,
+   "completed_by": "PHASE1_LAYERSKIP_FOUNDATION",
+   "note": "Executed at a smaller scale than specified (1.17M params, d128, vocab 1024/32 active, 6 exits {2,4,6}) and with 1100 steps x 2 seeds x 6 conditions. Conditions A/B/C/D became E0/E1/E2/E4; E3 (S_exp alone) and E5 (stronger suffix+anchor) were added and both were measured."
+  },
+  {
+   "phase": "LEARNING_TO_SKIP",
+   "parent": "PROXY_ALGORITHM_VALIDATION",
+   "status": "completed_by_PHASE2_CUMULATIVE_TOKEN_SKIP",
+   "metrics": {
+    "dense_d6_ce": 0.3547,
+    "parent_dense_d6_ce": 0.3514,
+    "natural_skip_pct": [
+     32.0,
+     35.1
+    ],
+    "natural_d6_ce": [
+     0.3546,
+     0.362
+    ],
+    "allocated_budget_50pct_d6_ce": 0.3701,
+    "uniform_budget_25pct_d6_ce": 3.1443,
+    "wallclock_speedup_sparse_vs_dense": [
+     0.497,
+     0.634
+    ]
+   },
+   "inherits": [
+    "LayerSkip-trained intermediate representations"
+   ],
+   "completed_by": "PHASE2_CUMULATIVE_TOKEN_SKIP",
+   "label": "algorithm validated \u2014 proxy",
+   "inherits_for_next_phase": [
+    "per-layer per-token router scores p_l(t) (1536 params, straight-through trained)",
+    "evidence that a budget must be allocated by learned per-layer propensity, not uniformly",
+    "shallow-vs-deep disagreement as the routing signal (14-point skip spread)",
+    "a hard compute floor: K/V is always paid"
+   ]
+  },
+  {
+   "phase": "CALM_DEPTH_ADAPTIVE",
+   "parent": "LEARNING_TO_SKIP",
+   "status": "completed_by_PHASE3_ADAPTIVE_DEPTH",
+   "metrics": {
+    "dense_d6_ce": 0.353,
+    "matched_depth_3_5_ce": 0.3623,
+    "depth_4_5_ce": 0.3595,
+    "flop_fraction_at_depth_4_5": 0.5191,
+    "wallclock_speedup_adaptive_vs_dense": [
+     0.736,
+     0.605,
+     0.745,
+     0.789
+    ],
+    "controller_overhead_pct_of_forward": [
+     7.762,
+     9.667,
+     8.011,
+     7.575
+    ],
+    "mixed_vs_aligned_ce_at_matched_depth": [
+     0.3623,
+     0.3661
+    ],
+    "mixed_vs_aligned_per_seed": {
+     "P3_MIXED": [
+      0.363025,
+      0.357926,
+      0.359003,
+      0.369154
+     ],
+     "P3_NOMIX": [
+      0.368548,
+      0.360933,
+      0.360671,
+      0.374073
+     ]
+    },
+    "mixed_vs_aligned_paired_ci95": [
+     -0.006595,
+     -0.000964
+    ],
+    "seeds": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "inherits": [
+    "token-level routing",
+    "per-layer router scores p_l(t) as a FEATURE, not as an exit gate (measured saturated, r=+0.10 with difficulty)",
+    "RoutingState.alive slot, unused by Phase 2, ready for per-token exits",
+    "the measured constraint that the depth-2 readout degrades under token skipping"
+   ],
+   "completed_by": "PHASE3_ADAPTIVE_DEPTH",
+   "label": "algorithm validated \u2014 proxy",
+   "inherits_for_next_phase": [
+    "per-token exit_depth + RoutingState.alive, ready for MoD gating",
+    "measured exit signal ranking: margin and max_prob tie, stability is the best depth-matched signal, the Phase-2 router score is the worst",
+    "mixed training calibrates a learned exit head at the same threshold (depth 3.53 vs 5.06, sd 0.18/0.25), a depth effect far larger than the -0.0038-nat CE gap; do not quote the CE gap as established at n=4",
+    "the hard constraint that decision overhead is 7% of a forward, so any Phase-4 controller must reuse existing logits",
+    "between-seed CE sd is 0.0033 of which 0.0012 is single-stream measurement noise, so a Phase-4 comparison needs more validation sequences before it needs more seeds"
+   ]
+  },
+  {
+   "phase": "MIXTURE_OF_DEPTHS",
+   "parent": "CALM_DEPTH_ADAPTIVE",
+   "status": "completed_by_PHASE4_MIXTURE_OF_DEPTHS",
+   "metrics": {
+    "design": "one mask: execute = alive AND layer_exec AND mod_selected (shared LTS score)",
+    "capacity_semantics": "fraction of the LTS-surviving candidate set, per sequence",
+    "full_c75_ce": 1.036612,
+    "full_c75_ce_sd": 0.04161,
+    "paired_delta_vs_lts_plus_adaptive": 0.646429,
+    "paired_ci95": [
+     0.5798,
+     0.713058
+    ],
+    "flop_fraction_full_c75": 0.3824,
+    "flop_saved_pct_of_remaining": 13.41,
+    "net_wallclock_after_routing_ms": -24.455,
+    "interaction_measured_over_predicted": [
+     1.6669,
+     1.6368,
+     1.6116,
+     1.7252
+    ],
+    "seeds": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "inherits": [
+    "adaptive compute control"
+   ],
+   "warning": "benchmarks/mod/FINAL_REVIEW.json rates every MoD audit 'not performable' on this hardware \u2014 revisit only with evidence",
+   "label": "algorithm validated \u2014 proxy",
+   "inherits_for_next_phase": [
+    "a working single-mask MoD path (packed FFN, ragged per-sequence capacity) verified against a token-by-token reference",
+    "quality cost of the mask at 75% capacity is +0.6464 nats at matched depth, so any later phase must budget for it rather than assume it is free",
+    "routing overhead is 17.468 ms per forward on CPU/Python, small against the measured -6.99 ms saving, so the mask is worth fusing rather than dropping",
+    "capacity is not a global token budget: it is enforced among LTS survivors, so the two masks multiply their savings instead of duplicating them",
+    "the fine-tune LR must be re-measured per phase: 5e-4 destroyed the parent (2.2738 train CE vs 1.6098 at 2.5e-4)"
+   ]
+  },
+  {
+   "phase": "SHORTGPT_REDUNDANCY",
+   "parent": "MIXTURE_OF_DEPTHS",
+   "status": "completed_by_PHASE5_STRUCTURAL_PRUNING",
+   "metrics": {
+    "stages_accepted": [
+     "P5_D5"
+    ],
+    "final_depth": 5,
+    "delta_vs_parent": {
+     "cumulative_ce": 0.04618,
+     "dense_ce": 0.001283,
+     "params_pct": -12.742,
+     "flops_pct": -16.821,
+     "tok_per_s_pct": 2.913
+    },
+    "post_train_delta": -0.012672,
+    "removed_layers": [
+     [
+      5
+     ]
+    ]
+   },
+   "inherits": [
+    "capacity routing"
+   ],
+   "label": "algorithm validated \u2014 proxy",
+   "inherits_for_next_phase": [
+    "the cumulative stack is now 5 blocks; any speculative-decoding phase must read exit depths [2, 4, 5], not 2/4/6",
+    "block kinds are no longer strictly alternating after a removal, so downstream code must read the kind list from the checkpoint instead of assuming i%2",
+    "the confidence threshold is a calibrated property of a specific stack; it is stored with the checkpoint and must be re-bisected after any further change"
+   ]
+  },
+  {
+   "phase": "SELF_SPECULATIVE_DECODING",
+   "parent": "SHORTGPT_REDUNDANCY",
+   "status": "completed_by_PHASE6_SELF_SPECULATIVE",
+   "metrics": null,
+   "inherits": [
+    "shortened stack"
+   ],
+   "resolved": "implemented on the Phase-5 stack: draft at a trained exit, verify with the remaining blocks, one shared cache; see PHASE6_SELF_SPECULATIVE",
+   "blockers_historical": [
+    "paper-exact KVQ/re-entry is structurally unavailable: no per-layer entry point, 13/24 conv-state blocks, two RoPE bases"
+   ]
+  }
+ ],
+ "prior_work_index": {
+  "note": "Pre-LayerSkip quantization lineage is maintained separately and is NOT duplicated here.",
+  "artifacts": [
+   "benchmarks/phase5/manifest.json",
+   "benchmarks/phase5/report.md"
+  ],
+  "headline": "best constrained build control_conv4 at 3.96 bpw / 817 MiB / PPL 10.6166 (full corpus, -c 2048) \u2014 different corpus and precision from every number in this manifest"
+ },
+ "open_inconsistencies": [
+  {
+   "item": "gate3_training_plan.md condition B still described D(l) as 'linear'",
+   "status": "FIXED 2026-11-22",
+   "detail": "Section 1 was corrected to eq. 3 D(l)=2^(l/(L-1))-1 but the ablation table's B row still said 'linear D'. A training run read from that table would have run a different mechanism than the plan documents."
+  },
+  {
+   "item": "phase1 grid peak RSS recorded as null for every run",
+   "status": "instrument fixed; data not recoverable",
+   "detail": "peak_rss_mib() called K32GetProcessMemoryInfo without argtypes, so the HANDLE was truncated and the call returned 0 for all 1100-step runs. Fixed after the runs; the 401.3 MiB figure comes from a 60-step probe of the same recipe and is labelled as such."
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+  "6": {
+    "perplexity": 590428.1047,
+    "ppl_stderr": 91305.63575,
+    "notes": "re-run after extending corpus past the 1024-token minimum"
+  },
+  "12": {
+    "perplexity": 209280.2598,
+    "ppl_stderr": 29268.54035,
+    "notes": "re-run after extending corpus past the 1024-token minimum"
+  },
+  "18": {
+    "perplexity": 32436.6562,
+    "ppl_stderr": 8092.64294,
+    "notes": "re-run after extending corpus past the 1024-token minimum"
+  },
+  "24": {
+    "perplexity": 93.0089,
+    "ppl_stderr": 17.93734,
+    "notes": "re-run after extending corpus past the 1024-token minimum"
+  }
+}
