@@ -4,9 +4,13 @@ models/
 *.pt
 *.pth
 *.bin
+*.ckpt
+*.onnx
 *.safetensors
+checkpoints/
 benchmarks/layerskip/**/checkpoints/
 reports/
+figures/*.tmp
 
 # ---- local corpora that are not redistributable ----
 models/corpus_big.txt

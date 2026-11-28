@@ -1,3 +1,7 @@
+# DepthCascade - proxy stack, figure generation and the architecture test.
+# CPU-only PyTorch build: no phase in this repository needs a CUDA device.
+# The 2B gates use llama.cpp binaries (llama-perplexity, llama-bench, llama-quantize),
+# which are not Python packages and are not installed from this file.
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.15.0+cpu
 numpy>=2.0

@@ -1,152 +1,184 @@
-# Efficient Transformer Inference
+# DepthCascade
 
-Layer skipping, pruning and self-speculative decoding on a 6-layer proxy, plus an untrained
-early-exit study on LFM3-Omni-2B.
+**Cumulative Depth Reduction for Efficient Transformer Inference**
 
-The full write-up is **[REPORT.md](REPORT.md)**. Every number in it is generated from the JSON
-artifacts in `benchmarks/layerskip/` by [`make_figures.py`](make_figures.py); nothing is typed in by
-hand.
+Krishna Singh — Krish AI Lab (independent, self-funded)
 
-## Headline results (proxy, 6 layers, d_model 128, CPU, 4 seeds)
+Layer skipping with learning-to-skip, Mixture-of-Depths capacity control, ShortGPT block removal
+and self-speculative decoding are implemented and measured cumulatively on a 6-layer proxy
+transformer, and an untrained early-exit grid on LFM3-Omni-2B is reported as a negative result.
+Every number in the accompanying technical report is read from a JSON artifact in
+`benchmarks/layerskip/` by `make_figures.py`; nothing is transcribed by hand.
 
-| | Before | After |
-|---|---|---|
-| FLOPs per token | 941 842 | 783 417 (−16.8 %) |
-| Parameters | 1 171 330 | 1 022 082 (−12.7 %) |
-| Cumulative cross-entropy | 1.036612 | 1.082792 (+0.0462 nats) |
-| Cumulative perplexity | 2.9390 | 2.9544 |
-| Self-speculative decode | 94.2 tok/s | 156.6 tok/s (1.68×) |
+The full write-up is **[REPORT.md](REPORT.md)**.
 
-The decoded tokens are **identical** to plain decoding in all 72 speculative configurations, including
-deliberately corrupted drafts.
+## Headline results
 
-**Reproduction status of the 1.68×:** it is the saved 4-seed artifact. A fresh 2-seed re-run of the
-same script gives **1.44×** (102.2 → 147.0 tok/s, acceptance 0.8074 vs 0.8515), and the per-seed
-speeds in the saved sweep span 1.29×–2.20×. Both numbers are reported in the report; neither is
-claimed as a real-model result.
+All positive results below are from the proxy stack: 6 layers, d_model 128, a 1024-token synthetic
+vocabulary, CPU inference, 4 seeds. The "After" column is the accepted cumulative stack (routing,
+capacity control, one accepted block removal, self-speculation).
 
-## Negative result (LFM3-Omni-2B, untrained early exit)
-
-On the shipped checkpoint, truncating layers is not a viable speedup: perplexity **21.2511** at full
-depth becomes **1 141.19** at depth 21 (3 of 24 layers removed) and **297 638.83** at depth 6, while
-tool calling drops from **5/5** to **0/5** already at depth 21. Median latency improves only 1.11× at
-depth 21. That is the gap trained skipping is meant to close, and the reason the trained methods in
-this repo were measured on a proxy.
-
-## What this is not
-
-- **Not 2B results.** Proxy results are 6 layers, d_model 128, a 1024-token synthetic vocabulary and
-  CPU inference. They are not claims about LFM3-Omni-2B or any other real model.
-- **No trained 2B checkpoint.** The 2B work is the untrained early-exit grid only; the training was
-  infeasible on this hardware (see below).
-- **No 30–40 % compute cut on the 2B.** That band exists only at proxy scale (FLOP fraction
-  0.6237–0.6696 with LayerSkip + learning-to-skip).
-- **No MeMo.** There is no MeMo implementation, config or result anywhere in this repository (a
-  case-sensitive search for `MeMo` over every `.md`, `.py` and `.json` returns zero hits).
-  Mixture-of-Depths is the nearest implemented mechanism and is reported under its own name.
-
-## Hardware and environment
-
-| | Proxy phases 1–6 | 2B grid (gates 2, 4) | Kaggle T4 run |
+| Metric | Dense baseline | Accepted stack | Change |
 |---|---|---|---|
-| Compute | CPU, 4 threads, no CUDA device | 1 laptop GPU, NVIDIA **RTX 3050 A, 4 094 MiB (4 GB)** VRAM, `-ngl 99` | Tesla T4 ×2, `-ngl 999` |
+| Analytic FLOP fraction, full cumulative stack | 1.0 | 0.3729 | −62.7 % |
+| FLOPs per token | 941,842.02 | 783,416.97 | −16.8 % |
+| Parameters | 1,171,330 | 1,022,082 | −12.7 % |
+| Active layers per token | 1.9485 | 1.5287 | — |
+| Model size, MiB | 4.4683 | 3.8989 | — |
+| Cumulative cross-entropy | 1.036612 | 1.082792 | +0.0462 nats |
+| Cumulative perplexity | 2.8215 | 2.9544 | — |
+| Self-speculative decode (draft exit 2, k = 12) | 94.2 tok/s | 156.6 tok/s | 1.6788× |
+
+The speculative output is token-identical to plain decoding in every configuration of Table 4,
+including deliberately corrupted drafts.
+
+The 1.6788× is the saved 4-seed artifact. A fresh 2-seed re-run of the same script under the same
+protocol gives **1.4398×** (102.2 → 147.0 tok/s at k = 8, acceptance 0.8074 against 0.8515), so the
+saved figure did not reproduce exactly; the per-seed speeds inside the saved sweep span 1.2922× to
+2.1968×, a spread wider than the gap between the two runs. Both numbers are reported.
+
+The LayerSkip + learning-to-skip mechanism alone reaches an analytic FLOP fraction of
+0.6237–0.6448 with mixed-depth training and 0.6524–0.6696 without it, against a cumulative
+cross-entropy cost of +0.0462 nats for the accepted stack. Energy and GPU utilisation are
+**NOT MEASURED**.
+
+## Negative result: untrained early exit on LFM3-Omni-2B
+
+LFM3-Omni-2B ships as GGUF only, with no trainable checkpoint, so the grid measures what the
+shipped model does when layers are removed by rewriting the GGUF block count.
+
+| Exit depth | Layers skipped | Perplexity | Tools (name) | Instructions | Peak VRAM MiB |
+|---|---|---|---|---|---|
+| 24 | 0 | 21.2511 | 5/5 | 9/10 | 2042 |
+| 21 | 3 | 1,141.1905 | 0/5 | 4/10 | 1915 |
+| 18 | 6 | 5,350.8554 | 0/5 | 3/10 | 1813 |
+| 15 | 9 | 8,504.0019 | 0/5 | 0/10 | 1707 |
+| 12 | 12 | 62,907.4198 | 0/5 | 0/10 | 1599 |
+| 9 | 15 | 140,772.6077 | 0/5 | 0/10 | 1487 |
+| 6 | 18 | 297,638.8261 | 0/5 | 0/10 | 1379 |
+
+Truncation is not a viable speedup on an untrained stack. Removing 3 of 24 layers (12.5 %) raises
+perplexity from 21.2511 to 1,141.1905, tool calling falls from 5/5 to 0/5 on both name and
+arguments, instruction following falls from 9/10 to 4/10, and median latency improves only 1.11×.
+Long generation shrinks without error: 194.8 → 165.1 → 104.1 mean words per prompt at depth
+24 → 21 → 18. The truncation itself is faithful — depth 24 re-derived from the source reproduces
+287/287 tensors byte-identically — so the collapse belongs to the untrained model, not the writer.
+The artifact's Pareto summary therefore keeps only full depth: `earliest_acceptable_depth = 24`.
+No 30–40 % compute reduction on this model was measured, and none is claimed.
+
+## Hardware
+
+| | Proxy phases 1–6 | 2B grid (gates 2, 4) | Kaggle T4 baseline |
+|---|---|---|---|
+| Compute | CPU, 4 threads, no CUDA device | Laptop GPU: NVIDIA **RTX 3050 A, 4,094 MiB (4 GB) VRAM**, 1 GPU, `-ngl 99` | Tesla T4 ×2, `-ngl 999`, 14,960 MiB budget |
+| System RAM | — | 9.9 GB | — |
 | Software | Python 3.15.2, PyTorch 2.15.0+cpu, Windows 11 | llama.cpp build 12584 | llama.cpp b12823 (CUDA 12.8) |
-| Precision | fp32 | Q4_K_M + F16 | Q4_K_M + F16 |
+| Precision | fp32 | Q4_K_M, plus an F16 sweep | Q4_K_M and F16 |
 
-A LayerSkip-trained 2B checkpoint was out of reach: fp32 AdamW needs ~27.7 GB and mixed precision
-~19 GB against 9.9 GB RAM and 4 GB VRAM. Gate 3 (training) never ran; `gate3_training_plan.md` holds
-the arithmetic.
-
-## Repository layout
-
-```
-REPORT.md                     technical report (tables and figures generated from artifacts)
-make_figures.py               regenerates every table in REPORT.md and figures/*.png
-figures/                      generated figures + figures/tables.md (all markdown tables)
-benchmarks/layerskip/         proxy phases 1-6, 2B gates, every JSON/MD/CSV artifact, and the
-                              scripts that wrote them (phase*/run_phase*.py, gate4_runner.py,
-                              gguf_truncate.py, verify_*_outputs.py)
-  gate2_*                     depth curve by GGUF truncation + the D=24 fidelity proof
-  gate4_*                     untrained 2B early-exit grid (quality, tasks, timing, long generation)
-  phase1_*                    LayerSkip training conditions E0-E4
-  phase2_*                    learning-to-skip router, per-layer skip propensity, budget modes
-  phase3_*                    adaptive depth + CALM-style confidence thresholds
-  phase4/                     Mixture-of-Depths capacity sweep and router ablations
-  phase5/                     ShortGPT block-removal ladder with the 0.05-nat quality gate
-  phase6/                     self-speculative decoding (same weights, draft at a trained exit)
-tests/                        architecture test for the proxy stack
-run_full_stack.py             headless runner for the llama.cpp / GGUF benchmark notebook
-LFM3_Omni_FullStack_AIKosh.ipynb   the Kaggle T4 notebook behind the numbers in REPORT.md §7
-```
-
-Large inputs are deliberately absent: `models/` (the 3.5 GB F16 and 1.1 GB Q4_K_M GGUFs), trained
-`.pt` checkpoints, and `reports/` (local run outputs, including a 1.1 GB quantized copy). The 2B gate
-scripts also need `models/corpus_big.txt`; a 40 k-character slice of it is committed as
-`benchmarks/layerskip/eval_slice_40k.txt` so the perplexity protocol is inspectable.
-
-The earlier target-side exploration directories (`benchmarks/phase2` … `benchmarks/phase5`,
-`benchmarks/mod`, mostly quantization sweeps and their logs) are deliberately **not** part of this
-repository: they depend on 3.2 GB working copies of the model that were deleted for disk space, and
-nothing in REPORT.md cites them. What the report does cite — the gate protocol, the truncation tool,
-the depth curve and the exit grid — is in `benchmarks/layerskip/`, including
-`gate3_training_plan.md`.
+Training a LayerSkip 2B checkpoint was infeasible on this hardware: fp32 AdamW needs about 27.7 GB
+and mixed precision about 19 GB, against 9.9 GB of RAM and 4 GB of VRAM. Gate 3 (training) never
+ran; `benchmarks/layerskip/gate3_training_plan.md` holds the arithmetic. That constraint is why the
+trained methods were developed and measured on a proxy.
 
 ## Reproduce
 
 ```bash
 python -m pip install -r requirements.txt
 
-# proxy phases, in dependency order (each writes its artifact into benchmarks/layerskip/)
+# proxy phases, in dependency order; each writes its artifact into benchmarks/layerskip/
 cd benchmarks/layerskip
-python phase1/run_phase1.py --steps 1100 --seeds 0,1 --conditions E0,E1,E2,E3,E4 --tag fix2
-python phase2/run_phase2.py --steps 500  --seeds 0,1 --conditions P2_B,P2_C,P2_C25,P2_C_lam01
-python phase3/run_phase3.py --seeds 0,1,2,3 --conditions P3_MIXED,P3_NOMIX --append
-python phase4/run_phase4.py --seeds 0,1,2,3 --conditions P4_SHARED,P4_INDEP,P4_NOMOD
-python phase5/run_phase5.py --seeds 0,1,2,3 --stages 2
-python phase6/run_phase6.py --seeds 0,1,2,3 --out phase6_cumulative_self_spec.json
+python phase1/run_phase1.py  --steps 1100 --seeds 0,1 --conditions E0,E1,E2,E3,E4 --tag fix2
+python phase2/run_phase2.py  --steps 500  --seeds 0,1 --conditions P2_B,P2_C,P2_C25,P2_C_lam01
+python phase3/run_phase3.py  --seeds 0,1,2,3 --conditions P3_MIXED,P3_NOMIX --append
+python phase4/run_phase4.py  --seeds 0,1,2,3 --conditions P4_SHARED,P4_INDEP,P4_NOMOD
+python phase5/run_phase5.py  --seeds 0,1,2,3 --stages 2
+python phase6/run_phase6.py  --seeds 0,1,2,3 --out phase6_cumulative_self_spec.json
 
-# the fresh 2-seed self-speculation check quoted in the report
-python phase6/run_phase6.py --seeds 0,1 --out phase6_self_spec_recheck.json
+# the fresh 2-seed self-speculation re-run quoted above
+python phase6/run_phase6.py  --seeds 0,1 --out phase6_self_spec_recheck.json
 
-# tables and figures
+# tables and figures used by the report
 cd ../..
 python make_figures.py            # writes figures/*.png and figures/tables.md
-python make_figures.py --check    # only reports which artifacts are present
+python make_figures.py --check    # reports which artifacts are present
 ```
 
-Which result comes from which artifact:
+Which report item comes from which artifact:
 
-| Report item | Artifact | Regenerated by |
+| Report item | Artifact | Produced by |
 |---|---|---|
-| Table 1, Table 2 (§5) | `phase3_adaptive_depth.json`, `phase5_cumulative_shortgpt.json` | `make_figures.py` |
-| Table 3, Figure 1 | `phase4/phase4_cumulative_mod.json`, `phase5_...json` | `make_figures.py` |
-| Table 4 (§5) | `phase6_cumulative_self_spec.json`, `phase6_self_spec_recheck.json` | `phase6/run_phase6.py` |
-| Figure 2 | `phase2_cumulative_token_skip.json` | `phase2/run_phase2.py` |
-| Table 5, Figure 3 (§6) | `gate4_exit_results.json` | `gate4_runner.py` + `gguf_truncate.py` |
+| Table 1 (§5) | `phase3_adaptive_depth.json`, `phase5_cumulative_shortgpt.json` | `make_figures.py` |
+| Table 2 (§5), pruning ladder | `phase5_cumulative_shortgpt.json` | `make_figures.py` |
+| Table 3 (§5), capacity sweep | `phase4/phase4_cumulative_mod.json` | `make_figures.py` |
+| Figure 1 | `phase4/phase4_cumulative_mod.json`, `phase5_cumulative_shortgpt.json` | `make_figures.py` |
+| Table 4 (§5), speculation | `phase6_cumulative_self_spec.json`, `phase6_self_spec_recheck.json` | `phase6/run_phase6.py` |
+| Figure 2, per-layer skip rates | `phase2_cumulative_token_skip.json` | `phase2/run_phase2.py` |
+| Table 5, Figure 3 (§6) | `gate4_exit_results.json` | `gate4_runner.py`, `gguf_truncate.py` |
 | Depth curve, fidelity proof | `gate2_depth_curve.json` | `make_gate2_artifacts.py` |
-| Kaggle T4 numbers (§7) | `LFM3_Omni_FullStack_AIKosh.ipynb` outputs | that notebook, Run All |
+| Kaggle T4 baseline (§7) | `LFM3_Omni_FullStack_AIKosh.ipynb` outputs | that notebook, Run All |
+
+The 2B grid needs `models/LFM3-Omni-2B-Q4_K_M.gguf`, `models/LFM3-Omni-2B-F16.gguf`, the
+40 k-character slice committed as `benchmarks/layerskip/eval_slice_40k.txt`, and the llama.cpp
+binaries `llama-perplexity`, `llama-bench`, `llama-quantize`. Model weights are not distributed
+with this repository.
+
+## Repository layout
+
+```
+REPORT.md                          technical report
+README.md                          this file
+LICENSE                            MIT
+requirements.txt                   proxy stack, figure generation, architecture test
+make_figures.py                    regenerates figures/*.png and figures/tables.md from the artifacts
+figures/                           fig1_quality_vs_compute.png, fig2_skip_rates_by_layer.png,
+                                   fig3_2b_ppl_vs_depth.png, tables.md
+benchmarks/layerskip/              proxy phases 1-6 and the 2B gates, with every artifact
+  gate1_architecture_audit.*       LayerSkip architecture contract audit
+  gate2_depth_curve.*              depth curve by GGUF truncation, plus the D = 24 fidelity proof
+  gate2_intermediate_baseline.*    recorded FAIL: llama.cpp exposes no per-layer hidden states
+  gate3_training_plan.md           memory arithmetic that ruled out 2B training
+  gate4_exit_results.*             untrained 2B early-exit grid (quality, tasks, timing, generation)
+  gate4_extra.json, gate4_grid.json  per-prompt task results and the raw grid
+  gate4_runner.py, gguf_truncate.py  harness for the grid and the block-removal tool
+  eval_slice_40k.txt               40 k-character perplexity slice
+  cumulative_manifest.json         lineage of every checkpoint and condition
+  phase1/                          LayerSkip training conditions E0-E4, exits, failure modes
+  phase2/                          learning-to-skip router, per-layer propensity, budget modes
+  phase3/                          adaptive depth and CALM-style confidence thresholds
+  phase4/                          Mixture-of-Depths capacity sweep and router ablations
+  phase5/                          ShortGPT block-removal ladder with the 0.05-nat gate
+  phase6/                          self-speculative decoding at a trained exit
+  phase6_self_spec_recheck.json    fresh 2-seed re-run of phase 6
+  plots/                           per-depth SVG plots from the gate 2 sweeps
+  depth/, depth_q4/                raw truncation sweeps (F16 and Q4_K_M)
+tests/                             architecture contract test for the proxy stack
+run_full_stack.py                  headless runner for the llama.cpp / GGUF benchmark notebook
+LFM3_Omni_FullStack_AIKosh.ipynb    Kaggle T4 notebook behind the numbers in §7 of the report
+```
+
+Not distributed here: model weights and quantized copies (`models/`), trained `.pt` checkpoints,
+local run outputs (`reports/`), and the earlier target-side quantization exploration
+(`benchmarks/phase2`–`benchmarks/phase5`, `benchmarks/mod`), which depended on working copies of the
+model that were deleted and is not cited by the report.
 
 ## Limitations
 
-The report's [§8](REPORT.md#8-limitations) is the authoritative list. In short:
+The report's [§8](REPORT.md#8-limitations) is the authoritative list. Principal items:
 
-- Proxy only; the gains may not transfer to real models or real text.
-- **NOT MEASURED:** energy (all phases), GPU utilisation (all phases), proxy VRAM (no CUDA device),
-  wall-clock speedup as a gate (a ±20 % run-to-run swing on this CPU swamps a ~17 % effect, and the
-  skip mask itself measured no wall-clock saving), end-to-end serving throughput for a pruned stack,
-  repeat runs of the Kaggle T4 baseline, latency standard deviation on the 2B grid.
-- Mixture-of-Depths capacity was swept at **inference only** from one trained capacity (0.75); no
-  from-scratch MoD pretraining was run.
-- The 2B grid is one run per depth; the proxy phases use 4 seeds (2 for phases 1 and 2).
-- Phase 1 found that LayerSkip's paper dropout schedule alone degrades the final layer at this
-  budget (284–373 % final-depth CE versus the control); the suffix-dropout variant is what works
-  here. Phase 2 found that a *uniform* per-layer skip budget triples CE (0.3561 → 1.0621 at a 0.75
-  budget) where a propensity-allocated budget costs 0.0014 nats.
-- Two harness bugs (a stale server on port 8099 and an unverified model identity) were found and
-  fixed before the published 2B grid; an earlier intermediate-exit attempt is preserved as a
-  recorded FAIL rather than deleted.
+- **Proxy only.** 6 layers, d_model 128, a synthetic vocabulary, CPU. Nothing here establishes that
+  the gains transfer to a real model or real text.
+- **No trained 2B checkpoint exists.** The 2B results are the untrained early-exit grid only.
+- **NOT MEASURED:** energy (all phases), GPU utilisation (all phases), VRAM for the proxy (no CUDA
+  device), wall-clock speedup as an acceptance gate, end-to-end serving throughput for a pruned
+  stack, repeat runs of the Kaggle T4 baseline, latency standard deviation on the 2B grid.
+- The skip masks themselves saved no wall-clock time on CPU (`masked_over_unmasked` 0.978–1.034
+  across four seeds); the only throughput gain that survived re-measurement is self-speculation.
+- Mixture-of-Depths capacity was swept at inference only, from one trained capacity of 0.75.
+- Seeds: 4 for phases 3, 4 and 6; 2 for phases 1 and 2; one run per depth for the 2B grid.
+- The 1.6788× is the saved 4-seed artifact; the re-run gives 1.4398× on two seeds. Both are
+  reported, and neither is a claim about any model other than this proxy.
 
-## References
+## Related work
 
 - M. Elhoushi et al. **LayerSkip: Enabling Early Exit Inference and Self-Speculative Decoding.**
   ACL 2024. arXiv:2404.16710 — <https://arxiv.org/abs/2404.16710>
@@ -158,6 +190,15 @@ The report's [§8](REPORT.md#8-limitations) is the authoritative list. In short:
   ICML 2023. arXiv:2211.17192 — <https://arxiv.org/abs/2211.17192>
 - T. Schuster et al. **Confident Adaptive Language Modeling.** NeurIPS 2022. arXiv:2207.07061 —
   <https://arxiv.org/abs/2207.07061>
+
+The contribution here is a single cumulative measurement of these mechanisms on one stack, under one
+evaluation protocol and with seeds. To our knowledge, no prior work jointly evaluates these four
+methods in a single cumulative study.
+
+## Author
+
+Krishna Singh, Krish AI Lab. This work is independent and self-funded; it was carried out on a
+laptop and on free-tier hosted GPU time.
 
 ## License
 

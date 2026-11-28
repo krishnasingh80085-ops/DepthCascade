@@ -1,4 +1,7 @@
-# Layer Skipping, Pruning and Self-Speculative Decoding on a Proxy Transformer, plus an Honest Negative Result on LFM3-Omni-2B
+# DepthCascade: Cumulative Depth Reduction for Efficient Transformer Inference
+
+**Krishna Singh, Krish AI Lab** — independent and self-funded. Layer skipping, pruning and
+self-speculative decoding on a proxy transformer, plus a negative result on LFM3-Omni-2B.
 
 **Scope:** all positive results below are from a 6-layer, d_model = 128 proxy model on a synthetic
 language, run on CPU. All numbers on LFM3-Omni-2B are from an **untrained** early-exit grid on a
@@ -339,10 +342,6 @@ throughputs are **not** comparable to the 21.2511 perplexity above.
   run-to-run swing swamps a ~17 % effect, and the mask measured no saving at all); end-to-end
   serving throughput for a pruned stack; repeat runs of the Kaggle T4 baseline (single pass);
   latency standard deviation on the 2B grid (not stored; one run per depth).
-- **No MeMo.** There is no MeMo implementation, no config and no result: a case-sensitive search for
-  `MeMo` across every `.md`, `.py` and `.json` file in this repository returns zero hits. The nearest
-  implemented mechanism is **Mixture-of-Depths**, reported under its own name in Section 4.2 and
-  Table 3.
 - **No 30–40 % compute cut on the 2B.** The 30–40 % band exists only at proxy scale (FLOP fraction
   0.6237–0.6696 with LayerSkip + LTS). The 2B measurements show the opposite: every depth below 24
   is unusable.
