@@ -1,0 +1,61 @@
+# ---- model weights and large binaries: never committed ----
+models/
+*.gguf
+*.pt
+*.pth
+*.bin
+*.safetensors
+benchmarks/layerskip/**/checkpoints/
+reports/
+
+# ---- local corpora that are not redistributable ----
+models/corpus_big.txt
+
+# ---- secrets ----
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.json
+.dev.vars
+credentials*.json
+
+# ---- python ----
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# ---- tooling and editor state ----
+.freebuff/
+.cloud-attachments/
+.vscode/
+.idea/
+.DS_Store
+
+# ---- scratch from the local workspace, not part of this repo ----
+krish/
+_ref/
+docs/krish/
+.cache/
+.cache_*.log
+_alloc*.sh
+_alloc*.log
+_vanilla_vs_tech.sh
+_g*.json
+_mc_*.json
+krish-app-qa.png
+_build_*.py
+benchmark_lfm3_omni*.ipynb
+LFM3_Omni_Full_Stack.ipynb
+REBUILD.md
+benchmarks/layerskip/_*paper.txt
+# earlier target-side quantization exploration, not covered by REPORT.md
+benchmarks/phase2/
+benchmarks/phase3/
+benchmarks/phase4/
+benchmarks/phase5/
+benchmarks/mod/
