@@ -18,13 +18,14 @@ All positive results below are from the proxy stack: 6 layers, d_model 128, a 10
 vocabulary, CPU inference, 4 seeds. Two baselines are involved, so the compute figures are given in
 two tables rather than one before/after column.
 
-**Cumulative stack against the dense, unrouted 6-layer model** (analytic FLOP fraction relative to
-the full dense model, with the active-layer count that produces it):
+**Cumulative stack, as a fraction of a dense model** (analytic; `flop_fraction` divides by the dense
+FLOPs of the stack at that same depth, so the reference for the accepted stack is a dense 5-block
+model rather than the 6-block one):
 
-| Metric | Dense 6-layer model | Accepted cumulative stack | Change |
+| Metric | Dense reference | Accepted cumulative stack | Change |
 |---|---|---|---|
-| Analytic FLOP fraction, full cumulative stack | 1.0 | 0.3729 | −62.7 % |
-| Active layers per token | 6.0 | 1.5287 | — |
+| Analytic FLOP fraction, full cumulative stack | 1.0 (dense, same depth) | 0.3729 | −62.7 % |
+| Active layers per token | 6.0 (dense 6-block model) | 1.5287 | — |
 
 **Accepted ShortGPT stage against its own parent** (the routed stack before the block removal; these
 are per-token costs and counts, not fractions of the dense model):
@@ -40,11 +41,15 @@ are per-token costs and counts, not fractions of the dense model):
 **Self-speculative decoding**, on the pruned stack (greedy, draft exit 2, k = 12): 94.2 tok/s plain
 decode to 156.6 tok/s, a speedup of 1.6788×.
 
-The two compute tables answer different questions and are not interchangeable. The −62.7 % is the
-whole stack measured as a fraction of the dense 6-layer model. The −16.8 % is the change in FLOPs
-per token for one accepted pruning stage against the parent it was pruned from; the parent is
-already routed, so it starts well below the dense model, and its own analytic FLOP fraction is
-0.3824. Neither percentage is the other's baseline.
+The two compute tables answer different questions and are not interchangeable. `flop_fraction` is
+computed against a dense model of the same depth (`_flop_fraction` in
+`benchmarks/layerskip/phase2/run_phase2.py` sums over that model's own blocks), so the parent's
+0.3824 is a fraction of a dense six-block model while 0.3729 is a fraction of a dense five-block
+model: the two fractions do not share a denominator and subtracting one from the other is not
+meaningful. `flops_per_token` is each stack's own analytic cost, so the 941,842.02 → 783,416.97
+pair is a like-for-like per-token comparison (−16.8 %) and is the figure to use for the pruning
+stage. The −62.7 % states the accepted stack against a dense model of its own depth, not against
+the dense 6-layer model.
 
 The speculative output is token-identical to plain decoding in every configuration of Table 4,
 including deliberately corrupted drafts.
